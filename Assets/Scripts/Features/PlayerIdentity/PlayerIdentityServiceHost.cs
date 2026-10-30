@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.PlayerCloud;
 using BlockBlast.Features.PlayerIdentity.Gateway;
+using BlockBlast.Features.PlayerIdentity.Integration;
 using BlockBlast.Features.PlayerSession;
+using BlockBlast.Features.WorldCustomization.Cloud;
 using UnityEngine;
 
 namespace BlockBlast.Features.PlayerIdentity
@@ -44,11 +47,23 @@ namespace BlockBlast.Features.PlayerIdentity
             var authGateway = new UnityPlayerIdentityAuthGateway();
             var authCodeProvider = new GooglePlayGamesAuthCodeProvider();
 
+            var participants = new List<IIdentityScopedDataParticipant>
+            {
+                new PlayerCloudIdentityDataParticipant(cloudService)
+            };
+
+            if (ServiceLocator.TryGet<IWorldCustomizationCloudService>(out var worldService))
+            {
+                participants.Add(new WorldCustomizationIdentityDataParticipant(worldService));
+            }
+
+            var coordinator = new IdentityScopedDataCoordinator(participants);
+
             _service = new PlayerIdentityService(
                 initService,
                 authGateway,
                 authCodeProvider,
-                cloudService,
+                coordinator,
                 submissionService);
 
             ServiceLocator.Register<IPlayerIdentityService>(_service);

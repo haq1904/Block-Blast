@@ -44,7 +44,7 @@ namespace BlockBlast.Features.WorldCustomization
             }
 
             DontDestroyOnLoad(gameObject);
-            Initialize(_catalog, _selectionStore ?? new WorldSelectionStore());
+            Initialize(_catalog, _selectionStore ?? new SessionWorldSelectionStore());
 
             ServiceLocator.Register<IWorldService>(this);
             ServiceLocator.Register<IWorldHostRegistry>(this);
@@ -66,7 +66,7 @@ namespace BlockBlast.Features.WorldCustomization
         public void Initialize(WorldCatalogSO catalog, IWorldSelectionStore selectionStore = null)
         {
             _catalog = catalog;
-            _selectionStore = selectionStore ?? new WorldSelectionStore();
+            _selectionStore = selectionStore ?? new SessionWorldSelectionStore();
 
             if (_catalog != null && !_catalog.ValidateCatalog(out var catalogError))
             {

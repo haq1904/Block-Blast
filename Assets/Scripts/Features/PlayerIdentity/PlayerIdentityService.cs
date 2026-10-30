@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.PlayerCloud;
 using BlockBlast.Features.PlayerIdentity.Gateway;
+using BlockBlast.Features.PlayerIdentity.Integration;
 using BlockBlast.Features.PlayerSession;
 
 namespace BlockBlast.Features.PlayerIdentity
@@ -15,7 +16,7 @@ namespace BlockBlast.Features.PlayerIdentity
         private readonly ICloudInitializationService _initService;
         private readonly IPlayerIdentityAuthGateway _authGateway;
         private readonly IPlatformAuthCodeProvider _authCodeProvider;
-        private readonly IPlayerCloudService _cloudService;
+        private readonly IdentityScopedDataCoordinator _dataCoordinator;
         private readonly IGameResultSubmissionService _submissionService;
 
         private readonly SemaphoreSlim _operationGate = new SemaphoreSlim(1, 1);
@@ -42,11 +43,29 @@ namespace BlockBlast.Features.PlayerIdentity
             IPlatformAuthCodeProvider authCodeProvider,
             IPlayerCloudService cloudService,
             IGameResultSubmissionService submissionService)
+            : this(
+                initService,
+                authGateway,
+                authCodeProvider,
+                new IdentityScopedDataCoordinator(new IIdentityScopedDataParticipant[]
+                {
+                    new PlayerCloudIdentityDataParticipant(cloudService)
+                }),
+                submissionService)
+        {
+        }
+
+        public PlayerIdentityService(
+            ICloudInitializationService initService,
+            IPlayerIdentityAuthGateway authGateway,
+            IPlatformAuthCodeProvider authCodeProvider,
+            IdentityScopedDataCoordinator dataCoordinator,
+            IGameResultSubmissionService submissionService)
         {
             _initService = initService ?? throw new ArgumentNullException(nameof(initService));
             _authGateway = authGateway ?? throw new ArgumentNullException(nameof(authGateway));
             _authCodeProvider = authCodeProvider ?? throw new ArgumentNullException(nameof(authCodeProvider));
-            _cloudService = cloudService ?? throw new ArgumentNullException(nameof(cloudService));
+            _dataCoordinator = dataCoordinator ?? throw new ArgumentNullException(nameof(dataCoordinator));
             _submissionService = submissionService ?? throw new ArgumentNullException(nameof(submissionService));
         }
 
@@ -165,7 +184,7 @@ namespace BlockBlast.Features.PlayerIdentity
                         "PLAYER_ID_MISMATCH");
                 }
 
-                await _cloudService.LoadSnapshotAsync(cancellationToken);
+                await _dataCoordinator.RefreshAllAsync(cancellationToken);
                 UpdateSnapshot(PlayerIdentitySnapshot.Linked());
                 return PlayerIdentityResult.Success(Snapshot);
             }
@@ -262,7 +281,7 @@ namespace BlockBlast.Features.PlayerIdentity
                     "PLAYER_ID_MISMATCH");
             }
 
-            await _cloudService.LoadSnapshotAsync(cancellationToken);
+            await _dataCoordinator.RefreshAllAsync(cancellationToken);
             UpdateSnapshot(PlayerIdentitySnapshot.Linked());
             return PlayerIdentityResult.Success(Snapshot);
         }
@@ -295,7 +314,17 @@ namespace BlockBlast.Features.PlayerIdentity
 
             UpdateSnapshot(PlayerIdentitySnapshot.Switching());
 
-            await _cloudService.ResetForIdentityChangeAsync(cancellationToken);
+            var clearResult = await _dataCoordinator.ClearAllAsync(cancellationToken);
+            if (!clearResult.IsSuccess)
+            {
+                UpdateSnapshot(PlayerIdentitySnapshot.Conflict());
+                return PlayerIdentityResult.Failure(
+                    Snapshot,
+                    clearResult.FailureKind == CloudFailureKind.Cancelled
+                        ? PlayerIdentityFailureKind.Cancelled
+                        : PlayerIdentityFailureKind.InvalidResponse,
+                    "CLEAR_PARTICIPANTS_FAILED");
+            }
 
             string previousPlayerId = _authGateway.PlayerId;
             _authGateway.SignOut(clearCredentials: false);
@@ -341,7 +370,7 @@ namespace BlockBlast.Features.PlayerIdentity
                     "INVALID_NEW_PLAYER_ID");
             }
 
-            await _cloudService.LoadSnapshotAsync(cancellationToken);
+            await _dataCoordinator.RefreshAllAsync(cancellationToken);
             UpdateSnapshot(PlayerIdentitySnapshot.Linked());
             return PlayerIdentityResult.Success(Snapshot);
         }
@@ -351,7 +380,7 @@ namespace BlockBlast.Features.PlayerIdentity
             var restoreResult = await _authGateway.SignInAnonymouslyAsync(cancellationToken);
             if (restoreResult.IsSuccess && _authGateway.PlayerId == previousPlayerId)
             {
-                await _cloudService.LoadSnapshotAsync(cancellationToken);
+                await _dataCoordinator.RefreshAllAsync(cancellationToken);
                 return true;
             }
 

@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-using BlockBlast.Core.Persistence;
 using NUnit.Framework;
 
 namespace BlockBlast.Features.WorldCustomization.Test
@@ -7,14 +5,12 @@ namespace BlockBlast.Features.WorldCustomization.Test
     [TestFixture]
     public class WorldSelectionStoreTest
     {
-        private FakeKeyValueStore _fakeStore;
-        private WorldSelectionStore _selectionStore;
+        private SessionWorldSelectionStore _selectionStore;
 
         [SetUp]
         public void SetUp()
         {
-            _fakeStore = new FakeKeyValueStore();
-            _selectionStore = new WorldSelectionStore(_fakeStore);
+            _selectionStore = new SessionWorldSelectionStore();
         }
 
         [Test]
@@ -25,13 +21,12 @@ namespace BlockBlast.Features.WorldCustomization.Test
         }
 
         [Test]
-        public void SaveSelectedWorldId_PersistsValue_AndLoadsSameValue()
+        public void SaveSelectedWorldId_HoldsInMemory_AndLoadsSameValue()
         {
             _selectionStore.SaveSelectedWorldId("world_desert");
             string reloaded = _selectionStore.GetSelectedWorldId("default");
 
             Assert.AreEqual("world_desert", reloaded);
-            Assert.IsTrue(_fakeStore.SaveCalled);
         }
 
         [Test]
@@ -44,19 +39,13 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.AreEqual("world_forest", _selectionStore.GetSelectedWorldId("default"));
         }
 
-        private sealed class FakeKeyValueStore : IKeyValueStore
+        [Test]
+        public void NewSessionStore_DoesNotRetainPreviousInstanceValue()
         {
-            private readonly Dictionary<string, string> _strings = new Dictionary<string, string>();
-            private readonly Dictionary<string, int> _ints = new Dictionary<string, int>();
-            public bool SaveCalled { get; private set; }
+            _selectionStore.SaveSelectedWorldId("world_desert");
+            var freshSession = new SessionWorldSelectionStore();
 
-            public bool HasKey(string key) => _strings.ContainsKey(key) || _ints.ContainsKey(key);
-            public int GetInt(string key, int defaultValue = 0) => _ints.TryGetValue(key, out var v) ? v : defaultValue;
-            public void SetInt(string key, int value) => _ints[key] = value;
-            public string GetString(string key, string defaultValue = null) => _strings.TryGetValue(key, out var v) ? v : defaultValue;
-            public void SetString(string key, string value) => _strings[key] = value;
-            public void DeleteKey(string key) { _strings.Remove(key); _ints.Remove(key); }
-            public void Save() => SaveCalled = true;
+            Assert.AreEqual("default", freshSession.GetSelectedWorldId("default"));
         }
     }
 }
