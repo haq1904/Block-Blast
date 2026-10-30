@@ -3,11 +3,11 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.CloudServices.Retry;
 using BlockBlast.Features.PlayerData;
 using BlockBlast.Features.PlayerCloud.Gateway;
 using BlockBlast.Features.PlayerCloud.Mapping;
 using BlockBlast.Features.PlayerCloud.Persistence;
-using BlockBlast.Features.PlayerCloud.Retry;
 using NUnit.Framework;
 using Generated = Unity.Services.CloudCode.GeneratedBindings.CubePuzzle3DPlayerData.Contracts;
 
@@ -441,7 +441,7 @@ namespace BlockBlast.Features.PlayerCloud.Test
             }
         }
 
-        private sealed class FakeRetryDelay : IPlayerCloudRetryDelay
+        private sealed class FakeRetryDelay : ICloudRetryDelay
         {
             public List<int> DelayCalls { get; } = new List<int>();
 

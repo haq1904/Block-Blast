@@ -2,10 +2,10 @@ using System.IO;
 using System.Threading;
 using BlockBlast.Core;
 using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.CloudServices.Retry;
 using BlockBlast.Features.PlayerData;
 using BlockBlast.Features.PlayerCloud.Gateway;
 using BlockBlast.Features.PlayerCloud.Persistence;
-using BlockBlast.Features.PlayerCloud.Retry;
 using UnityEngine;
 
 namespace BlockBlast.Features.PlayerCloud
@@ -44,7 +44,7 @@ namespace BlockBlast.Features.PlayerCloud
 
             var cloudCodeGateway = new UnityPlayerCloudCodeGateway();
             var protectedGateway = new UnityProtectedPlayerDataGateway();
-            var retryDelay = new TaskPlayerCloudRetryDelay();
+            var retryDelay = new TaskCloudRetryDelay();
 
             _service = new PlayerCloudService(
                 initService,

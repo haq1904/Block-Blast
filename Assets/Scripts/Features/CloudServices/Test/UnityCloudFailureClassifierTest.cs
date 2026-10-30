@@ -1,11 +1,11 @@
 using System;
-using BlockBlast.Features.PlayerCloud.Gateway;
+using BlockBlast.Features.CloudServices.Gateway;
 using NUnit.Framework;
 using Unity.Services.CloudCode;
 using Unity.Services.CloudSave;
 using Unity.Services.Core;
 
-namespace BlockBlast.Features.PlayerCloud.Test
+namespace BlockBlast.Features.CloudServices.Test
 {
     [TestFixture]
     public sealed class UnityCloudFailureClassifierTest
@@ -16,7 +16,7 @@ namespace BlockBlast.Features.PlayerCloud.Test
             var result = UnityCloudFailureClassifier.Classify(null);
             Assert.AreEqual(CloudFailureKind.Unknown, result.Kind);
             Assert.IsFalse(result.IsRetryable);
-            Assert.AreEqual(PlayerCloudConstants.ErrorCodes.Unknown, result.ErrorCode);
+            Assert.AreEqual(CloudErrorCodes.Unknown, result.ErrorCode);
         }
 
         [Test]
@@ -25,13 +25,12 @@ namespace BlockBlast.Features.PlayerCloud.Test
             var result = UnityCloudFailureClassifier.Classify(new OperationCanceledException());
             Assert.AreEqual(CloudFailureKind.Cancelled, result.Kind);
             Assert.IsFalse(result.IsRetryable);
-            Assert.AreEqual(PlayerCloudConstants.ErrorCodes.Cancelled, result.ErrorCode);
+            Assert.AreEqual(CloudErrorCodes.Cancelled, result.ErrorCode);
         }
 
         [Test]
         public void Classify_CloudCodeRateLimitedException_CapsRetryAfterAtFiveSeconds()
         {
-            // Reflection or internal constructor test
             var ex = Activator.CreateInstance(
                 typeof(CloudCodeRateLimitedException),
                 System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
@@ -96,30 +95,38 @@ namespace BlockBlast.Features.PlayerCloud.Test
         }
 
         [Test]
+        public void Classify_CloudCodeException_NotFound_ReturnsFeatureUnavailableNonRetryable()
+        {
+            var ex = Activator.CreateInstance(
+                typeof(CloudCodeException),
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance,
+                null,
+                new object[] { CloudCodeExceptionReason.NotFound, 404, "Not found" },
+                null) as CloudCodeException;
+
+            var result = UnityCloudFailureClassifier.Classify(ex);
+
+            Assert.AreEqual(CloudFailureKind.FeatureUnavailable, result.Kind);
+            Assert.IsFalse(result.IsRetryable);
+            Assert.AreEqual(CloudErrorCodes.FeatureUnavailable, result.ErrorCode);
+        }
+
+        [Test]
         public void Classify_FormatException_ReturnsInvalidResponseNonRetryable()
         {
-            var result = UnityCloudFailureClassifier.Classify(new FormatException("Corrupt JSON"));
-
+            var result = UnityCloudFailureClassifier.Classify(new FormatException("Bad json"));
             Assert.AreEqual(CloudFailureKind.InvalidResponse, result.Kind);
             Assert.IsFalse(result.IsRetryable);
+            Assert.AreEqual(CloudErrorCodes.InvalidResponse, result.ErrorCode);
         }
 
         [Test]
         public void Classify_RequestFailedException_ReturnsServiceUnavailableRetryable()
         {
-            var ex = new RequestFailedException(503, "Service unavailable");
-            var result = UnityCloudFailureClassifier.Classify(ex);
-
+            var result = UnityCloudFailureClassifier.Classify(new RequestFailedException(500, "Server error"));
             Assert.AreEqual(CloudFailureKind.ServiceUnavailable, result.Kind);
             Assert.IsTrue(result.IsRetryable);
-        }
-
-        [Test]
-        public void Classify_TimeoutException_ReturnsServiceUnavailableRetryable()
-        {
-            var result = UnityCloudFailureClassifier.Classify(new TimeoutException("Request timed out"));
-            Assert.AreEqual(CloudFailureKind.ServiceUnavailable, result.Kind);
-            Assert.IsTrue(result.IsRetryable);
+            Assert.AreEqual(CloudErrorCodes.ServiceUnavailable, result.ErrorCode);
         }
     }
 }

@@ -1,8 +1,9 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.CloudServices.Gateway;
 using BlockBlast.Features.PlayerData;
-using BlockBlast.Features.PlayerCloud.Gateway;
 using BlockBlast.Features.PlayerCloud.Mapping;
 using BlockBlast.Features.PlayerCloud.Persistence;
 

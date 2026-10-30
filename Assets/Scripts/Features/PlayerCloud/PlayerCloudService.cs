@@ -2,11 +2,12 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.CloudServices.Gateway;
+using BlockBlast.Features.CloudServices.Retry;
 using BlockBlast.Features.PlayerData;
 using BlockBlast.Features.PlayerCloud.Gateway;
 using BlockBlast.Features.PlayerCloud.Mapping;
 using BlockBlast.Features.PlayerCloud.Persistence;
-using BlockBlast.Features.PlayerCloud.Retry;
 namespace BlockBlast.Features.PlayerCloud
 {
     public sealed partial class PlayerCloudService : IPlayerCloudService, IDisposable
@@ -15,7 +16,7 @@ namespace BlockBlast.Features.PlayerCloud
         private readonly IProtectedPlayerDataGateway _protectedGateway;
         private readonly IPlayerCloudCodeGateway _cloudCodeGateway;
         private readonly IPlayerCloudSnapshotCache _cache;
-        private readonly IPlayerCloudRetryDelay _retryDelay;
+        private readonly ICloudRetryDelay _retryDelay;
         private readonly IPlayerDataSerializer _serializer;
 
         private readonly SemaphoreSlim _operationGate = new SemaphoreSlim(1, 1);
@@ -32,7 +33,7 @@ namespace BlockBlast.Features.PlayerCloud
             IProtectedPlayerDataGateway protectedGateway,
             IPlayerCloudCodeGateway cloudCodeGateway,
             IPlayerCloudSnapshotCache cache,
-            IPlayerCloudRetryDelay retryDelay,
+            ICloudRetryDelay retryDelay,
             IPlayerDataSerializer serializer)
         {
             _initService = initService ?? throw new ArgumentNullException(nameof(initService));

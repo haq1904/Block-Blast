@@ -1,4 +1,4 @@
-namespace BlockBlast.Features.PlayerCloud
+namespace BlockBlast.Features.CloudServices
 {
     public enum CloudSyncState
     {

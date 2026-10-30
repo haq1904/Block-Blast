@@ -1,6 +1,6 @@
 using System;
 
-namespace BlockBlast.Features.PlayerCloud
+namespace BlockBlast.Features.CloudServices
 {
     public sealed class CloudOperationResult<T>
     {

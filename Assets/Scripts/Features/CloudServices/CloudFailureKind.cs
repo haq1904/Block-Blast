@@ -1,4 +1,4 @@
-namespace BlockBlast.Features.PlayerCloud
+namespace BlockBlast.Features.CloudServices
 {
     public enum CloudFailureKind
     {
@@ -11,6 +11,7 @@ namespace BlockBlast.Features.PlayerCloud
         InvalidPayload,
         SchemaMismatch,
         InvalidResponse,
+        FeatureUnavailable,
         Unknown
     }
 }
