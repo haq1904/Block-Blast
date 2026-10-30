@@ -48,7 +48,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var dimmerBtnObj = new GameObject("DimmerBtn");
             _createdObjects.Add(dimmerBtnObj);
             var dimmerBtn = dimmerBtnObj.AddComponent<Button>();
-            customView.DimmerButton = dimmerBtn;
+            customView.SetDimmerButton(dimmerBtn);
 
             _controller.WorldCustomizationOverlay = customView;
 
@@ -121,9 +121,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             dimmerBtn.onClick.Invoke();
             Assert.AreEqual(2, closeCount, "Dimmer button must emit CloseRequested.");
-
-            ctaBtn.onClick.Invoke();
-            Assert.AreEqual(3, closeCount, "ViewWorldInLobby CTA button must emit CloseRequested.");
         }
 
         [Test]

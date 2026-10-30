@@ -13,8 +13,6 @@ namespace BlockBlast.Features.Lobby
         [Tooltip("Optional scene host reference for dynamic button rebinding.")]
         [SerializeField] private WorldEnvironmentHost _environmentHost;
 
-        private bool _isWorldChanging;
-
         public WorldEnvironmentHost EnvironmentHost
         {
             get => _environmentHost;
@@ -41,32 +39,15 @@ namespace BlockBlast.Features.Lobby
 
         private void BindWorldCustomization()
         {
-            BindWorldConfirmation();
             SubscribeEnvironmentHost();
             TryApplyHostWorldButtons();
         }
 
         private void UnbindWorldCustomization()
         {
-            var customization = WorldCustomizationOverlay;
-            if (customization != null)
-            {
-                customization.ConfirmRequested -= HandleWorldConfirmRequested;
-            }
-
             if (_environmentHost != null)
             {
                 _environmentHost.LobbyWorldButtonsChanged -= HandleHostWorldButtonsChanged;
-            }
-        }
-
-        private void BindWorldConfirmation()
-        {
-            var customization = WorldCustomizationOverlay;
-            if (customization != null)
-            {
-                customization.ConfirmRequested -= HandleWorldConfirmRequested;
-                customization.ConfirmRequested += HandleWorldConfirmRequested;
             }
         }
 
@@ -150,50 +131,6 @@ namespace BlockBlast.Features.Lobby
                 array[i] = candidates[i];
             }
             return array;
-        }
-
-        private async void HandleWorldConfirmRequested(string targetWorldId)
-        {
-            if (_isWorldChanging) return;
-            _isWorldChanging = true;
-
-            var customization = WorldCustomizationOverlay;
-            customization?.SetInteractable(false);
-            SetWorldButtonsInteractable(false);
-
-            try
-            {
-                if (ServiceLocator.TryGet<IWorldService>(out var worldService) && worldService != null)
-                {
-                    var token = _destroyCts != null ? _destroyCts.Token : CancellationToken.None;
-                    var result = await worldService.ChangeWorldAsync(targetWorldId, token);
-
-                    if (result.IsSuccess)
-                    {
-                        CloseOverlay();
-                        OnTabSelected(LobbyTabId.Home);
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"[LobbyController] World change failed: {result.ErrorMessage}");
-                    }
-                }
-                else
-                {
-                    CloseOverlay();
-                    OnTabSelected(LobbyTabId.Home);
-                }
-            }
-            catch (Exception ex)
-            {
-                Debug.LogError($"[LobbyController] Exception changing world: {ex.Message}");
-            }
-            finally
-            {
-                _isWorldChanging = false;
-                customization?.SetInteractable(true);
-                SetWorldButtonsInteractable(true);
-            }
         }
     }
 }

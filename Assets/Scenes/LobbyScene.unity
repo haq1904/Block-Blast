@@ -1057,8 +1057,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Lobby.LobbyWorldCustomizationOverlayView
   _closeButton: {fileID: 1561403290}
   _dimmerButton: {fileID: 642540720}
-  _viewWorldInLobbyButton: {fileID: 0}
-  _targetWorldId: default
+  _backwardButton: {fileID: 1892174995}
+  _fowardButton: {fileID: 27102555}
+  _useButton: {fileID: 1564355107}
+  _useVisual: {fileID: 515207908}
+  _unuseVisual: {fileID: 1255355778}
+  _previewImage: {fileID: 1455724455}
+  _titleText: {fileID: 1935068815}
+  _blockDimmer: {fileID: 264908819}
+  _unblockRequirementPanel: {fileID: 1930247115}
+  _requirementsContainer: {fileID: 948571983}
+  _requirementTemplate: {fileID: 603006872}
 --- !u!225 &120475802
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -5275,6 +5284,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 603006871}
+  - component: {fileID: 603006872}
   m_Layer: 0
   m_Name: Requirement_Template
   m_TagString: Untagged
@@ -5304,6 +5314,22 @@ RectTransform:
   m_AnchoredPosition: {x: 298.165, y: -50}
   m_SizeDelta: {x: 596.33, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &603006872
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 603006870}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: caabe4446531a13418a81a6db42defa3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Lobby.WorldCustomization.LobbyWorldRequirementRowView
+  _titleText: {fileID: 2076682960}
+  _progressBar: {fileID: 1444742588}
+  _completeObject: {fileID: 695724468}
+  _uncompleteObject: {fileID: 2005043519}
 --- !u!1 &603255104
 GameObject:
   m_ObjectHideFlags: 0
@@ -6390,6 +6416,7 @@ GameObject:
   - component: {fileID: 678289069}
   - component: {fileID: 678289071}
   - component: {fileID: 678289072}
+  - component: {fileID: 678289073}
   m_Layer: 0
   m_Name: LobbyRoot
   m_TagString: Untagged
@@ -6482,6 +6509,20 @@ MonoBehaviour:
   _settingOverlay: {fileID: 1010014107}
   _customizationOverlay: {fileID: 120475801}
   _transitionBlocker: {fileID: 0}
+--- !u!114 &678289073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 678289068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe4a686af7f0aee49a01c4569c3547d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Lobby.WorldCustomization.LobbyWorldCustomizationDataController
+  _catalog: {fileID: 11400000, guid: 2865cc56f667fde439fcdeec1d18270d, type: 2}
+  _overlayView: {fileID: 120475801}
 --- !u!1 &684969468
 GameObject:
   m_ObjectHideFlags: 0
