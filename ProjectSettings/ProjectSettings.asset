@@ -844,7 +844,7 @@ PlayerSettings:
     WebGL: DOTWEEN;DOTWEEN_UITOOLKIT
     Windows Store Apps: DOTWEEN;DOTWEEN_UITOOLKIT
     XboxOne: DOTWEEN;DOTWEEN_UITOOLKIT
-    iPhone: DOTWEEN;DOTWEEN_UITOOLKIT
+    iPhone: DOTWEEN;DOTWEEN_UITOOLKIT;APP_UI_EDITOR_ONLY
     tvOS: DOTWEEN;DOTWEEN_UITOOLKIT
   additionalCompilerArguments: {}
   platformArchitecture: {}
