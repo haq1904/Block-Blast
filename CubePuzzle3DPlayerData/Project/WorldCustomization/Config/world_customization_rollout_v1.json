@@ -1,0 +1,11 @@
+{
+  "exportSchemaVersion": 1,
+  "serverCatalogVersion": 1,
+  "expectedContentHash": "539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6",
+  "worlds": [
+    {
+      "worldId": "default",
+      "isActive": true
+    }
+  ]
+}
