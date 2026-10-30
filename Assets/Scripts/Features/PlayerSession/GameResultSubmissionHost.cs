@@ -33,12 +33,19 @@ namespace BlockBlast.Features.PlayerSession
             _lifecycleCts = new CancellationTokenSource();
 
             var queue = new FilePendingGameResultQueue();
-            _service = new GameResultSubmissionService(queue, cloudService);
+            _service = new GameResultSubmissionService(queue, cloudService, ex => Debug.LogWarning($"[GameResultSubmissionService] Subscriber threw: {ex.Message}"));
 
             ServiceLocator.Register<IGameResultSubmissionService>(_service);
             _ownsRegistration = true;
 
-            _ = _service.FlushPendingAsync(_lifecycleCts.Token);
+            _ = StartInitialFlushAfterObserversAsync(_lifecycleCts.Token);
+        }
+
+        private async System.Threading.Tasks.Task StartInitialFlushAfterObserversAsync(CancellationToken cancellationToken)
+        {
+            await System.Threading.Tasks.Task.Yield();
+            if (cancellationToken.IsCancellationRequested || _service == null) return;
+            await _service.FlushPendingAsync(cancellationToken);
         }
 
         private void OnApplicationFocus(bool hasFocus)

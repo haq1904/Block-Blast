@@ -328,10 +328,12 @@ GameObject:
   - component: {fileID: 2106751644020172976}
   - component: {fileID: 2106751644020172977}
   - component: {fileID: 2805961287898489023}
+  - component: {fileID: 8849201524310928371}
   - component: {fileID: 7535607565911141984}
   - component: {fileID: 4348596184107234016}
   - component: {fileID: 7247432777311062283}
   - component: {fileID: 6659835173837930975}
+  - component: {fileID: 6222463266301924919}
   m_Layer: 0
   m_Name: SceneServices
   m_TagString: Untagged
@@ -432,6 +434,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d931e133109825f4183f5307c6d6fdc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.PlayerCloud.PlayerCloudServiceHost
+--- !u!114 &8849201524310928371
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106751644020172975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ba1a743cc0e47ccbdd1ec7193248e0c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.Cloud.WorldCustomizationCloudServiceHost
+  _catalog: {fileID: 11400000, guid: 2865cc56f667fde439fcdeec1d18270d, type: 2}
 --- !u!114 &7535607565911141984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -466,7 +481,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d8deeefb947e9cd418b06d46e6a8032b, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.WorldManager
   _catalog: {fileID: 11400000, guid: cab3ee3d502daec41815621c8e52a521, type: 2}
 --- !u!114 &6659835173837930975
@@ -479,8 +494,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 273d6fa14a6f92545bce35feb59c4136, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.FeedbackSettingsServiceHost
+--- !u!114 &6222463266301924919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106751644020172975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 57d197572cd7d4c47b7e930728b4d0a0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.Cloud.WorldCustomizationRefreshHost
 --- !u!1 &2588700702430483745
 GameObject:
   m_ObjectHideFlags: 0

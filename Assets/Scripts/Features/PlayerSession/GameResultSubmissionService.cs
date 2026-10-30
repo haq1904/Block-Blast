@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.PlayerCloud;
 using BlockBlast.Features.PlayerData;
 
@@ -21,19 +22,42 @@ namespace BlockBlast.Features.PlayerSession
 
         public int PendingCount => _queue.Count;
 
+        private readonly Action<Exception> _subscriberErrorHandler;
+
         public GameResultSubmissionService(
             IPendingGameResultQueue queue,
-            IPlayerCloudService cloudService)
+            IPlayerCloudService cloudService,
+            Action<Exception> subscriberErrorHandler = null)
         {
             _queue = queue ?? throw new ArgumentNullException(nameof(queue));
             _cloudService = cloudService ?? throw new ArgumentNullException(nameof(cloudService));
+            _subscriberErrorHandler = subscriberErrorHandler;
+        }
+
+        private void PublishOutcome(GameResultSubmissionOutcome outcome)
+        {
+            var callbacks = OnResultProcessed?.GetInvocationList();
+            if (callbacks == null) return;
+
+            foreach (var callback in callbacks)
+            {
+                if (callback is not Action<GameResultSubmissionOutcome> handler) continue;
+                try
+                {
+                    handler(outcome);
+                }
+                catch (Exception ex)
+                {
+                    _subscriberErrorHandler?.Invoke(ex);
+                }
+            }
         }
 
         public QueueEnqueueResult Enqueue(GameResult result)
         {
             if (result == null)
             {
-                OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Rejected(
+                PublishOutcome(GameResultSubmissionOutcome.Rejected(
                     null,
                     CloudFailureKind.InvalidPayload,
                     "NULL_RESULT"));
@@ -45,7 +69,7 @@ namespace BlockBlast.Features.PlayerSession
                 enqueueResult == QueueEnqueueResult.InvalidPayload ||
                 enqueueResult == QueueEnqueueResult.StorageCorrupt)
             {
-                OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Rejected(
+                PublishOutcome(GameResultSubmissionOutcome.Rejected(
                     result.GameSessionId,
                     CloudFailureKind.InvalidPayload,
                     enqueueResult.ToString()));
@@ -107,11 +131,11 @@ namespace BlockBlast.Features.PlayerSession
                         var ackResult = _queue.Acknowledge(head.GameSessionId);
                         if (ackResult == QueueAcknowledgeResult.Success)
                         {
-                            OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Submitted(head.GameSessionId, cloudResult.Value));
+                            PublishOutcome(GameResultSubmissionOutcome.Submitted(head.GameSessionId, cloudResult.Value));
                             continue;
                         }
 
-                        OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Deferred(head.GameSessionId, CloudFailureKind.Unknown, "ACK_FAILED"));
+                        PublishOutcome(GameResultSubmissionOutcome.DeferredAfterServerAccepted(head.GameSessionId, cloudResult.Value, "ACK_FAILED"));
                         break;
                     }
 
@@ -119,11 +143,11 @@ namespace BlockBlast.Features.PlayerSession
                         cloudResult.FailureKind == CloudFailureKind.SchemaMismatch)
                     {
                         _queue.Acknowledge(head.GameSessionId);
-                        OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Rejected(head.GameSessionId, cloudResult.FailureKind, cloudResult.ErrorCode));
+                        PublishOutcome(GameResultSubmissionOutcome.Rejected(head.GameSessionId, cloudResult.FailureKind, cloudResult.ErrorCode));
                         continue;
                     }
 
-                    OnResultProcessed?.Invoke(GameResultSubmissionOutcome.Deferred(head.GameSessionId, cloudResult.FailureKind, cloudResult.ErrorCode));
+                    PublishOutcome(GameResultSubmissionOutcome.Deferred(head.GameSessionId, cloudResult.FailureKind, cloudResult.ErrorCode));
                     break;
                 }
             }

@@ -1,3 +1,4 @@
+using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.PlayerCloud;
 
 namespace BlockBlast.Features.PlayerSession
@@ -16,6 +17,7 @@ namespace BlockBlast.Features.PlayerSession
         public SubmitGameResultResponse Response { get; }
         public CloudFailureKind FailureKind { get; }
         public string ErrorCode { get; }
+        public bool HasAuthoritativeServerSnapshot => Response?.UpdatedSnapshot != null;
 
         public GameResultSubmissionOutcome(
             string gameSessionId,
@@ -49,6 +51,19 @@ namespace BlockBlast.Features.PlayerSession
                 null,
                 failureKind,
                 errorCode);
+        }
+
+        public static GameResultSubmissionOutcome DeferredAfterServerAccepted(
+            string sessionId,
+            SubmitGameResultResponse response,
+            string localErrorCode)
+        {
+            return new GameResultSubmissionOutcome(
+                sessionId,
+                GameResultSubmissionStatus.Deferred,
+                response,
+                CloudFailureKind.None,
+                localErrorCode);
         }
 
         public static GameResultSubmissionOutcome Rejected(string sessionId, CloudFailureKind failureKind, string errorCode)
