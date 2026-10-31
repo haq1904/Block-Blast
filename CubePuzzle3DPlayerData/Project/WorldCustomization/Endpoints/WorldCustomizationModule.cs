@@ -23,15 +23,6 @@ public sealed class WorldCustomizationModule
         IWorldCustomizationCatalogProvider catalogProvider,
         IPlayerProgressSourceReader progressReader,
         IWorldCustomizationStateStore stateStore,
-        ILogger<WorldCustomizationModule>? logger = null)
-        : this(catalogProvider, progressReader, stateStore, new SystemWorldCustomizationClock(), logger)
-    {
-    }
-
-    public WorldCustomizationModule(
-        IWorldCustomizationCatalogProvider catalogProvider,
-        IPlayerProgressSourceReader progressReader,
-        IWorldCustomizationStateStore stateStore,
         IWorldCustomizationClock clock,
         ILogger<WorldCustomizationModule>? logger = null)
     {
