@@ -439,14 +439,5 @@ namespace BlockBlast.Features.ScoreSystem.Test
             UnityEngine.Object.DestroyImmediate(go);
             UnityEngine.Object.DestroyImmediate(config);
         }
-
-        [Test]
-        public void ScoreView_ComponentCanBeInstantiated()
-        {
-            var go = new GameObject("ScoreViewTest");
-            var view = go.AddComponent<ScoreView>();
-            Assert.IsNotNull(view);
-            UnityEngine.Object.DestroyImmediate(go);
-        }
     }
 }

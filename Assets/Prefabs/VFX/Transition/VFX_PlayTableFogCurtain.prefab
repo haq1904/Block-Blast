@@ -57,7 +57,7 @@ MonoBehaviour:
   _sideSpawnOffset: 8.06
   _coveredCenterOffset: 2
   _coverDuration: 0.75
-  _holdAfterPlaySceneActive: 0.45
+  _holdBeforeReveal: 0.45
   _revealDuration: 0.9
   _coverEase: 4
   _revealEase: 4
@@ -74,7 +74,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.GameFlow.Play.PlaySceneTransitionVfxController
   _view: {fileID: 1359760841958439604}
-  _registerAsTransitionService: 1
 --- !u!1001 &1517086893067689704
 PrefabInstance:
   m_ObjectHideFlags: 0

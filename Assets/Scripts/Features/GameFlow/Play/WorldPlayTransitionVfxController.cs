@@ -2,29 +2,24 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace BlockBlast.Features.GameFlow.Play
 {
     /// <summary>
-    /// Controller managing cross-scene play table fog transition requests,
-    /// registering the IPlaySceneTransitionVfxService and reacting to active scene changes.
+    /// World-owned controller managing play table fog transitions,
+    /// registering the IWorldPlayTransitionVfxService for the selected world.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlaySceneTransitionVfxController : MonoBehaviour, IPlaySceneTransitionVfxService
+    public sealed class WorldPlayTransitionVfxController : MonoBehaviour, IWorldPlayTransitionVfxService
     {
         [Tooltip("The passive fog transition view.")]
         [SerializeField] private PlayTableFogTransitionView _view;
 
-        [Tooltip("Whether this scene instance publishes the play transition VFX service.")]
-        [SerializeField] private bool _registerAsTransitionService = true;
-
         private bool _isServiceRegistered;
-        private bool _isActiveSceneSubscribed;
-
         private bool _coverRequested;
         private bool _coverCompleted;
         private Task _activeCoverTask;
+        private Task _activeRevealTask;
 
         public PlayTableFogTransitionView View
         {
@@ -32,15 +27,9 @@ namespace BlockBlast.Features.GameFlow.Play
             set => _view = value;
         }
 
-        public bool RegisterAsTransitionService
-        {
-            get => _registerAsTransitionService;
-            set => _registerAsTransitionService = value;
-        }
-
         public bool IsServiceRegistered => _isServiceRegistered;
-        public bool IsActiveSceneSubscribed => _isActiveSceneSubscribed;
-
+        public bool IsReady => this != null && isActiveAndEnabled && _view != null;
+        public bool IsCovered => _coverCompleted && _view != null && _view.IsCovered;
         public bool IsCoverRequested => _coverRequested;
         public bool IsCoverCompleted => _coverCompleted;
 
@@ -54,18 +43,7 @@ namespace BlockBlast.Features.GameFlow.Play
 
         private void OnEnable()
         {
-            SubscribeToActiveSceneChangesOnce();
             TryRegisterTransitionService();
-
-            if (!enabled)
-            {
-                return;
-            }
-
-            if (SceneManager.GetActiveScene() == gameObject.scene && _coverRequested && _coverCompleted)
-            {
-                TriggerReveal();
-            }
         }
 
         private void OnDisable()
@@ -80,36 +58,14 @@ namespace BlockBlast.Features.GameFlow.Play
             ResetImmediate();
         }
 
-        private void SubscribeToActiveSceneChangesOnce()
-        {
-            if (_isActiveSceneSubscribed)
-            {
-                return;
-            }
-
-            SceneManager.activeSceneChanged += HandleActiveSceneChanged;
-            _isActiveSceneSubscribed = true;
-        }
-
-        private void UnsubscribeFromActiveSceneChangesOnce()
-        {
-            if (!_isActiveSceneSubscribed)
-            {
-                return;
-            }
-
-            SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
-            _isActiveSceneSubscribed = false;
-        }
-
         private void TryRegisterTransitionService()
         {
-            if (!_registerAsTransitionService || _isServiceRegistered)
+            if (_isServiceRegistered)
             {
                 return;
             }
 
-            if (ServiceLocator.TryGet<IPlaySceneTransitionVfxService>(out var current) && current != null)
+            if (ServiceLocator.TryGet<IWorldPlayTransitionVfxService>(out var current) && current != null)
             {
                 if (ReferenceEquals(current, this))
                 {
@@ -117,23 +73,20 @@ namespace BlockBlast.Features.GameFlow.Play
                     return;
                 }
 
-                Debug.LogWarning("[PlaySceneTransitionVfxController] An active IPlaySceneTransitionVfxService is already registered. Disabling duplicate controller.", this);
-                UnsubscribeFromActiveSceneChangesOnce();
+                Debug.LogWarning("[WorldPlayTransitionVfxController] An active IWorldPlayTransitionVfxService is already registered. Disabling duplicate controller.", this);
                 enabled = false;
                 return;
             }
 
-            ServiceLocator.Register<IPlaySceneTransitionVfxService>(this);
+            ServiceLocator.Register<IWorldPlayTransitionVfxService>(this);
             _isServiceRegistered = true;
         }
 
         private void ReleaseLifecycleOwnership()
         {
-            UnsubscribeFromActiveSceneChangesOnce();
-
             if (_isServiceRegistered)
             {
-                ServiceLocator.Unregister<IPlaySceneTransitionVfxService>(this);
+                ServiceLocator.Unregister<IWorldPlayTransitionVfxService>(this);
                 _isServiceRegistered = false;
             }
         }
@@ -176,47 +129,56 @@ namespace BlockBlast.Features.GameFlow.Play
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PlaySceneTransitionVfxController] Cover failed: {ex.Message}", this);
+                Debug.LogError($"[WorldPlayTransitionVfxController] Cover failed: {ex.Message}", this);
                 ResetImmediate();
                 throw;
             }
         }
 
         /// <summary>
-        /// Handles Unity active scene changed signal.
-        /// When PlayScene becomes active and cover was armed, triggers reveal.
-        /// If opened directly without cover request, ensures fog remains hidden.
+        /// Requests the fog curtains to reveal the play table.
+        /// Idempotent: repeated calls during an ongoing reveal return the same task.
         /// </summary>
-        public void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
+        public Task RevealTableAsync(CancellationToken cancellationToken = default)
         {
-            if (this == null || !isActiveAndEnabled)
+            if (_activeRevealTask != null && !_activeRevealTask.IsCompleted)
             {
-                return;
+                return _activeRevealTask;
             }
 
-            if (nextScene == gameObject.scene)
-            {
-                if (_coverRequested && _coverCompleted)
-                {
-                    TriggerReveal();
-                }
-                else
-                {
-                    // Direct-open or no cover armed: keep fog hidden
-                    _view?.ResetImmediate();
-                }
-            }
-        }
-
-        private void TriggerReveal()
-        {
             _coverRequested = false;
             _coverCompleted = false;
             _activeCoverTask = null;
 
-            if (_view != null)
+            if (_view == null)
             {
-                _view.PlayRevealAfterActivation();
+                return Task.CompletedTask;
+            }
+
+            _activeRevealTask = ExecuteRevealAsync(cancellationToken);
+            return _activeRevealTask;
+        }
+
+        private async Task ExecuteRevealAsync(CancellationToken cancellationToken)
+        {
+            try
+            {
+                await _view.PlayRevealAsync(cancellationToken);
+            }
+            catch (OperationCanceledException)
+            {
+                ResetImmediate();
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError($"[WorldPlayTransitionVfxController] Reveal failed: {ex.Message}", this);
+                ResetImmediate();
+                throw;
+            }
+            finally
+            {
+                _activeRevealTask = null;
             }
         }
 
@@ -228,6 +190,7 @@ namespace BlockBlast.Features.GameFlow.Play
             _coverRequested = false;
             _coverCompleted = false;
             _activeCoverTask = null;
+            _activeRevealTask = null;
 
             if (_view != null)
             {

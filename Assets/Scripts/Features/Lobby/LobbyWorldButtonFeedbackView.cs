@@ -29,9 +29,6 @@ namespace BlockBlast.Features.Lobby
         }
 
         [Header("Targets")]
-        [Tooltip("The source world button view to listen for click events.")]
-        [SerializeField] private LobbyWorldButtonView _buttonView;
-
         [Tooltip("The root transform animated during idle and press.")]
         [SerializeField] private Transform _animatedRoot;
 
@@ -90,7 +87,6 @@ namespace BlockBlast.Features.Lobby
         private Sequence _pressSequence;
         private Sequence _markingSequence;
 
-        public LobbyWorldButtonView ButtonView { get => _buttonView; set => _buttonView = value; }
         public Transform AnimatedRoot { get => _animatedRoot; set => _animatedRoot = value; }
         public TMP_Text MarkingText { get => _markingText; set => _markingText = value; }
         public EdgeEffect[] EdgeEffects { get => _edgeEffects; set => _edgeEffects = value; }
@@ -151,45 +147,23 @@ namespace BlockBlast.Features.Lobby
         private void OnEnable()
         {
             CaptureBaseState();
-
-            if (_buttonView != null)
-            {
-                _buttonView.Pressed -= HandlePressed;
-                _buttonView.Pressed += HandlePressed;
-            }
-
             StartIdle();
         }
 
         private void OnDisable()
         {
-            if (_buttonView != null)
-            {
-                _buttonView.Pressed -= HandlePressed;
-            }
-
             StopFeedbackAndRestoreBaseState();
             ClearAllEdgeParticles();
         }
 
         private void OnDestroy()
         {
-            if (_buttonView != null)
-            {
-                _buttonView.Pressed -= HandlePressed;
-            }
-
             StopFeedbackAndRestoreBaseState();
             ClearAllEdgeParticles();
         }
 
         public void InitializeReferences()
         {
-            if (_buttonView == null)
-            {
-                _buttonView = GetComponent<LobbyWorldButtonView>();
-            }
-
             if (_animatedRoot == null)
             {
                 _animatedRoot = transform;
@@ -199,7 +173,6 @@ namespace BlockBlast.Features.Lobby
             {
                 _markingText = GetComponentInChildren<TMP_Text>(true);
             }
-
         }
 
         public void CaptureBaseState(bool force = false)
@@ -257,11 +230,6 @@ namespace BlockBlast.Features.Lobby
                 .SetTarget(_animatedRoot)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable)
                 .OnComplete(PlayNextIdleLeg);
-        }
-
-        private void HandlePressed()
-        {
-            PlayPressSequence();
         }
 
         public void PlayPressSequence()

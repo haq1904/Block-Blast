@@ -332,8 +332,8 @@ MonoBehaviour:
   _riseDistance: 1.25
   _riseDuration: 0.38
   _settleDuration: 0.1
-  _startScaleMultiplier: {x: 0.82, y: 1.14, z: 0.82}
-  _overshootScaleMultiplier: {x: 1.06, y: 0.94, z: 1.06}
+  _startScaleFactor: 0.85
+  _peakScaleFactor: 1.05
   _tiltAngle: 4
 --- !u!1 &2573368292590345345
 GameObject:

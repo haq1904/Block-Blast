@@ -63,27 +63,6 @@ namespace BlockBlast.Features.Lobby
             }
         }
 
-        public void SetFeedbackViews(IReadOnlyList<LobbyWorldButtonFeedbackView> views)
-        {
-            ResetImmediate();
-            if (views == null || views.Count == 0)
-            {
-                _feedbackViews = Array.Empty<LobbyWorldButtonFeedbackView>();
-                _cachedRoots = null;
-                _rootsCaptured = false;
-                return;
-            }
-
-            _feedbackViews = new LobbyWorldButtonFeedbackView[views.Count];
-            for (int i = 0; i < views.Count; i++)
-            {
-                _feedbackViews[i] = views[i];
-            }
-            _cachedRoots = null;
-            _rootsCaptured = false;
-            CaptureRootsIfNeeded();
-        }
-
         public Vector3 PreShrinkScale
         {
             get => _preShrinkScale;

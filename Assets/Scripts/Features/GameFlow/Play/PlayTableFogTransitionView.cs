@@ -3,6 +3,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using DG.Tweening;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace BlockBlast.Features.GameFlow.Play
 {
@@ -46,8 +47,9 @@ namespace BlockBlast.Features.GameFlow.Play
         [Tooltip("Duration in seconds for the fog to cover the table.")]
         [SerializeField, Min(0.01f)] private float _coverDuration = 0.75f;
 
-        [Tooltip("Hold duration in seconds after PlayScene becomes the active scene before revealing.")]
-        [SerializeField, Min(0f)] private float _holdAfterPlaySceneActive = 0.45f;
+        [FormerlySerializedAs("_holdAfterPlaySceneActive")]
+        [Tooltip("Hold duration in seconds before revealing.")]
+        [SerializeField, Min(0f)] private float _holdBeforeReveal = 0.45f;
 
         [Tooltip("Duration in seconds for the fog to reveal the table.")]
         [SerializeField, Min(0.01f)] private float _revealDuration = 0.9f;
@@ -62,6 +64,7 @@ namespace BlockBlast.Features.GameFlow.Play
         private Sequence _coverSequence;
         private Sequence _revealSequence;
         private TaskCompletionSource<bool> _coverTcs;
+        private TaskCompletionSource<bool> _revealTcs;
         private bool _isCovered;
 
         public Transform LeftFogRoot
@@ -124,10 +127,16 @@ namespace BlockBlast.Features.GameFlow.Play
             set => _coverDuration = Mathf.Max(0.01f, value);
         }
 
+        public float HoldBeforeReveal
+        {
+            get => _holdBeforeReveal;
+            set => _holdBeforeReveal = Mathf.Max(0f, value);
+        }
+
         public float HoldAfterPlaySceneActive
         {
-            get => _holdAfterPlaySceneActive;
-            set => _holdAfterPlaySceneActive = Mathf.Max(0f, value);
+            get => _holdBeforeReveal;
+            set => _holdBeforeReveal = Mathf.Max(0f, value);
         }
 
         public float RevealDuration
@@ -260,18 +269,37 @@ namespace BlockBlast.Features.GameFlow.Play
         /// <summary>
         /// Plays the reveal sequence: waits for configured hold duration, stops emission,
         /// and pulls both curtains back to their starting positions.
+        /// Resolves when reveal animation completes.
         /// </summary>
-        public void PlayRevealAfterActivation()
+        public Task PlayRevealAsync(CancellationToken cancellationToken = default)
         {
             KillRevealSequence();
+
+            if (cancellationToken.IsCancellationRequested)
+            {
+                ResetImmediate();
+                return Task.FromCanceled(cancellationToken);
+            }
+
+            _revealTcs = new TaskCompletionSource<bool>();
+            CancellationTokenRegistration registration = default;
+            if (cancellationToken.CanBeCanceled)
+            {
+                registration = cancellationToken.Register(() =>
+                {
+                    KillRevealSequence();
+                    ResetImmediate();
+                    _revealTcs?.TrySetCanceled(cancellationToken);
+                });
+            }
 
             _revealSequence = DOTween.Sequence();
             _revealSequence.SetTarget(gameObject);
             _revealSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
-            if (_holdAfterPlaySceneActive > 0f)
+            if (_holdBeforeReveal > 0f)
             {
-                _revealSequence.AppendInterval(_holdAfterPlaySceneActive);
+                _revealSequence.AppendInterval(_holdBeforeReveal);
             }
 
             _revealSequence.AppendCallback(() =>
@@ -301,8 +329,26 @@ namespace BlockBlast.Features.GameFlow.Play
 
             _revealSequence.OnComplete(() =>
             {
+                registration.Dispose();
                 ResetImmediate();
+                _revealTcs?.TrySetResult(true);
             });
+
+            _revealSequence.OnKill(() =>
+            {
+                registration.Dispose();
+                _revealTcs?.TrySetCanceled();
+            });
+
+            return _revealTcs.Task;
+        }
+
+        /// <summary>
+        /// Compatibility entry point for unawaited fire-and-forget reveal.
+        /// </summary>
+        public void PlayRevealAfterActivation()
+        {
+            _ = PlayRevealAsync(CancellationToken.None);
         }
 
         /// <summary>
@@ -407,6 +453,9 @@ namespace BlockBlast.Features.GameFlow.Play
 
                 _revealSequence = null;
             }
+
+            _revealTcs?.TrySetCanceled();
+            _revealTcs = null;
         }
     }
 }

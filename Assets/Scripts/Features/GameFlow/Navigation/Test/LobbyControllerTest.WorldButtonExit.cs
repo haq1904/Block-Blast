@@ -95,16 +95,18 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public async Task RequestPlayAsync_WithoutFogService_DoesNotStartExit()
+        public async Task RequestPlayAsync_WithoutFogService_FailsAndDoesNotNavigate()
         {
             var exitView = CreateExitView();
-            ServiceLocator.Unregister<IPlaySceneTransitionVfxService>();
+            ServiceLocator.Unregister<IWorldPlayTransitionVfxService>();
+
+            UnityEngine.TestTools.LogAssert.Expect(LogType.Error, "[LobbyController] Required IWorldPlayTransitionVfxService not found or not ready in ServiceLocator.");
 
             await _controller.RequestPlayAsync(isWorldPlay: false);
 
-            Assert.AreEqual(0, exitView.PlayExitCallCount, "Exit animation must not run without fog cover.");
-            Assert.AreEqual(1, _fakeCamera.MoveToPlayCallCount);
-            Assert.AreEqual(1, _fakeNavigator.LoadCount);
+            Assert.AreEqual(0, exitView.PlayExitCallCount, "Exit animation must not run without fog service.");
+            Assert.AreEqual(0, _fakeNavigator.LoadCount, "Navigator must not be called when fog service is missing.");
+            Assert.IsTrue(_btnPlay.IsInteractable, "Play button must be restored interactable after missing fog failure.");
         }
 
         [Test]
@@ -166,7 +168,18 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var fbSettings = CreateButtonFeedback(_btnSettings);
 
             exitView.FeedbackViews = new[] { fbPlay, fbCustom, fbGameCenter, fbSettings };
-            _controller.WorldButtonsExitView = exitView;
+
+            var receiver = _controllerObj.AddComponent<LobbyWorldVisualSignalReceiver>();
+            receiver.ExitView = exitView;
+            receiver.Bindings = new[]
+            {
+                new LobbyWorldVisualSignalReceiver.ActionFeedbackBinding(LobbyWorldButtonAction.Play, fbPlay),
+                new LobbyWorldVisualSignalReceiver.ActionFeedbackBinding(LobbyWorldButtonAction.Customization, fbCustom),
+                new LobbyWorldVisualSignalReceiver.ActionFeedbackBinding(LobbyWorldButtonAction.GameCenter, fbGameCenter),
+                new LobbyWorldVisualSignalReceiver.ActionFeedbackBinding(LobbyWorldButtonAction.Settings, fbSettings),
+            };
+
+            _controller.TryRegisterVisualReceiver(receiver);
             return exitView;
         }
 
@@ -176,7 +189,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             if (feedback == null)
             {
                 feedback = button.gameObject.AddComponent<LobbyWorldButtonFeedbackView>();
-                feedback.ButtonView = button;
                 feedback.AnimatedRoot = button.transform;
                 feedback.CaptureBaseState(force: true);
             }
