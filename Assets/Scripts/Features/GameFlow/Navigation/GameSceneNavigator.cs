@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.WorldCustomization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -62,6 +63,11 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
             if (route == GameSceneRoute.Intro)
             {
+                if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var introBinding) && introBinding != null)
+                {
+                    introBinding.UnbindGameplayServices();
+                }
+
                 int introIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Intro);
                 var request = new SceneLoadRequest(introIndex, LoadSceneMode.Single, minimumVisibleDuration, presentation);
                 await sceneService.LoadSceneAsync(request, cancellationToken);
@@ -76,10 +82,15 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
             if (route == GameSceneRoute.Lobby)
             {
+                if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var lobbyBinding) && lobbyBinding != null)
+                {
+                    lobbyBinding.UnbindGameplayServices();
+                }
+
                 int introIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Intro);
                 int playIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Play);
-                loadIndexes = new[] { worldIndex, targetIndex, playIndex };
-                unloadIndexes = new[] { introIndex };
+                loadIndexes = new[] { worldIndex, targetIndex };
+                unloadIndexes = new[] { playIndex, introIndex };
             }
             else if (route == GameSceneRoute.Play)
             {
@@ -97,11 +108,116 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 targetSceneBuildIndex: targetIndex,
                 loadBuildIndexes: loadIndexes,
                 unloadBuildIndexes: unloadIndexes,
-                activeSceneBuildIndex: route == GameSceneRoute.Play ? targetIndex : worldIndex,
+                activeSceneBuildIndex: worldIndex,
                 minimumVisibleDuration: minimumVisibleDuration,
                 presentation: presentation);
 
-            await sceneService.TransitionAdditiveAsync(additiveRequest, cancellationToken);
+            await sceneService.TransitionAdditiveWithRevealGateAsync(
+                additiveRequest,
+                ct => PrepareRouteBeforeRevealAsync(route, ct),
+                cancellationToken);
+        }
+
+        public async Task ReloadPlayAsync(
+            SceneTransitionPresentation presentation,
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default)
+        {
+            if (_routeCatalog == null)
+            {
+                throw new InvalidOperationException("[GameSceneNavigator] RouteCatalog is not assigned.");
+            }
+
+            if (!ServiceLocator.TryGet<ISceneService>(out var sceneService))
+            {
+                throw new InvalidOperationException("[GameSceneNavigator] ISceneService not found in ServiceLocator.");
+            }
+
+            if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var bindingService) && bindingService != null)
+            {
+                bindingService.UnbindGameplayServices();
+            }
+
+            int worldIndex = _routeCatalog.WorldBuildIndex;
+            int playIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Play);
+
+            var reloadRequest = new AdditiveSceneReloadRequest(
+                targetSceneBuildIndex: playIndex,
+                baseActiveSceneBuildIndex: worldIndex,
+                minimumVisibleDuration: minimumVisibleDuration,
+                presentation: presentation);
+
+            try
+            {
+                await sceneService.ReloadAdditiveSceneAsync(
+                    reloadRequest,
+                    ct => PrepareRouteBeforeRevealAsync(GameSceneRoute.Play, ct),
+                    cancellationToken);
+            }
+            catch
+            {
+                if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var fallbackBinding) && fallbackBinding != null)
+                {
+                    fallbackBinding.TryBindFromServiceLocator(out _);
+                }
+                throw;
+            }
+        }
+
+        private static WorldContentPresentation ToPresentation(GameSceneRoute route) => route switch
+        {
+            GameSceneRoute.Lobby => WorldContentPresentation.WorldAndLobby,
+            GameSceneRoute.Play => WorldContentPresentation.WorldAndPlay,
+            _ => WorldContentPresentation.None
+        };
+
+        private async Task PrepareRouteBeforeRevealAsync(
+            GameSceneRoute route,
+            CancellationToken cancellationToken)
+        {
+            if (!ServiceLocator.TryGet<IWorldContentReadinessService>(out var readinessService) || readinessService == null)
+            {
+                throw new InvalidOperationException("[GameSceneNavigator] Required IWorldContentReadinessService not registered.");
+            }
+
+            await readinessService.EnsureSelectedContentReadyAsync(
+                ToPresentation(route), cancellationToken);
+
+            ServiceLocator.TryGet<BlockBlast.Features.GameFlow.Play.IWorldPlayTransitionVfxService>(out var worldFog);
+
+            if (route == GameSceneRoute.Play)
+            {
+                if (!ServiceLocator.TryGet<BlockBlast.Features.GameFlow.Play.IPlayRouteActivationService>(out var playActivation) || playActivation == null)
+                {
+                    throw new InvalidOperationException("[GameSceneNavigator] Required IPlayRouteActivationService not registered from PlayScene.");
+                }
+
+                playActivation.ActivateGameplaySystems();
+
+                if (!playActivation.IsGameplayActive)
+                {
+                    throw new InvalidOperationException("[GameSceneNavigator] Play route activation failed; gameplay systems are not active.");
+                }
+
+                if (!ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var signalBinding) || signalBinding == null)
+                {
+                    throw new InvalidOperationException("[GameSceneNavigator] Required IWorldGameplaySignalBindingService not registered.");
+                }
+
+                if (!signalBinding.TryBindFromServiceLocator(out var bindError))
+                {
+                    throw new InvalidOperationException($"[GameSceneNavigator] Failed to bind gameplay services to world: {bindError}");
+                }
+
+                if (worldFog != null)
+                {
+                    await worldFog.RevealTableAsync(cancellationToken);
+                }
+            }
+            else
+            {
+                worldFog?.ResetImmediate();
+            }
         }
 
         private void OnDestroy()

@@ -141,7 +141,15 @@ public sealed class SceneTransitionRunner
     /// Ensures target scenes are loaded, sets the active scene at commit point, and unloads requested source scenes.
     /// Rolls back only newly loaded scenes if failure occurs before commit.
     /// </summary>
-    public async Task RunAdditiveAsync(AdditiveSceneTransitionRequest request, CancellationToken cancellationToken = default)
+    public Task RunAdditiveAsync(AdditiveSceneTransitionRequest request, CancellationToken cancellationToken = default)
+    {
+        return RunAdditiveAsync(request, null, cancellationToken);
+    }
+
+    public async Task RunAdditiveAsync(
+        AdditiveSceneTransitionRequest request,
+        Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default)
     {
         if (IsTransitioning)
         {
@@ -230,9 +238,13 @@ public sealed class SceneTransitionRunner
         }
 
         // No-op check: if nothing needs to load, unload, or change active scene, exit immediately without showing curtain
+        // unless a pre-reveal gate callback is provided (which must still be executed to ensure readiness)
         if (scenesToLoad.Count == 0 && scenesToUnload.Count == 0 && _backend.ActiveSceneBuildIndex == request.ActiveSceneBuildIndex)
         {
-            return;
+            if (beforeRevealAsync == null)
+            {
+                return;
+            }
         }
 
         IsTransitioning = true;
@@ -368,6 +380,11 @@ public sealed class SceneTransitionRunner
                 }
             }
 
+            if (beforeRevealAsync != null)
+            {
+                await beforeRevealAsync(cancellationToken);
+            }
+
             await activePresenter.HideAsync(context, CancellationToken.None);
 
             if (failedUnloads != null && failedUnloads.Count > 0)
@@ -458,7 +475,7 @@ public sealed class SceneTransitionRunner
             }
             else
             {
-                activePresenter.ResetImmediate();
+                // Fail-closed after commit: do not call ResetImmediate() or HideAsync() so the screen stays covered.
             }
 
             throw;
@@ -504,6 +521,143 @@ public sealed class SceneTransitionRunner
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+            await activePresenter.HideAsync(context, CancellationToken.None);
+        }
+        catch
+        {
+            activePresenter.ResetImmediate();
+            throw;
+        }
+        finally
+        {
+            IsTransitioning = false;
+        }
+    }
+
+    public Task RunReloadAdditiveAsync(AdditiveSceneReloadRequest request, CancellationToken cancellationToken = default)
+    {
+        return RunReloadAdditiveAsync(request, null, cancellationToken);
+    }
+
+    public async Task RunReloadAdditiveAsync(
+        AdditiveSceneReloadRequest request,
+        Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default)
+    {
+        if (request == null)
+        {
+            throw new ArgumentNullException(nameof(request));
+        }
+
+        if (IsTransitioning)
+        {
+            throw new InvalidOperationException("A scene transition is already in progress.");
+        }
+
+        if (!_backend.IsBuildIndexValid(request.TargetSceneBuildIndex))
+        {
+            throw new ArgumentException($"Target scene build index {request.TargetSceneBuildIndex} is not within Build Settings range.", nameof(request));
+        }
+
+        if (!_backend.IsBuildIndexValid(request.BaseActiveSceneBuildIndex))
+        {
+            throw new ArgumentException($"Base active scene build index {request.BaseActiveSceneBuildIndex} is not within Build Settings range.", nameof(request));
+        }
+
+        if (!_backend.IsSceneLoaded(request.BaseActiveSceneBuildIndex))
+        {
+            throw new InvalidOperationException($"Base active scene with build index {request.BaseActiveSceneBuildIndex} must be loaded to reload target additive scene.");
+        }
+
+        IsTransitioning = true;
+        ILoadingScreen activePresenter = request.Presentation == SceneTransitionPresentation.None
+            ? NullLoadingScreen.Instance
+            : _loadingScreen;
+
+        SceneTransitionContext context = default;
+
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            int sourceIndex = _backend.ActiveSceneBuildIndex;
+            string sourceName = _backend.ActiveSceneName;
+            int targetIndex = request.TargetSceneBuildIndex;
+            string targetName = _backend.GetSceneNameByBuildIndex(targetIndex);
+
+            context = new SceneTransitionContext(
+                sourceIndex,
+                sourceName,
+                targetIndex,
+                targetName,
+                LoadSceneMode.Additive);
+
+            activePresenter.Prepare(context);
+            await activePresenter.ShowAsync(context, cancellationToken);
+            cancellationToken.ThrowIfCancellationRequested();
+
+            float startTime = _timeProvider.RealtimeSinceStartup;
+
+            // Ensure active scene is the base active scene before unloading target
+            if (_backend.ActiveSceneBuildIndex != request.BaseActiveSceneBuildIndex)
+            {
+                bool baseSet = _backend.TrySetActiveScene(request.BaseActiveSceneBuildIndex);
+                if (!baseSet)
+                {
+                    throw new InvalidOperationException($"Failed to activate base scene with build index {request.BaseActiveSceneBuildIndex}.");
+                }
+            }
+
+            // Unload target scene if currently loaded
+            if (_backend.IsSceneLoaded(request.TargetSceneBuildIndex))
+            {
+                var unloadOp = _backend.UnloadSceneAsync(request.TargetSceneBuildIndex);
+                if (unloadOp != null)
+                {
+                    while (!unloadOp.IsDone)
+                    {
+                        await _timeProvider.YieldAsync(CancellationToken.None);
+                    }
+                }
+            }
+
+            // Reload target scene additively
+            var loadOp = _backend.LoadSceneAsync(request.TargetSceneBuildIndex, LoadSceneMode.Additive);
+            if (loadOp == null)
+            {
+                throw new InvalidOperationException($"Failed to reload target scene with build index {request.TargetSceneBuildIndex}.");
+            }
+
+            loadOp.AllowSceneActivation = false;
+            while (loadOp.Progress < 0.9f)
+            {
+                float norm = Mathf.Clamp01(loadOp.Progress / 0.9f);
+                activePresenter.SetProgress(norm);
+                await _timeProvider.YieldAsync(CancellationToken.None);
+            }
+
+            loadOp.AllowSceneActivation = true;
+            while (!loadOp.IsDone)
+            {
+                await _timeProvider.YieldAsync(CancellationToken.None);
+            }
+
+            // Ensure minimum duration
+            float elapsed = _timeProvider.RealtimeSinceStartup - startTime;
+            float remaining = request.MinimumVisibleDuration - elapsed;
+            if (remaining > 0f)
+            {
+                await _timeProvider.DelayAsync(remaining, CancellationToken.None);
+            }
+
+            activePresenter.SetProgress(1f);
+
+            // Execute pre-reveal gate callback if provided (e.g. system activation & presentation preparation)
+            if (beforeRevealAsync != null)
+            {
+                await beforeRevealAsync(cancellationToken);
+            }
+
             await activePresenter.HideAsync(context, CancellationToken.None);
         }
         catch

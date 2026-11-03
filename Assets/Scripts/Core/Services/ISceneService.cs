@@ -26,4 +26,26 @@ public interface ISceneService
     /// Throws InvalidOperationException if a transition is already in progress.
     /// </summary>
     Task TransitionAdditiveAsync(AdditiveSceneTransitionRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Executes an additive scene transition batch with a pre-reveal gate callback executed
+    /// after base scenes are loaded/committed but before the loading screen is hidden.
+    /// </summary>
+    Task TransitionAdditiveWithRevealGateAsync(
+        AdditiveSceneTransitionRequest request,
+        System.Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reloads an active additive scene under the transition pipeline (e.g. Try Again / Restart).
+    /// </summary>
+    Task ReloadAdditiveSceneAsync(AdditiveSceneReloadRequest request, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Reloads an active additive scene under the transition pipeline with a pre-reveal gate callback.
+    /// </summary>
+    Task ReloadAdditiveSceneAsync(
+        AdditiveSceneReloadRequest request,
+        System.Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default);
 }

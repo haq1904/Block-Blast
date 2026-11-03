@@ -1,24 +1,20 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace BlockBlast.Features.GameFlow.Play
 {
     /// <summary>
-    /// Keeps PlayScene content dormant until the scene becomes Unity's active scene.
+    /// Explicit route activation host for PlayScene gameplay systems.
+    /// Does not auto-activate on scene load; awaits explicit route activation gate.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlaySceneActivationController : MonoBehaviour
+    public sealed class PlaySceneActivationController : MonoBehaviour, IPlayRouteActivationService
     {
-        [SerializeField] private GameObject _gameplayEnvironment;
+        [Tooltip("Root GameObject containing PlayScene gameplay systems.")]
         [SerializeField] private GameObject _gameplaySystems;
 
-        public bool IsGameplayActive { get; private set; }
+        private bool _isRegistered;
 
-        public GameObject GameplayEnvironment
-        {
-            get => _gameplayEnvironment;
-            set => _gameplayEnvironment = value;
-        }
+        public bool IsGameplayActive { get; private set; }
 
         public GameObject GameplaySystems
         {
@@ -28,20 +24,36 @@ namespace BlockBlast.Features.GameFlow.Play
 
         private void OnEnable()
         {
-            SceneManager.activeSceneChanged += HandleActiveSceneChanged;
-
-            if (SceneManager.GetActiveScene() == gameObject.scene)
+            if (ServiceLocator.TryGet<IPlayRouteActivationService>(out var existing) && existing != null && !ReferenceEquals(existing, this))
             {
-                ActivateGameplay();
+                Debug.LogWarning("[PlaySceneActivationController] An active IPlayRouteActivationService is already registered. Disabling duplicate controller.", this);
+                enabled = false;
+                return;
             }
+
+            ServiceLocator.Register<IPlayRouteActivationService>(this);
+            _isRegistered = true;
         }
 
         private void OnDisable()
         {
-            SceneManager.activeSceneChanged -= HandleActiveSceneChanged;
+            if (_isRegistered)
+            {
+                ServiceLocator.Unregister<IPlayRouteActivationService>(this);
+                _isRegistered = false;
+            }
         }
 
-        public void ActivateGameplay()
+        private void OnDestroy()
+        {
+            if (_isRegistered)
+            {
+                ServiceLocator.Unregister<IPlayRouteActivationService>(this);
+                _isRegistered = false;
+            }
+        }
+
+        public void ActivateGameplaySystems()
         {
             if (IsGameplayActive)
             {
@@ -53,32 +65,21 @@ namespace BlockBlast.Features.GameFlow.Play
                 return;
             }
 
-            _gameplayEnvironment.SetActive(true);
             _gameplaySystems.SetActive(true);
             IsGameplayActive = true;
         }
 
-        private void HandleActiveSceneChanged(Scene previousScene, Scene nextScene)
-        {
-            if (nextScene == gameObject.scene)
-            {
-                ActivateGameplay();
-            }
-        }
-
         private bool ValidateConfiguration()
         {
-            if (_gameplayEnvironment == null || _gameplaySystems == null)
+            if (_gameplaySystems == null)
             {
-                Debug.LogError("[PlaySceneActivationController] Gameplay environment and systems must be assigned.", this);
+                Debug.LogError("[PlaySceneActivationController] Gameplay systems must be assigned.", this);
                 return false;
             }
 
-            if (_gameplayEnvironment == _gameplaySystems ||
-                _gameplayEnvironment.scene != gameObject.scene ||
-                _gameplaySystems.scene != gameObject.scene)
+            if (_gameplaySystems.scene != gameObject.scene)
             {
-                Debug.LogError("[PlaySceneActivationController] Gameplay roots must be distinct objects in PlayScene.", this);
+                Debug.LogError("[PlaySceneActivationController] Gameplay systems must be in PlayScene.", this);
                 return false;
             }
 

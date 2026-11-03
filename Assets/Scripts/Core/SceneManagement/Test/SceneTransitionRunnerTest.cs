@@ -818,6 +818,69 @@ public class SceneTransitionRunnerTest
     }
 
     [Test]
+    public async Task RunAdditiveAsync_WithRevealGate_ExecutesGateBeforeHide()
+    {
+        _backend.ActiveSceneBuildIndex = 1;
+        _backend.LoadedScenes.Add(1);
+        var request = new AdditiveSceneTransitionRequest(2, new[] { 4, 2 }, new[] { 1 }, 4);
+
+        bool gateExecuted = false;
+        await _runner.RunAdditiveAsync(request, async ct =>
+        {
+            gateExecuted = true;
+            Assert.IsTrue(_backend.IsSceneLoaded(4));
+            Assert.IsTrue(_backend.IsSceneLoaded(2));
+            Assert.IsFalse(_backend.IsSceneLoaded(1));
+            Assert.AreEqual(4, _backend.ActiveSceneBuildIndex);
+            Assert.Contains("ShowAsync", _loadingScreen.RecordedEvents);
+            Assert.IsFalse(_loadingScreen.RecordedEvents.Contains("HideAsync"));
+            await Task.Yield();
+        });
+
+        Assert.IsTrue(gateExecuted);
+        Assert.IsTrue(_loadingScreen.RecordedEvents.Contains("HideAsync"));
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
+    public void RunAdditiveAsync_WithRevealGate_WhenGateThrows_FailsClosedWithoutHideOrReset()
+    {
+        _backend.ActiveSceneBuildIndex = 1;
+        _backend.LoadedScenes.Add(1);
+        var request = new AdditiveSceneTransitionRequest(2, new[] { 4, 2 }, new[] { 1 }, 4);
+
+        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await _runner.RunAdditiveAsync(request, ct => throw new InvalidOperationException("Gate readiness failure"));
+        });
+
+        // Fail-closed after commit: active scene committed, screen NOT revealed or reset
+        Assert.AreEqual(4, _backend.ActiveSceneBuildIndex);
+        Assert.IsFalse(_loadingScreen.RecordedEvents.Contains("HideAsync"));
+        Assert.AreEqual(0, _loadingScreen.ResetImmediateCount);
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
+    public async Task RunAdditiveAsync_NoOpRoute_WithGate_DoesNotEarlyReturn_RunsGateAndHides()
+    {
+        _backend.ActiveSceneBuildIndex = 4;
+        _backend.LoadedScenes.Add(4);
+        var request = new AdditiveSceneTransitionRequest(4, new[] { 4 }, Array.Empty<int>(), 4);
+
+        bool gateRan = false;
+        await _runner.RunAdditiveAsync(request, async ct =>
+        {
+            gateRan = true;
+            await Task.Yield();
+        });
+
+        Assert.IsTrue(gateRan);
+        Assert.IsTrue(_loadingScreen.RecordedEvents.Contains("HideAsync"));
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
     public async Task RunCoveredOperationAsync_Success_ExecutesStrictSequence()
     {
         bool operationRan = false;
@@ -861,6 +924,68 @@ public class SceneTransitionRunnerTest
         });
 
         Assert.AreSame(expectedEx, actualEx);
+        Assert.AreEqual(1, _loadingScreen.ResetImmediateCount);
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
+    public async Task RunReloadAdditiveAsync_Success_ExecutesStrictSequence()
+    {
+        _backend.ActiveSceneBuildIndex = 4;
+        _backend.LoadedScenes.Add(4); // Base World
+        _backend.LoadedScenes.Add(3); // Target Play
+
+        bool beforeRevealExecuted = false;
+        var request = new AdditiveSceneReloadRequest(3, 4, 0.2f);
+        await _runner.RunReloadAdditiveAsync(request, ct =>
+        {
+            beforeRevealExecuted = true;
+            Assert.IsFalse(_loadingScreen.RecordedEvents.Contains("HideAsync"));
+            return Task.CompletedTask;
+        });
+
+        Assert.Contains("Prepare", _loadingScreen.RecordedEvents);
+        Assert.Contains("ShowAsync", _loadingScreen.RecordedEvents);
+        Assert.Contains("HideAsync", _loadingScreen.RecordedEvents);
+        Assert.IsTrue(beforeRevealExecuted);
+        Assert.AreEqual(4, _backend.ActiveSceneBuildIndex);
+        Assert.IsTrue(_backend.IsSceneLoaded(3));
+        Assert.IsTrue(_backend.IsSceneLoaded(4));
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
+    public void RunReloadAdditiveAsync_FallbackNotLoaded_ThrowsInvalidOperation()
+    {
+        _backend.ActiveSceneBuildIndex = 3;
+        _backend.LoadedScenes.Add(3);
+        // Fallback 4 is NOT loaded
+
+        var request = new AdditiveSceneReloadRequest(3, 4);
+        Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        {
+            await _runner.RunReloadAdditiveAsync(request);
+        });
+        Assert.IsFalse(_runner.IsTransitioning);
+    }
+
+    [Test]
+    public void RunReloadAdditiveAsync_CancellationBeforeUnload_LeavesOldSceneIntact()
+    {
+        _backend.ActiveSceneBuildIndex = 3;
+        _backend.LoadedScenes.Add(4);
+        _backend.LoadedScenes.Add(3);
+
+        using var cts = new CancellationTokenSource();
+        _loadingScreen.OnShowAsync = () => cts.Cancel();
+
+        var request = new AdditiveSceneReloadRequest(3, 4);
+        Assert.CatchAsync<OperationCanceledException>(async () =>
+        {
+            await _runner.RunReloadAdditiveAsync(request, cts.Token);
+        });
+
+        Assert.IsTrue(_backend.IsSceneLoaded(3));
         Assert.AreEqual(1, _loadingScreen.ResetImmediateCount);
         Assert.IsFalse(_runner.IsTransitioning);
     }

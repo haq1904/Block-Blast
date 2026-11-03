@@ -63,7 +63,46 @@ public sealed class SceneController : MonoBehaviour, ISceneService, ILoadingScre
         }
 
         using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token);
-        await _runner.RunAdditiveAsync(request, linkedCts.Token);
+        await _runner.RunAdditiveAsync(request, null, linkedCts.Token);
+    }
+
+    public async Task TransitionAdditiveWithRevealGateAsync(
+        AdditiveSceneTransitionRequest request,
+        Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default)
+    {
+        if (_runner == null)
+        {
+            throw new InvalidOperationException("[SceneController] Runner is not initialized.");
+        }
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token);
+        await _runner.RunAdditiveAsync(request, beforeRevealAsync, linkedCts.Token);
+    }
+
+    public async Task ReloadAdditiveSceneAsync(AdditiveSceneReloadRequest request, CancellationToken cancellationToken = default)
+    {
+        if (_runner == null)
+        {
+            throw new InvalidOperationException("[SceneController] Runner is not initialized.");
+        }
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token);
+        await _runner.RunReloadAdditiveAsync(request, linkedCts.Token);
+    }
+
+    public async Task ReloadAdditiveSceneAsync(
+        AdditiveSceneReloadRequest request,
+        Func<CancellationToken, Task> beforeRevealAsync,
+        CancellationToken cancellationToken = default)
+    {
+        if (_runner == null)
+        {
+            throw new InvalidOperationException("[SceneController] Runner is not initialized.");
+        }
+
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token);
+        await _runner.RunReloadAdditiveAsync(request, beforeRevealAsync, linkedCts.Token);
     }
 
     public async Task RunCoveredOperationAsync(Func<CancellationToken, Task> coveredOperation, CancellationToken cancellationToken = default)

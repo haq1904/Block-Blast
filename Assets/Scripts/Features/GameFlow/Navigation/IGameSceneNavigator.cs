@@ -21,5 +21,13 @@ namespace BlockBlast.Features.GameFlow.Navigation
             SceneTransitionPresentation presentation,
             float minimumVisibleDuration = 0f,
             CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Reloads the active Play scene additively under the specified presentation.
+        /// </summary>
+        Task ReloadPlayAsync(
+            SceneTransitionPresentation presentation,
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default);
     }
 }

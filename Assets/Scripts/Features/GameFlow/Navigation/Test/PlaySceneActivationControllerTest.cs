@@ -7,38 +7,45 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
     [TestFixture]
     public class PlaySceneActivationControllerTest
     {
+        [SetUp]
+        public void SetUp()
+        {
+            ServiceLocator.ClearAll();
+        }
+
+        [TearDown]
+        public void TearDown()
+        {
+            ServiceLocator.ClearAll();
+        }
+
         [Test]
-        public void ActivateGameplay_WhenConfigured_ActivatesBothRootsOnlyOnce()
+        public void ActivateGameplaySystems_WhenConfigured_ActivatesSystemsIdempotently()
         {
             var root = new GameObject("PlayRoot");
-            var environment = new GameObject("GamePlayEnvironment");
             var systems = new GameObject("GameplaySystems");
 
             try
             {
                 root.SetActive(false);
-                environment.SetActive(false);
                 systems.SetActive(false);
-                environment.transform.SetParent(root.transform);
                 systems.transform.SetParent(root.transform);
 
                 var controller = root.AddComponent<PlaySceneActivationController>();
-                controller.GameplayEnvironment = environment;
                 controller.GameplaySystems = systems;
 
                 root.SetActive(true);
+                InvokeOnEnable(controller);
 
-                Assert.IsFalse(controller.IsGameplayActive);
-                Assert.IsFalse(environment.activeInHierarchy);
+                Assert.IsFalse(controller.IsGameplayActive, "Gameplay must remain dormant until explicit activation.");
                 Assert.IsFalse(systems.activeInHierarchy);
 
-                controller.ActivateGameplay();
+                controller.ActivateGameplaySystems();
 
                 Assert.IsTrue(controller.IsGameplayActive);
-                Assert.IsTrue(environment.activeInHierarchy);
                 Assert.IsTrue(systems.activeInHierarchy);
 
-                controller.ActivateGameplay();
+                controller.ActivateGameplaySystems();
                 Assert.IsTrue(controller.IsGameplayActive, "Activation must be idempotent.");
             }
             finally
@@ -53,38 +60,53 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public void OnEnable_WhenOwningSceneIsActive_ActivatesContentImmediately()
+        public void ActivateGameplaySystems_WhenUnassigned_LeavesGameplayInactive()
         {
             var root = new GameObject("PlayRoot");
-            var environment = new GameObject("GamePlayEnvironment");
+            try
+            {
+                var controller = root.AddComponent<PlaySceneActivationController>();
+                controller.GameplaySystems = null;
+
+                UnityEngine.TestTools.LogAssert.Expect(LogType.Error, "[PlaySceneActivationController] Gameplay systems must be assigned.");
+                controller.ActivateGameplaySystems();
+
+                Assert.IsFalse(controller.IsGameplayActive);
+            }
+            finally
+            {
+                Object.DestroyImmediate(root);
+            }
+        }
+
+        [Test]
+        public void OnEnable_RegistersRouteActivationService_AndLeavesSystemsDormant()
+        {
+            var root = new GameObject("PlayRoot");
             var systems = new GameObject("GameplaySystems");
 
             try
             {
                 root.SetActive(false);
-                environment.SetActive(false);
                 systems.SetActive(false);
-                environment.transform.SetParent(root.transform);
                 systems.transform.SetParent(root.transform);
 
                 var controller = root.AddComponent<PlaySceneActivationController>();
-                controller.GameplayEnvironment = environment;
                 controller.GameplaySystems = systems;
 
                 root.SetActive(true);
                 InvokeOnEnable(controller);
 
-                Assert.IsTrue(controller.IsGameplayActive);
-                Assert.IsTrue(environment.activeInHierarchy);
-                Assert.IsTrue(systems.activeInHierarchy);
+                Assert.IsTrue(ServiceLocator.TryGet<IPlayRouteActivationService>(out var service));
+                Assert.AreSame(controller, service);
+                Assert.IsFalse(controller.IsGameplayActive, "Systems must stay inactive on load.");
+                Assert.IsFalse(systems.activeInHierarchy);
+
+                InvokeOnDisable(controller);
+                Assert.IsFalse(ServiceLocator.TryGet<IPlayRouteActivationService>(out _), "Service must unregister on disable.");
             }
             finally
             {
-                var controller = root != null ? root.GetComponent<PlaySceneActivationController>() : null;
-                if (controller != null)
-                {
-                    InvokeOnDisable(controller);
-                }
                 Object.DestroyImmediate(root);
             }
         }
