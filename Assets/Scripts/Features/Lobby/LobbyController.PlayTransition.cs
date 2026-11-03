@@ -11,18 +11,6 @@ namespace BlockBlast.Features.Lobby
 {
     public sealed partial class LobbyController : MonoBehaviour
     {
-        [Header("Transition VFX")]
-        [Tooltip("Exit view that shrinks and hides the four world buttons after fog covers table center.")]
-        [SerializeField] private LobbyWorldButtonsExitView _worldButtonsExitView;
-
-        private bool _loggedMissingVfxServiceWarning;
-
-        public LobbyWorldButtonsExitView WorldButtonsExitView
-        {
-            get => _worldButtonsExitView;
-            set => _worldButtonsExitView = value;
-        }
-
         public async Task RequestPlayAsync(bool isWorldPlay = false)
         {
             if (_playRequested)
@@ -37,18 +25,9 @@ namespace BlockBlast.Features.Lobby
 
             _playRequested = true;
 
-            if (_navigationView != null)
+            if (_uiRouter != null)
             {
-                _navigationView.SetNavigationEnabled(false);
-            }
-
-            if (_transitionView != null)
-            {
-                if (_transitionView.HomeView != null)
-                {
-                    _transitionView.HomeView.SetPlayInteractable(false);
-                }
-                _transitionView.SetTransitionBlockerActive(true);
+                _uiRouter.HideAll();
             }
 
             SetWorldButtonsInteractable(false);
@@ -61,14 +40,12 @@ namespace BlockBlast.Features.Lobby
                 return;
             }
 
-            IPlaySceneTransitionVfxService transitionVfx = null;
-            if (!ServiceLocator.TryGet(out transitionVfx))
+            IWorldPlayTransitionVfxService transitionVfx = null;
+            if (!ServiceLocator.TryGet(out transitionVfx) || transitionVfx == null || !transitionVfx.IsReady)
             {
-                if (!_loggedMissingVfxServiceWarning)
-                {
-                    _loggedMissingVfxServiceWarning = true;
-                    Debug.LogWarning("[LobbyController] IPlaySceneTransitionVfxService not found in ServiceLocator. Proceeding with camera-only transition.", this);
-                }
+                Debug.LogError("[LobbyController] Required IWorldPlayTransitionVfxService not found or not ready in ServiceLocator.", this);
+                ResetInputState();
+                return;
             }
 
             CancellationToken token = _destroyCts != null ? _destroyCts.Token : CancellationToken.None;
@@ -80,26 +57,20 @@ namespace BlockBlast.Features.Lobby
 
             try
             {
-                Task fogCoverTask = transitionVfx != null
-                    ? transitionVfx.CoverTableAsync(token)
-                    : Task.CompletedTask;
-
+                Task fogCoverTask = transitionVfx.CoverTableAsync(token);
                 Task cameraTask = cameraService.MoveToPlayAsync(token);
-                Task buttonExitTask = Task.CompletedTask;
 
-                if (transitionVfx != null && _worldButtonsExitView != null)
-                {
-                    await fogCoverTask;
-                    buttonExitTask = _worldButtonsExitView.PlayExitAsync(token);
-                }
+                await fogCoverTask;
 
-                await Task.WhenAll(cameraTask, fogCoverTask, buttonExitTask, musicTask);
+                Task buttonExitTask = PublishExitFeedbackAsync(token);
+
+                await Task.WhenAll(cameraTask, buttonExitTask, musicTask);
             }
             catch (OperationCanceledException)
             {
                 musicService?.RestoreLobbyImmediate();
                 transitionVfx?.ResetImmediate();
-                _worldButtonsExitView?.ResetImmediate();
+                ResetVisualReceiverImmediate();
                 cameraService.SnapToLobby();
                 if (isActiveAndEnabled)
                 {
@@ -112,7 +83,7 @@ namespace BlockBlast.Features.Lobby
                 Debug.LogWarning($"[LobbyController] Play transition failed: {ex.Message}. Snapping camera back to Lobby.", this);
                 musicService?.RestoreLobbyImmediate();
                 transitionVfx?.ResetImmediate();
-                _worldButtonsExitView?.ResetImmediate();
+                ResetVisualReceiverImmediate();
                 cameraService.SnapToLobby();
                 if (isActiveAndEnabled)
                 {
@@ -134,57 +105,57 @@ namespace BlockBlast.Features.Lobby
                         GameSceneRoute.Play,
                         SceneTransitionPresentation.None,
                         0f,
-                        token);
+                        CancellationToken.None);
                 }
                 else
                 {
                     Debug.LogError("[LobbyController] IGameSceneNavigator not found in ServiceLocator.", this);
-                    musicService?.RestoreLobbyImmediate();
-                    transitionVfx?.ResetImmediate();
-                    _worldButtonsExitView?.ResetImmediate();
-                    if (cameraService != null)
-                    {
-                        await cameraService.MoveToLobbyAsync(CancellationToken.None);
-                    }
                     if (isActiveAndEnabled)
                     {
+                        musicService?.RestoreLobbyImmediate();
+                        transitionVfx?.ResetImmediate();
+                        ResetVisualReceiverImmediate();
+                        if (cameraService != null)
+                        {
+                            await cameraService.MoveToLobbyAsync(CancellationToken.None);
+                        }
                         ResetInputState();
                     }
                 }
             }
             catch (OperationCanceledException)
             {
-                musicService?.RestoreLobbyImmediate();
-                transitionVfx?.ResetImmediate();
-                _worldButtonsExitView?.ResetImmediate();
-                if (cameraService != null)
-                {
-                    cameraService.SnapToLobby();
-                }
                 if (isActiveAndEnabled)
                 {
+                    musicService?.RestoreLobbyImmediate();
+                    transitionVfx?.ResetImmediate();
+                    ResetVisualReceiverImmediate();
+                    if (cameraService != null)
+                    {
+                        cameraService.SnapToLobby();
+                    }
                     ResetInputState();
                 }
             }
             catch (Exception exception)
             {
                 Debug.LogException(exception, this);
-                musicService?.RestoreLobbyImmediate();
-                transitionVfx?.ResetImmediate();
-                _worldButtonsExitView?.ResetImmediate();
-                if (cameraService != null)
-                {
-                    try
-                    {
-                        await cameraService.MoveToLobbyAsync(CancellationToken.None);
-                    }
-                    catch
-                    {
-                        cameraService.SnapToLobby();
-                    }
-                }
                 if (isActiveAndEnabled)
                 {
+                    musicService?.RestoreLobbyImmediate();
+                    transitionVfx?.ResetImmediate();
+                    ResetVisualReceiverImmediate();
+                    if (cameraService != null)
+                    {
+                        try
+                        {
+                            await cameraService.MoveToLobbyAsync(CancellationToken.None);
+                        }
+                        catch
+                        {
+                            cameraService.SnapToLobby();
+                        }
+                    }
                     ResetInputState();
                 }
             }
@@ -193,21 +164,6 @@ namespace BlockBlast.Features.Lobby
         private void ResetInputState()
         {
             _playRequested = false;
-
-            if (_navigationView != null)
-            {
-                _navigationView.SetNavigationEnabled(true);
-            }
-
-            if (_transitionView != null)
-            {
-                if (_transitionView.HomeView != null)
-                {
-                    _transitionView.HomeView.SetPlayInteractable(true);
-                }
-                _transitionView.SetTransitionBlockerActive(false);
-            }
-
             SetWorldButtonsInteractable(true);
         }
     }

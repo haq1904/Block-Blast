@@ -7,6 +7,7 @@ using BlockBlast.Features.GameFlow.Camera;
 using BlockBlast.Features.GameFlow.Navigation;
 using BlockBlast.Features.GameFlow.Play;
 using BlockBlast.Features.Lobby;
+using BlockBlast.Features.Lobby.GameCenter;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -19,6 +20,10 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         private readonly List<GameObject> _createdObjects = new List<GameObject>();
         private GameObject _controllerObj;
         private LobbyController _controller;
+        private LobbyUiRouterView _uiRouter;
+        private LobbyWorldCustomizationOverlayView _customOverlay;
+        private LobbyGameCenterPanelView _gameCenterPanel;
+        private LobbySettingsOverlayView _settingsOverlay;
         private LobbyWorldButtonView _btnPlay;
         private LobbyWorldButtonView _btnCustom;
         private LobbyWorldButtonView _btnGameCenter;
@@ -59,7 +64,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             ServiceLocator.Register<IWorldCameraTransitionService>(_fakeCamera);
             ServiceLocator.Register<IGameSceneNavigator>(_fakeNavigator);
-            ServiceLocator.Register<IPlaySceneTransitionVfxService>(_fakeTransitionVfx);
+            ServiceLocator.Register<IWorldPlayTransitionVfxService>(_fakeTransitionVfx);
 
             _lobbyLayer = LayerMask.NameToLayer("LobbyInteractable");
             if (_lobbyLayer == -1) _lobbyLayer = 8;
@@ -71,7 +76,27 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             _controllerObj = new GameObject("TestLobbyController");
             _createdObjects.Add(_controllerObj);
+
+            var customObj = new GameObject("TestCustomOverlay");
+            _createdObjects.Add(customObj);
+            customObj.AddComponent<CanvasGroup>();
+            _customOverlay = customObj.AddComponent<LobbyWorldCustomizationOverlayView>();
+
+            var gameCenterObj = new GameObject("TestGameCenterPanel");
+            _createdObjects.Add(gameCenterObj);
+            gameCenterObj.AddComponent<CanvasGroup>();
+            _gameCenterPanel = gameCenterObj.AddComponent<LobbyGameCenterPanelView>();
+
+            var settingsObj = new GameObject("TestSettingsOverlay");
+            _createdObjects.Add(settingsObj);
+            settingsObj.AddComponent<CanvasGroup>();
+            _settingsOverlay = settingsObj.AddComponent<LobbySettingsOverlayView>();
+
+            _uiRouter = _controllerObj.AddComponent<LobbyUiRouterView>();
+            _uiRouter.SetReferencesForTest(_customOverlay, _gameCenterPanel, _settingsOverlay);
+
             _controller = _controllerObj.AddComponent<LobbyController>();
+            _controller.UiRouter = _uiRouter;
             _controller.WorldButtons = new[] { _btnPlay, _btnCustom, _btnGameCenter, _btnSettings };
 
             var awake = typeof(LobbyController).GetMethod("Awake", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
@@ -401,10 +426,12 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public void WorldButton_Customization_OpensOverlayAndKeepsHomeTab()
+        public void WorldButton_Customization_OpensOverlayAndDisablesWorldButtons()
         {
             _btnCustom.OnPointerClick(null);
-            Assert.AreEqual(LobbyTabId.Home, _controller.CurrentTab);
+            Assert.IsTrue(_customOverlay.gameObject.activeSelf, "Customization overlay must be activated.");
+            Assert.IsFalse(_gameCenterPanel.gameObject.activeSelf, "GameCenter panel must be hidden.");
+            Assert.IsFalse(_settingsOverlay.gameObject.activeSelf, "Settings overlay must be hidden.");
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
                 Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when Customization overlay is open.");
@@ -412,10 +439,41 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public void WorldButton_GameCenter_SwitchesTabToGameCenter()
+        public void WorldButton_GameCenter_OpensGameCenterPanelAndDisablesWorldButtons()
         {
             _btnGameCenter.OnPointerClick(null);
-            Assert.AreEqual(LobbyTabId.GameCenter, _controller.CurrentTab);
+            Assert.IsTrue(_gameCenterPanel.gameObject.activeSelf, "GameCenter panel must be activated.");
+            Assert.IsFalse(_customOverlay.gameObject.activeSelf, "Customization overlay must be hidden.");
+            Assert.IsFalse(_settingsOverlay.gameObject.activeSelf, "Settings overlay must be hidden.");
+            for (int i = 0; i < _controller.WorldButtons.Length; i++)
+            {
+                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when GameCenter panel is open.");
+            }
+        }
+
+        [Test]
+        public void WorldButton_Settings_OpensSettingsOverlayAndDisablesWorldButtons()
+        {
+            _btnSettings.OnPointerClick(null);
+            Assert.IsTrue(_settingsOverlay.gameObject.activeSelf, "Settings overlay must be activated.");
+            Assert.IsFalse(_customOverlay.gameObject.activeSelf, "Customization overlay must be hidden.");
+            Assert.IsFalse(_gameCenterPanel.gameObject.activeSelf, "GameCenter panel must be hidden.");
+            for (int i = 0; i < _controller.WorldButtons.Length; i++)
+            {
+                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when Settings overlay is open.");
+            }
+        }
+
+        [Test]
+        public void OpenCustomization_WhenRouterMissingOrUnconfigured_LogsErrorAndDoesNotDisableButtons()
+        {
+            _controller.UiRouter = null;
+            LogAssert.Expect(LogType.Error, new Regex("Cannot open Customization: LobbyUiRouterView is not configured."));
+            _controller.OpenCustomization();
+            for (int i = 0; i < _controller.WorldButtons.Length; i++)
+            {
+                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled);
+            }
         }
 
         [Test]
@@ -557,23 +615,36 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             }
         }
 
-        private sealed class FakeTransitionVfxService : IPlaySceneTransitionVfxService
+        private sealed class FakeTransitionVfxService : IWorldPlayTransitionVfxService
         {
+            public bool IsReady { get; set; } = true;
+            public bool IsCovered { get; set; }
             public int CoverCallCount { get; private set; }
+            public int RevealCallCount { get; private set; }
             public int ResetCallCount { get; private set; }
             public Task CoverOverride { get; set; }
+            public Task RevealOverride { get; set; }
             public Exception ThrowOnCover { get; set; }
 
             public Task CoverTableAsync(CancellationToken cancellationToken = default)
             {
                 CoverCallCount++;
                 if (ThrowOnCover != null) throw ThrowOnCover;
+                IsCovered = true;
                 return CoverOverride ?? Task.CompletedTask;
+            }
+
+            public Task RevealTableAsync(CancellationToken cancellationToken = default)
+            {
+                RevealCallCount++;
+                IsCovered = false;
+                return RevealOverride ?? Task.CompletedTask;
             }
 
             public void ResetImmediate()
             {
                 ResetCallCount++;
+                IsCovered = false;
             }
         }
 
@@ -601,6 +672,14 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 OnLoad?.Invoke();
                 if (ThrowOnLoad != null) throw ThrowOnLoad;
                 if (LoadOverride != null) await LoadOverride;
+            }
+
+            public Task ReloadPlayAsync(
+                SceneTransitionPresentation presentation,
+                float minimumVisibleDuration = 0,
+                CancellationToken cancellationToken = default)
+            {
+                return Task.CompletedTask;
             }
         }
     }

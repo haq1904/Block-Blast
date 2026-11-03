@@ -9,31 +9,38 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
     public partial class LobbyControllerTest
     {
         [Test]
-        public void GameCenter_SetGameCenterInteractionActive_TogglesWorldButtons()
+        public void GameCenter_OpenGameCenter_ShowsPanelAndLocksWorldButtons()
         {
-            _controller.SetGameCenterInteractionActive(true);
-            for (int i = 0; i < _controller.WorldButtons.Length; i++)
-            {
-                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when GameCenter interaction is active.");
-            }
+            _controller.OpenGameCenter();
 
-            _controller.SetGameCenterInteractionActive(false);
+            Assert.IsTrue(_gameCenterPanel.gameObject.activeSelf, "GameCenter panel must be active after OpenGameCenter.");
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
-                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be enabled when GameCenter interaction is inactive.");
+                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when GameCenter is open.");
             }
         }
 
         [Test]
-        public void GameCenter_ReturnHomeFromGameCenter_SwitchesToHomeAndEnablesWorldButtons()
+        public void GameCenter_BackRequested_ClosesGameCenterAndRestoresColliders()
         {
-            _controller.SetGameCenterInteractionActive(true);
+            var backBtnObj = new GameObject("BackBtn");
+            _createdObjects.Add(backBtnObj);
+            var backBtn = backBtnObj.AddComponent<Button>();
+            _gameCenterPanel.SetReferences(backBtn);
 
-            _controller.ReturnHomeFromGameCenter();
-
+            _controller.OpenGameCenter();
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
-                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be restored after returning home from GameCenter.");
+                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled);
+            }
+
+            backBtn.onClick.Invoke();
+            DG.Tweening.DOTween.CompleteAll();
+
+            Assert.IsFalse(_gameCenterPanel.gameObject.activeSelf, "GameCenter panel must be hidden after back requested.");
+            for (int i = 0; i < _controller.WorldButtons.Length; i++)
+            {
+                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be restored after clicking GameCenter back.");
             }
         }
 
@@ -56,43 +63,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             backBtn.onClick.Invoke();
             Assert.AreEqual(1, backCount, "Back button must emit BackRequested.");
-        }
-
-        [Test]
-        public void GameCenter_NavigationController_LocksOnOpened_AndUnlocksOnClosedOrBack()
-        {
-            var panelGo = new GameObject("TestGameCenterPanel");
-            _createdObjects.Add(panelGo);
-            panelGo.AddComponent<CanvasGroup>();
-            var panelView = panelGo.AddComponent<LobbyGameCenterPanelView>();
-
-            var backBtnObj = new GameObject("BackBtn");
-            _createdObjects.Add(backBtnObj);
-            var backBtn = backBtnObj.AddComponent<Button>();
-            panelView.SetReferences(backBtn);
-
-            var navCtrl = panelGo.AddComponent<LobbyGameCenterNavigationController>();
-            navCtrl.Construct(panelView, _controller);
-
-            // Initially before opening, buttons are enabled
-            for (int i = 0; i < _controller.WorldButtons.Length; i++)
-            {
-                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled);
-            }
-
-            // Show panel -> triggers Opened -> locks interaction
-            panelView.Show(0f);
-            for (int i = 0; i < _controller.WorldButtons.Length; i++)
-            {
-                Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled);
-            }
-
-            // Click back button -> returns home and unlocks interaction
-            backBtn.onClick.Invoke();
-            for (int i = 0; i < _controller.WorldButtons.Length; i++)
-            {
-                Assert.IsTrue(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be restored after clicking GameCenter back.");
-            }
         }
 
         [Test]

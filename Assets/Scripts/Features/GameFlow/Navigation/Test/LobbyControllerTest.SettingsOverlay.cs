@@ -145,7 +145,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             onEnable?.Invoke(_controller, null);
 
             // Open overlay -> buttons should be disabled
-            _controller.OpenOverlay(LobbyOverlayId.Setting);
+            _controller.OpenSettings();
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
                 Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be non-interactable when overlay is open.");
@@ -257,7 +257,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             Assert.AreEqual(baselineSetCalls + 1, fakeAudio.SetMusicCallCount, "Slider change must trigger exactly one service call after multiple re-enables.");
 
-            _controller.OpenOverlay(LobbyOverlayId.Setting);
+            _controller.OpenSettings();
             settingsView.RequestClose();
 
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
@@ -284,7 +284,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 onEnable?.Invoke(_controller, null);
                 musicSlider.value = 0.1f;
                 sfxSlider.value = 0.2f;
-                _controller.OpenOverlay(LobbyOverlayId.Setting);
+                _controller.OpenSettings();
                 settingsView.RequestClose();
             });
 
@@ -295,7 +295,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public void SettingsOverlay_OpenOverlaySetting_SyncsLatestMixerVolume()
+        public void SettingsOverlay_OpenSettings_SyncsLatestMixerVolume()
         {
             var fakeAudio = new FakeAudioVolumeSettingsService();
             fakeAudio.MusicVolume = 0.2f;
@@ -315,7 +315,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             fakeAudio.MusicVolume = 0.88f;
             fakeAudio.SfxVolume = 0.77f;
 
-            _controller.OpenOverlay(LobbyOverlayId.Setting);
+            _controller.OpenSettings();
 
             Assert.AreEqual(0.88f, musicSlider.value, 0.001f);
             Assert.AreEqual(0.77f, sfxSlider.value, 0.001f);
@@ -337,7 +337,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             musicSlider.value = 0.3f;
             Assert.AreEqual(0, fakeAudio.FlushCount);
 
-            _controller.CloseOverlay();
+            _controller.CloseActiveLobbyUi();
             Assert.AreEqual(1, fakeAudio.FlushCount, "Closing overlay must flush audio settings service.");
         }
 
@@ -431,7 +431,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             vibToggle.isOn = false;
             Assert.AreEqual(0, fakeStore.FlushCount);
 
-            _controller.CloseOverlay();
+            _controller.CloseActiveLobbyUi();
             Assert.AreEqual(1, fakeStore.FlushCount, "Closing overlay must flush dirty preferences.");
         }
 
@@ -486,7 +486,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 Assert.IsTrue(fakeHaptic.Enabled);
                 Assert.IsTrue(fakeStore.GetBool(HapticSettingsController.PreferenceKey));
 
-                _controller.CloseOverlay();
+                _controller.CloseActiveLobbyUi();
                 Assert.AreEqual(1, fakeStore.FlushCount);
             }
             finally

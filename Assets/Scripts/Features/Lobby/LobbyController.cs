@@ -2,28 +2,25 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using BlockBlast.Core.Feedback;
 using BlockBlast.Features.Feedback;
 using BlockBlast.Features.Feedback.Audio;
 using BlockBlast.Features.GameFlow.Audio;
 using BlockBlast.Features.GameFlow.Camera;
 using BlockBlast.Features.GameFlow.Navigation;
 using BlockBlast.Features.GameFlow.Play;
+using BlockBlast.Features.Lobby.GameCenter;
 using UnityEngine;
 
 namespace BlockBlast.Features.Lobby
 {
     /// <summary>
-    /// Master controller for the Lobby scene, managing navigation tabs, high score display, 3D prop buttons, and transition to PlayScene.
+    /// Master controller for the Lobby scene, managing 3D prop buttons, UI presentation routing, and transition to PlayScene.
+    /// Owner of UI open/close state and world button interaction locks.
     /// </summary>
     public sealed partial class LobbyController : MonoBehaviour
     {
-        [Header("Views")]
-        [SerializeField] private LobbyNavigationView _navigationView;
-        [SerializeField] private LobbyTransitionView _transitionView;
-        [SerializeField] private LobbyBackgroundView _backgroundView;
-        [SerializeField] private LobbySettingsOverlayView _settingsOverlay;
-        [SerializeField] private LobbyWorldCustomizationOverlayView _worldCustomizationOverlay;
+        [Header("UI Router")]
+        [SerializeField] private LobbyUiRouterView _uiRouter;
 
         [Header("3D World Buttons")]
         [Tooltip("The four 3D interactive prop buttons in Lobby scene.")]
@@ -32,14 +29,53 @@ namespace BlockBlast.Features.Lobby
         private IGameSceneNavigator _navigator;
         private IAudioVolumeSettingsService _audioVolumeSettingsService;
         private IFeedbackSettingsService _feedbackSettingsService;
-        private LobbyTabId _currentTab = LobbyTabId.Home;
         private bool _playRequested;
         private bool _isBound;
         private bool _hasBoundValidButtons;
         private bool _ownsInitialWorldButtonGate;
         private CancellationTokenSource _destroyCts;
 
-        public LobbyTabId CurrentTab => _currentTab;
+        public LobbyUiRouterView UiRouter
+        {
+            get => _uiRouter;
+            set => _uiRouter = value;
+        }
+
+        public LobbySettingsOverlayView SettingsOverlay
+        {
+            get => _uiRouter != null ? _uiRouter.SettingsOverlay : null;
+            set
+            {
+                if (_uiRouter != null)
+                {
+                    _uiRouter.SetReferencesForTest(_uiRouter.CustomizationOverlay, _uiRouter.GameCenterPanel, value);
+                }
+            }
+        }
+
+        public LobbyWorldCustomizationOverlayView WorldCustomizationOverlay
+        {
+            get => _uiRouter != null ? _uiRouter.CustomizationOverlay : null;
+            set
+            {
+                if (_uiRouter != null)
+                {
+                    _uiRouter.SetReferencesForTest(value, _uiRouter.GameCenterPanel, _uiRouter.SettingsOverlay);
+                }
+            }
+        }
+
+        public LobbyGameCenterPanelView GameCenterPanel
+        {
+            get => _uiRouter != null ? _uiRouter.GameCenterPanel : null;
+            set
+            {
+                if (_uiRouter != null)
+                {
+                    _uiRouter.SetReferencesForTest(_uiRouter.CustomizationOverlay, value, _uiRouter.SettingsOverlay);
+                }
+            }
+        }
 
         public LobbyWorldButtonView[] WorldButtons
         {
@@ -47,27 +83,17 @@ namespace BlockBlast.Features.Lobby
             set => _worldButtons = value;
         }
 
-        public LobbySettingsOverlayView SettingsOverlay
-        {
-            get => _settingsOverlay != null ? _settingsOverlay : _transitionView?.SettingsOverlay;
-            set => _settingsOverlay = value;
-        }
-
-        public LobbyWorldCustomizationOverlayView WorldCustomizationOverlay
-        {
-            get => _worldCustomizationOverlay != null ? _worldCustomizationOverlay : _transitionView?.WorldCustomizationOverlay;
-            set => _worldCustomizationOverlay = value;
-        }
-
         private void Awake()
         {
             ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
             ServiceLocator.TryGet<IAudioVolumeSettingsService>(out _audioVolumeSettingsService);
             ServiceLocator.TryGet<IFeedbackSettingsService>(out _feedbackSettingsService);
-            if (_transitionView != null)
+
+            if (_uiRouter != null)
             {
-                _transitionView.InitializePanels();
+                _uiRouter.InitializeHidden();
             }
+
             if (_worldButtons != null && _worldButtons.Length > 0)
             {
                 ValidateWorldButtons();
@@ -228,10 +254,8 @@ namespace BlockBlast.Features.Lobby
             _destroyCts?.Dispose();
             _destroyCts = new CancellationTokenSource();
 
-            if (_worldButtonsExitView != null)
-            {
-                _worldButtonsExitView.ResetImmediate();
-            }
+            ServiceLocator.Register<ILobbyWorldVisualSignalSource>(this);
+            ResetVisualReceiverImmediate();
 
             BindViews();
 
@@ -252,8 +276,6 @@ namespace BlockBlast.Features.Lobby
             {
                 musicService.PlayLobby();
             }
-
-            UpdateHighScoreDisplay();
         }
 
         private void BindViews()
@@ -262,7 +284,6 @@ namespace BlockBlast.Features.Lobby
             _isBound = true;
 
             BindStaticViews();
-            BindWorldCustomization();
 
             if (_worldButtons != null && _worldButtons.Length > 0)
             {
@@ -276,38 +297,36 @@ namespace BlockBlast.Features.Lobby
 
         private void BindStaticViews()
         {
-            if (_transitionView != null && _transitionView.HomeView != null)
+            if (_uiRouter != null)
             {
-                _transitionView.HomeView.PlayRequested -= OnPlayRequested;
-                _transitionView.HomeView.PlayRequested += OnPlayRequested;
-            }
+                var customization = _uiRouter.CustomizationOverlay;
+                if (customization != null)
+                {
+                    customization.CloseRequested -= CloseActiveLobbyUi;
+                    customization.CloseRequested += CloseActiveLobbyUi;
+                }
 
-            if (_navigationView != null)
-            {
-                _navigationView.TabSelected -= OnTabSelected;
-                _navigationView.TabSelected += OnTabSelected;
-            }
+                var gameCenter = _uiRouter.GameCenterPanel;
+                if (gameCenter != null)
+                {
+                    gameCenter.BackRequested -= CloseActiveLobbyUi;
+                    gameCenter.BackRequested += CloseActiveLobbyUi;
+                }
 
-            var settings = SettingsOverlay;
-            if (settings != null)
-            {
-                settings.CloseRequested -= CloseOverlay;
-                settings.CloseRequested += CloseOverlay;
-                settings.MusicVolumeChanged -= HandleMusicVolumeChanged;
-                settings.MusicVolumeChanged += HandleMusicVolumeChanged;
-                settings.SfxVolumeChanged -= HandleSfxVolumeChanged;
-                settings.SfxVolumeChanged += HandleSfxVolumeChanged;
-                settings.HapticEnabledChanged -= HandleHapticEnabledChanged;
-                settings.HapticEnabledChanged += HandleHapticEnabledChanged;
-                settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
-                settings.CameraShakeEnabledChanged += HandleCameraShakeEnabledChanged;
-            }
-
-            var customization = WorldCustomizationOverlay;
-            if (customization != null)
-            {
-                customization.CloseRequested -= CloseOverlay;
-                customization.CloseRequested += CloseOverlay;
+                var settings = _uiRouter.SettingsOverlay;
+                if (settings != null)
+                {
+                    settings.CloseRequested -= CloseActiveLobbyUi;
+                    settings.CloseRequested += CloseActiveLobbyUi;
+                    settings.MusicVolumeChanged -= HandleMusicVolumeChanged;
+                    settings.MusicVolumeChanged += HandleMusicVolumeChanged;
+                    settings.SfxVolumeChanged -= HandleSfxVolumeChanged;
+                    settings.SfxVolumeChanged += HandleSfxVolumeChanged;
+                    settings.HapticEnabledChanged -= HandleHapticEnabledChanged;
+                    settings.HapticEnabledChanged += HandleHapticEnabledChanged;
+                    settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
+                    settings.CameraShakeEnabledChanged += HandleCameraShakeEnabledChanged;
+                }
             }
 
             SyncAudioSettingsFromService();
@@ -319,57 +338,39 @@ namespace BlockBlast.Features.Lobby
             if (!_isBound) return;
             _isBound = false;
 
-            var settings = SettingsOverlay;
-            if (settings != null)
+            if (_uiRouter != null)
             {
-                settings.CloseRequested -= CloseOverlay;
-                settings.MusicVolumeChanged -= HandleMusicVolumeChanged;
-                settings.SfxVolumeChanged -= HandleSfxVolumeChanged;
-                settings.HapticEnabledChanged -= HandleHapticEnabledChanged;
-                settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
-            }
+                var customization = _uiRouter.CustomizationOverlay;
+                if (customization != null)
+                {
+                    customization.CloseRequested -= CloseActiveLobbyUi;
+                }
 
-            var customization = WorldCustomizationOverlay;
-            if (customization != null)
-            {
-                customization.CloseRequested -= CloseOverlay;
-            }
-            UnbindWorldCustomization();
+                var gameCenter = _uiRouter.GameCenterPanel;
+                if (gameCenter != null)
+                {
+                    gameCenter.BackRequested -= CloseActiveLobbyUi;
+                }
 
-            if (_transitionView != null && _transitionView.HomeView != null)
-            {
-                _transitionView.HomeView.PlayRequested -= OnPlayRequested;
-            }
-
-            if (_navigationView != null)
-            {
-                _navigationView.TabSelected -= OnTabSelected;
+                var settings = _uiRouter.SettingsOverlay;
+                if (settings != null)
+                {
+                    settings.CloseRequested -= CloseActiveLobbyUi;
+                    settings.MusicVolumeChanged -= HandleMusicVolumeChanged;
+                    settings.SfxVolumeChanged -= HandleSfxVolumeChanged;
+                    settings.HapticEnabledChanged -= HandleHapticEnabledChanged;
+                    settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
+                }
             }
 
             UnbindWorldButtonClicks(_worldButtons);
         }
 
-        private void UpdateHighScoreDisplay()
-        {
-            int highScore = 0;
-            if (ServiceLocator.TryGet<IScoreService>(out var scoreService))
-            {
-                highScore = scoreService.HighScore;
-            }
-            else
-            {
-                highScore = GetLocalPlayerDataStore().LoadHighScore();
-            }
-
-            if (_transitionView != null && _transitionView.HomeView != null)
-            {
-                _transitionView.HomeView.SetHighScore(highScore);
-            }
-        }
-
         private void OnWorldButtonClicked(LobbyWorldButtonAction action)
         {
             if (_playRequested) return;
+
+            PublishPressFeedback(action);
 
             switch (action)
             {
@@ -377,54 +378,66 @@ namespace BlockBlast.Features.Lobby
                     _ = RequestPlayAsync(isWorldPlay: true);
                     break;
                 case LobbyWorldButtonAction.Customization:
-                    OpenOverlay(LobbyOverlayId.Customization);
+                    OpenCustomization();
                     break;
                 case LobbyWorldButtonAction.GameCenter:
-                    OnTabSelected(LobbyTabId.GameCenter);
+                    OpenGameCenter();
                     break;
                 case LobbyWorldButtonAction.Settings:
-                    OpenOverlay(LobbyOverlayId.Setting);
+                    OpenSettings();
                     break;
             }
         }
 
-        private void OnTabSelected(LobbyTabId tabId)
+        public void OpenCustomization()
         {
             if (_playRequested) return;
-
-            _currentTab = tabId;
-            if (_transitionView != null)
+            if (_uiRouter == null || !_uiRouter.IsConfigured)
             {
-                _transitionView.SwitchTab(tabId);
-            }
-        }
-
-        public void OpenOverlay(LobbyOverlayId overlayId)
-        {
-            if (_playRequested) return;
-
-            if (overlayId == LobbyOverlayId.Setting)
-            {
-                SyncAudioSettingsFromService();
-                SyncFeedbackSettingsToView();
+                Debug.LogError("[LobbyController] Cannot open Customization: LobbyUiRouterView is not configured.", this);
+                return;
             }
 
+            _uiRouter.ShowCustomization();
             SetWorldButtonsInteractable(false);
-
-            if (_transitionView != null)
-            {
-                _transitionView.ShowOverlay(overlayId);
-            }
         }
 
-        public void CloseOverlay()
+        public void OpenGameCenter()
+        {
+            if (_playRequested) return;
+            if (_uiRouter == null || !_uiRouter.IsConfigured)
+            {
+                Debug.LogError("[LobbyController] Cannot open Game Center: LobbyUiRouterView is not configured.", this);
+                return;
+            }
+
+            _uiRouter.ShowGameCenter();
+            SetWorldButtonsInteractable(false);
+        }
+
+        public void OpenSettings()
+        {
+            if (_playRequested) return;
+            if (_uiRouter == null || !_uiRouter.IsConfigured)
+            {
+                Debug.LogError("[LobbyController] Cannot open Settings: LobbyUiRouterView is not configured.", this);
+                return;
+            }
+
+            SyncAudioSettingsFromService();
+            SyncFeedbackSettingsToView();
+            _uiRouter.ShowSettings();
+            SetWorldButtonsInteractable(false);
+        }
+
+        public void CloseActiveLobbyUi()
         {
             FlushAudioSettings();
             FlushFeedbackSettings();
 
-            if (_transitionView != null)
+            if (_uiRouter != null)
             {
-                _transitionView.HideAllOverlays();
+                _uiRouter.HideAll();
             }
 
             if (!_playRequested)
@@ -485,13 +498,11 @@ namespace BlockBlast.Features.Lobby
             }
         }
 
-        private void OnPlayRequested()
-        {
-            _ = RequestPlayAsync(isWorldPlay: false);
-        }
-
         private void OnDisable()
         {
+            ServiceLocator.Unregister<ILobbyWorldVisualSignalSource>(this);
+            ResetVisualReceiverImmediate();
+
             FlushAudioSettings();
             FlushFeedbackSettings();
 
@@ -513,6 +524,9 @@ namespace BlockBlast.Features.Lobby
 
         private void OnDestroy()
         {
+            ServiceLocator.Unregister<ILobbyWorldVisualSignalSource>(this);
+            ResetVisualReceiverImmediate();
+
             FlushAudioSettings();
             FlushFeedbackSettings();
 

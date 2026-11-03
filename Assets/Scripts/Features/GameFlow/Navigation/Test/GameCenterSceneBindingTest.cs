@@ -44,10 +44,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
             Assert.IsNotNull(panel, "GameCenterPanel must have LobbyGameCenterPanelView.");
 
-            var navCtrl = panel.GetComponent<LobbyGameCenterNavigationController>();
-            Assert.IsNotNull(navCtrl, "GameCenterPanel must have LobbyGameCenterNavigationController.");
-            Assert.AreEqual(panel, navCtrl.PanelView, "NavigationController PanelView reference must match.");
-
             var dataCtrl = panel.GetComponent<LobbyGameCenterDataController>();
             Assert.IsNotNull(dataCtrl, "GameCenterPanel must have LobbyGameCenterDataController.");
             Assert.AreEqual(panel, dataCtrl.PanelView, "DataController PanelView reference must match.");

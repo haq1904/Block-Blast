@@ -27,7 +27,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             onDisable?.Invoke(_controller, null);
             onEnable?.Invoke(_controller, null);
 
-            _controller.OpenOverlay(LobbyOverlayId.Customization);
+            _controller.OpenCustomization();
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
                 Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled, $"Button {i} should be disabled when Customization overlay is open.");
@@ -57,7 +57,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             onDisable?.Invoke(_controller, null);
             onEnable?.Invoke(_controller, null);
 
-            _controller.OpenOverlay(LobbyOverlayId.Customization);
+            _controller.OpenCustomization();
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
             {
                 Assert.IsFalse(_controller.WorldButtons[i].HitCollider.enabled);
@@ -85,7 +85,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             onDisable?.Invoke(_controller, null);
             onEnable?.Invoke(_controller, null);
 
-            _controller.OpenOverlay(LobbyOverlayId.Customization);
+            _controller.OpenCustomization();
             customView.RequestClose();
 
             for (int i = 0; i < _controller.WorldButtons.Length; i++)
