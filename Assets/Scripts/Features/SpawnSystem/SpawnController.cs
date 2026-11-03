@@ -7,7 +7,7 @@ public class SpawnController : MonoBehaviour, ISpawnService
 {
     [SerializeField] private SpawnConfiguration config;
 
-    private SpawnModel model;
+    private SpawnModel model = new SpawnModel();
     private IGridService cachedGridService;
     private bool pendingLegacyRestart;
 
@@ -133,6 +133,54 @@ public class SpawnController : MonoBehaviour, ISpawnService
 
         // Check for immediate game over condition
         CheckGameOver();
+    }
+
+    public bool TryReviveWithPlayableBatch()
+    {
+        IGridService gridService = cachedGridService ?? ServiceLocator.Get<IGridService>();
+        if (gridService == null) return false;
+
+        ShapeDatabase db = config != null ? config.shapeDatabase : null;
+        int currentScore = ServiceLocator.TryGet<IScoreService>(out var scoreService) ? scoreService.CurrentScore : 0;
+
+        BlockModel[] newBatch = BlockSpawnGenerator.GenerateBatch(currentScore, gridService, db, config);
+        if (newBatch == null || newBatch.Length < 3) return false;
+
+        bool canPlaceAny = false;
+        for (int i = 0; i < newBatch.Length; i++)
+        {
+            if (newBatch[i] != null && BlockSpawnGenerator.CanPlaceBlockAnywhere(newBatch[i], gridService))
+            {
+                canPlaceAny = true;
+                break;
+            }
+        }
+
+        if (!canPlaceAny)
+        {
+            Debug.LogWarning("[SpawnController] Revive batch verification failed: no legal moves.");
+            return false;
+        }
+
+        ServiceLocator.TryGet<IBlockService>(out var blockService);
+        if (blockService != null)
+        {
+            blockService.DespawnAll();
+            if (blockService.CurrentBlockType != null)
+            {
+                BlockSpawnGenerator.AssignThemeVariants(newBatch, blockService.CurrentBlockType);
+            }
+        }
+
+        model.SetBatch(newBatch);
+
+        if (blockService != null)
+        {
+            blockService.SpawnBatch(model.CurrentBatch, model.TrayPositions);
+        }
+
+        OnBatchSpawned?.Invoke(model.CurrentBatch, model.TrayPositions);
+        return true;
     }
 
     public void MarkSlotEmpty(int slotIndex)

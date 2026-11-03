@@ -51,7 +51,7 @@ namespace BlockBlast.Features.PlayerSession.Test
         }
 
         [Test]
-        public void NoMovesLeft_EnqueuesResultWithCapturedScoreAndCombo()
+        public void NoMovesLeft_SetsPendingFinalization_DoesNotEnqueueImmediately()
         {
             _gridService.SimulatePlacement(5, 2, false);
             _scoreService.CurrentScore = 2500;
@@ -59,7 +59,23 @@ namespace BlockBlast.Features.PlayerSession.Test
 
             _spawnService.SimulateNoMovesLeft();
 
-            Assert.IsTrue(_controller.SessionStats.IsCompleted);
+            Assert.IsTrue(_controller.IsPendingFinalization);
+            Assert.IsFalse(_controller.IsFinalized);
+            Assert.AreEqual(0, _submissionService.EnqueuedResults.Count);
+        }
+
+        [Test]
+        public void FinalizeCurrentRun_EnqueuesResultWithCapturedScoreAndCombo()
+        {
+            _gridService.SimulatePlacement(5, 2, false);
+            _scoreService.CurrentScore = 2500;
+            _scoreService.MaxCombo = 4;
+
+            _spawnService.SimulateNoMovesLeft();
+            _controller.FinalizeCurrentRun();
+
+            Assert.IsTrue(_controller.IsFinalized);
+            Assert.IsFalse(_controller.IsPendingFinalization);
             Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
 
             var enqueued = _submissionService.EnqueuedResults[0];
@@ -71,18 +87,49 @@ namespace BlockBlast.Features.PlayerSession.Test
         }
 
         [Test]
-        public void RepeatedNoMovesLeft_OnlyEnqueuesOnce()
+        public void RepeatedFinalizeCurrentRun_OnlyEnqueuesOnce()
         {
             _gridService.SimulatePlacement(3, 1, false);
             _scoreService.CurrentScore = 500;
             _scoreService.MaxCombo = 2;
 
             _spawnService.SimulateNoMovesLeft();
-            _spawnService.SimulateNoMovesLeft();
-            _spawnService.SimulateNoMovesLeft();
+            _controller.FinalizeCurrentRun();
+            _controller.FinalizeCurrentRun();
+            _controller.FinalizeCurrentRun();
 
             Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
             Assert.AreEqual(1, _submissionService.FlushCallCount);
+        }
+
+        [Test]
+        public void RevivedRun_CancelsPendingFinalization_PreservesActiveSession()
+        {
+            _gridService.SimulatePlacement(3, 1, false);
+            _scoreService.CurrentScore = 500;
+
+            _spawnService.SimulateNoMovesLeft();
+            Assert.IsTrue(_controller.IsPendingFinalization);
+
+            _controller.CancelPendingFinalization();
+            Assert.IsFalse(_controller.IsPendingFinalization);
+            Assert.IsFalse(_controller.IsFinalized);
+            Assert.AreEqual(0, _submissionService.EnqueuedResults.Count);
+
+            // After revive, more placements can occur
+            _gridService.SimulatePlacement(4, 2, false);
+            Assert.AreEqual(7, _controller.SessionStats.BlocksPlaced);
+            Assert.AreEqual(3, _controller.SessionStats.LinesCleared);
+
+            // Second game over finalized
+            _spawnService.SimulateNoMovesLeft();
+            _scoreService.CurrentScore = 1500;
+            _controller.FinalizeCurrentRun();
+
+            Assert.IsTrue(_controller.IsFinalized);
+            Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
+            Assert.AreEqual(1500, _submissionService.EnqueuedResults[0].Score);
+            Assert.AreEqual(7, _submissionService.EnqueuedResults[0].BlocksPlaced);
         }
 
         private sealed class FakeGridService : IGridService
@@ -126,6 +173,7 @@ namespace BlockBlast.Features.PlayerSession.Test
 
             public void SpawnBatch(int score) { }
             public void MarkSlotEmpty(int slotIndex) { }
+            public bool TryReviveWithPlayableBatch() => true;
         }
 
         private sealed class FakeScoreService : IScoreService

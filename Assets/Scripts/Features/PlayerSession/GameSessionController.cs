@@ -7,7 +7,7 @@ using UnityEngine;
 namespace BlockBlast.Features.PlayerSession
 {
     [DefaultExecutionOrder(-50)]
-    public sealed class GameSessionController : MonoBehaviour
+    public sealed class GameSessionController : MonoBehaviour, IGameSessionFinalizationService
     {
         private IGridService _gridService;
         private ISpawnService _spawnService;
@@ -15,8 +15,13 @@ namespace BlockBlast.Features.PlayerSession
         private IGameResultSubmissionService _submissionService;
 
         private IGameSessionStats _sessionStats;
+        private bool _isPendingFinalization;
+        private bool _isFinalized;
+        private bool _ownsFinalizationRegistration;
 
         public IGameSessionStats SessionStats => _sessionStats;
+        public bool IsFinalized => _isFinalized || (_sessionStats != null && _sessionStats.IsCompleted);
+        public bool IsPendingFinalization => _isPendingFinalization;
 
         public void InitializeForTest(
             IGridService gridService,
@@ -30,6 +35,11 @@ namespace BlockBlast.Features.PlayerSession
             _scoreService = scoreService;
             _submissionService = submissionService;
             _sessionStats = sessionStats ?? new GameSessionStats();
+            _isPendingFinalization = false;
+            _isFinalized = false;
+
+            ServiceLocator.Register<IGameSessionFinalizationService>(this);
+            _ownsFinalizationRegistration = true;
 
             SubscribeEvents();
         }
@@ -53,6 +63,9 @@ namespace BlockBlast.Features.PlayerSession
             }
 
             _sessionStats = new GameSessionStats();
+            ServiceLocator.Register<IGameSessionFinalizationService>(this);
+            _ownsFinalizationRegistration = true;
+
             SubscribeEvents();
         }
 
@@ -84,7 +97,7 @@ namespace BlockBlast.Features.PlayerSession
 
         private void HandlePlacementResolved(int tilesPlaced, int totalLinesCleared, bool isAllClear)
         {
-            if (_sessionStats == null || _sessionStats.IsCompleted)
+            if (_sessionStats == null || IsFinalized)
             {
                 return;
             }
@@ -92,12 +105,26 @@ namespace BlockBlast.Features.PlayerSession
             _sessionStats.RecordPlacement(tilesPlaced, totalLinesCleared);
         }
 
-        private void HandleNoMovesLeft()
+        public void HandleNoMovesLeft()
         {
-            if (_sessionStats == null || _sessionStats.IsCompleted)
+            if (_sessionStats == null || IsFinalized)
             {
                 return;
             }
+
+            // Record pending state; do not submit yet so revive decision can proceed
+            _isPendingFinalization = true;
+        }
+
+        public void FinalizeCurrentRun()
+        {
+            if (_sessionStats == null || IsFinalized)
+            {
+                return;
+            }
+
+            _isFinalized = true;
+            _isPendingFinalization = false;
 
             int finalScore = _scoreService != null ? _scoreService.CurrentScore : 0;
             int bestCombo = _scoreService != null ? _scoreService.MaxCombo : 0;
@@ -112,8 +139,19 @@ namespace BlockBlast.Features.PlayerSession
             }
         }
 
+        public void CancelPendingFinalization()
+        {
+            _isPendingFinalization = false;
+        }
+
         private void OnDestroy()
         {
+            if (_ownsFinalizationRegistration)
+            {
+                ServiceLocator.Unregister<IGameSessionFinalizationService>(this);
+                _ownsFinalizationRegistration = false;
+            }
+
             UnsubscribeEvents();
         }
     }

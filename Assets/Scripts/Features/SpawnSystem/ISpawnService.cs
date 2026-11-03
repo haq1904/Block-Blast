@@ -11,4 +11,5 @@ public interface ISpawnService
 
     void SpawnBatch(int score);
     void MarkSlotEmpty(int slotIndex);
+    bool TryReviveWithPlayableBatch();
 }
