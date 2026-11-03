@@ -13,7 +13,8 @@
         "Unity.Services.CloudCode",
         "Unity.Services.CloudSave",
         "GUID:f52a21acd3d8e6f40bfff1a12a5b2cba",
-        "Google.Play.Games"
+        "Google.Play.Games",
+        "Unity.LevelPlay"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

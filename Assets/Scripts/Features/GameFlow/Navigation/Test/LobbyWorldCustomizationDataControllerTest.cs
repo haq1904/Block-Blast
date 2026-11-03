@@ -20,7 +20,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             public string SelectedWorldId { get; set; } = "default";
             public WorldCatalogSO Catalog => null;
-            public IReadOnlyList<IWorldEnvironmentHost> RegisteredHosts => Array.Empty<IWorldEnvironmentHost>();
             public event Action<WorldDefinition> SelectedWorldChanged;
 
             public int ChangeCallsCount { get; private set; }
@@ -40,7 +39,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             public bool TryGetWorld(string worldId, out WorldDefinition definition)
             {
-                definition = new WorldDefinition(worldId, worldId, null, null, null, null);
+                definition = new WorldDefinition(worldId, worldId, null, $"Assets/Scenes/WorldContent/World_{worldId}.unity");
                 return true;
             }
 
@@ -107,9 +106,9 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         private LobbyWorldCustomizationOverlayView _view;
         private FakeWorldService _worldService;
         private FakeCloudService _cloudService;
-        private WorldCustomizationCatalogSO _catalog;
-        private WorldCustomizationDefinitionSO _defaultDef;
-        private WorldCustomizationDefinitionSO _desertDef;
+        private WorldCatalogSO _catalog;
+        private WorldDefinition _defaultDef;
+        private WorldDefinition _desertDef;
 
         [SetUp]
         public void SetUp()
@@ -119,13 +118,10 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             _view = _holder.AddComponent<LobbyWorldCustomizationOverlayView>();
             _controller = _holder.AddComponent<LobbyWorldCustomizationDataController>();
 
-            _defaultDef = ScriptableObject.CreateInstance<WorldCustomizationDefinitionSO>();
-            _defaultDef.SetData("default", "Default", null, true, 1, null);
+            _defaultDef = new WorldDefinition("default", "Default", null, "Assets/Scenes/WorldContent/World_Default.unity", 1, null);
+            _desertDef = new WorldDefinition("world_desert", "Desert", null, "Assets/Scenes/WorldContent/World_Desert.unity", 1, null);
 
-            _desertDef = ScriptableObject.CreateInstance<WorldCustomizationDefinitionSO>();
-            _desertDef.SetData("world_desert", "Desert", null, true, 1, null);
-
-            _catalog = ScriptableObject.CreateInstance<WorldCustomizationCatalogSO>();
+            _catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
             _catalog.SetData(1, "default", new[] { _defaultDef, _desertDef });
 
             _worldService = new FakeWorldService();
@@ -144,8 +140,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             UnityEngine.Object.DestroyImmediate(_holder);
             UnityEngine.Object.DestroyImmediate(_catalog);
-            UnityEngine.Object.DestroyImmediate(_defaultDef);
-            UnityEngine.Object.DestroyImmediate(_desertDef);
         }
 
         [Test]

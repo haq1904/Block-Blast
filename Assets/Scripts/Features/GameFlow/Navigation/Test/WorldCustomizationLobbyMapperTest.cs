@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.Lobby.WorldCustomization;
+using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Cloud;
 using BlockBlast.Features.WorldCustomization.Content;
 using NUnit.Framework;
@@ -11,24 +12,22 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
     [TestFixture]
     public sealed class WorldCustomizationLobbyMapperTest
     {
-        private WorldCustomizationCatalogSO _catalog;
-        private WorldCustomizationDefinitionSO _defaultDef;
-        private WorldCustomizationDefinitionSO _desertDef;
+        private WorldCatalogSO _catalog;
+        private WorldDefinition _defaultDef;
+        private WorldDefinition _desertDef;
         private WorldUnlockRequirementSO _req1;
         private WorldCustomizationLobbyMapper _mapper;
 
         [SetUp]
         public void SetUp()
         {
-            _catalog = ScriptableObject.CreateInstance<WorldCustomizationCatalogSO>();
-            _defaultDef = ScriptableObject.CreateInstance<WorldCustomizationDefinitionSO>();
-            _defaultDef.SetData("default", "Default World", null, true, 1, null);
+            _catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            _defaultDef = new WorldDefinition("default", "Default World", null, "Assets/Scenes/WorldContent/World_Default.unity", 1, null);
 
             _req1 = ScriptableObject.CreateInstance<WorldUnlockRequirementSO>();
             _req1.SetData("score_100", "Score {0} points", "score_total", 100);
 
-            _desertDef = ScriptableObject.CreateInstance<WorldCustomizationDefinitionSO>();
-            _desertDef.SetData("world_desert", "Desert World", null, true, 1, new[] { _req1 });
+            _desertDef = new WorldDefinition("world_desert", "Desert World", null, "Assets/Scenes/WorldContent/World_Desert.unity", 1, new[] { _req1 });
 
             _catalog.SetData(1, "default", new[] { _defaultDef, _desertDef });
             _mapper = new WorldCustomizationLobbyMapper();
@@ -38,8 +37,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         public void TearDown()
         {
             Object.DestroyImmediate(_catalog);
-            Object.DestroyImmediate(_defaultDef);
-            Object.DestroyImmediate(_desertDef);
             Object.DestroyImmediate(_req1);
         }
 

@@ -1,14 +1,14 @@
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
-using BlockBlast.Features.WorldCustomization.Content;
+using BlockBlast.Features.WorldCustomization;
 
 namespace BlockBlast.Features.WorldCustomization.Editor
 {
     public static class WorldCustomizationServerCatalogValidator
     {
         public static bool ValidateExport(
-            WorldCustomizationCatalogSO catalogSO,
+            WorldCatalogSO catalogSO,
             WorldCustomizationFinalContentExport contentExport,
             WorldCustomizationRolloutExportDto rolloutExport,
             out string error)

@@ -17,7 +17,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
     public sealed class LobbyWorldCustomizationDataController : MonoBehaviour
     {
         [Tooltip("The static customization catalog containing world definitions.")]
-        [SerializeField] private WorldCustomizationCatalogSO _catalog;
+        [SerializeField] private WorldCatalogSO _catalog;
 
         [Tooltip("The passive overlay view displaying customization UI.")]
         [SerializeField] private LobbyWorldCustomizationOverlayView _overlayView;
@@ -35,7 +35,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         private bool _isOverlayOpen;
         private CancellationTokenSource _lifecycleCts;
 
-        public WorldCustomizationCatalogSO Catalog
+        public WorldCatalogSO Catalog
         {
             get => _catalog;
             set => _catalog = value;
@@ -50,7 +50,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         public WorldCustomizationSelectionApplier SelectionApplier => _selectionApplier;
 
         public void Initialize(
-            WorldCustomizationCatalogSO catalog,
+            WorldCatalogSO catalog,
             LobbyWorldCustomizationOverlayView overlayView,
             IWorldCustomizationCloudService cloudService,
             IWorldService worldService,
@@ -273,7 +273,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             var targetDef = _catalog.Worlds[_currentCarouselIndex];
             if (targetDef == null) return;
 
-            _ = ExecuteSelectionTransactionAsync(targetDef.WorldId);
+            _ = ExecuteSelectionTransactionAsync(targetDef.Id);
         }
 
         private void HandleUnuseRequested()
@@ -422,7 +422,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 for (int i = 0; i < _catalog.Worlds.Count; i++)
                 {
                     if (_catalog.Worlds[i] != null &&
-                        string.Equals(_catalog.Worlds[i].WorldId, activeId, StringComparison.Ordinal))
+                        string.Equals(_catalog.Worlds[i].Id, activeId, StringComparison.Ordinal))
                     {
                         _currentCarouselIndex = i;
                         return;

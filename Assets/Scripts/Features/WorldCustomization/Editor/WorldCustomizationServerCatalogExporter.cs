@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Content;
 using Newtonsoft.Json;
 using UnityEditor;
@@ -15,12 +16,12 @@ namespace BlockBlast.Features.WorldCustomization.Editor
     {
         public const string DefaultContentPath = "CubePuzzle3DPlayerData/Project/WorldCustomization/Config/world_customization_content_export_v1.json";
         public const string DefaultRolloutPath = "CubePuzzle3DPlayerData/Project/WorldCustomization/Config/world_customization_rollout_v1.json";
-        public const string DefaultCatalogSOPath = "Assets/ScriptableObjects/WorldCustomization/CustomizationCatalog.asset";
+        public const string DefaultCatalogSOPath = "Assets/ScriptableObjects/WorldCustomization/WorldCatalog.asset";
 
         [MenuItem("BlockBlast/World Customization/Export Server Catalog")]
         public static void ExportFromMenu()
         {
-            var catalogSO = AssetDatabase.LoadAssetAtPath<WorldCustomizationCatalogSO>(DefaultCatalogSOPath);
+            var catalogSO = AssetDatabase.LoadAssetAtPath<WorldCatalogSO>(DefaultCatalogSOPath);
             if (catalogSO == null)
             {
                 Debug.LogError($"[WorldCustomizationServerCatalogExporter] Could not find catalog SO at '{DefaultCatalogSOPath}'.");
@@ -37,7 +38,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
         }
 
         public static bool Export(
-            WorldCustomizationCatalogSO catalogSO,
+            WorldCatalogSO catalogSO,
             string contentPath,
             string rolloutPath,
             int serverCatalogVersion,
@@ -80,7 +81,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
         }
 
         public static (string contentJson, WorldCustomizationFinalContentExport finalExport, WorldCustomizationRolloutExportDto rolloutExport)
-            BuildExports(WorldCustomizationCatalogSO catalogSO, int serverCatalogVersion = 1)
+            BuildExports(WorldCatalogSO catalogSO, int serverCatalogVersion = 1)
         {
             var payload = new WorldCustomizationContentExportPayload
             {
@@ -94,7 +95,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
                 var def = catalogSO.Worlds[i];
                 var worldDto = new WorldContentExportItemDto
                 {
-                    WorldId = def.WorldId,
+                    WorldId = def.Id,
                     MinimumClientContentVersion = def.MinimumClientContentVersion,
                     Requirements = new List<WorldRequirementExportItemDto>()
                 };
@@ -136,44 +137,37 @@ namespace BlockBlast.Features.WorldCustomization.Editor
 
             string finalContentJson = SerializeJson(finalContentExport);
 
-            // Build matching rollout document
+            // Build rollout export
+            var rolloutWorlds = new List<WorldRolloutExportItemDto>();
+            for (int i = 0; i < payload.Worlds.Count; i++)
+            {
+                string worldId = payload.Worlds[i].WorldId;
+                bool isActive = string.Equals(worldId, catalogSO.DefaultWorldId, StringComparison.OrdinalIgnoreCase);
+                rolloutWorlds.Add(new WorldRolloutExportItemDto
+                {
+                    WorldId = worldId,
+                    IsActive = isActive
+                });
+            }
+
+            rolloutWorlds.Sort((a, b) => string.Compare(a.WorldId, b.WorldId, StringComparison.Ordinal));
+
             var rolloutExport = new WorldCustomizationRolloutExportDto
             {
                 ExportSchemaVersion = 1,
                 ServerCatalogVersion = serverCatalogVersion,
                 ExpectedContentHash = contentHash,
-                Worlds = new List<WorldRolloutExportItemDto>()
+                Worlds = rolloutWorlds
             };
-
-            for (int i = 0; i < payload.Worlds.Count; i++)
-            {
-                rolloutExport.Worlds.Add(new WorldRolloutExportItemDto
-                {
-                    WorldId = payload.Worlds[i].WorldId,
-                    IsActive = true
-                });
-            }
 
             return (finalContentJson, finalContentExport, rolloutExport);
         }
 
-        public static string SerializeJson(object obj)
+        public static string ComputeSha256Hex(string text)
         {
-            var settings = new JsonSerializerSettings
-            {
-                Formatting = Formatting.Indented,
-                NullValueHandling = NullValueHandling.Include
-            };
-
-            string json = JsonConvert.SerializeObject(obj, settings);
-            return json.Replace("\r\n", "\n") + "\n";
-        }
-
-        public static string ComputeSha256Hex(string input)
-        {
-            byte[] bytes = Encoding.UTF8.GetBytes(input);
-            using var sha = SHA256.Create();
-            byte[] hash = sha.ComputeHash(bytes);
+            byte[] bytes = Encoding.UTF8.GetBytes(text);
+            using var sha256 = SHA256.Create();
+            byte[] hash = sha256.ComputeHash(bytes);
             var sb = new StringBuilder(hash.Length * 2);
             for (int i = 0; i < hash.Length; i++)
             {
@@ -182,31 +176,46 @@ namespace BlockBlast.Features.WorldCustomization.Editor
             return sb.ToString();
         }
 
-        private static bool AtomicWrite(string targetPath, string content, out string error)
+        private static string SerializeJson(object obj)
+        {
+            var settings = new JsonSerializerSettings
+            {
+                Formatting = Formatting.Indented,
+                NullValueHandling = NullValueHandling.Include,
+                ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver()
+            };
+            // Normalize CRLF to LF for deterministic hash across platforms
+            string json = JsonConvert.SerializeObject(obj, settings);
+            return json.Replace("\r\n", "\n") + "\n";
+        }
+
+        private static bool AtomicWrite(string destinationPath, string content, out string error)
         {
             try
             {
-                string dir = Path.GetDirectoryName(targetPath);
+                string dir = Path.GetDirectoryName(destinationPath);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
 
-                string tmpPath = targetPath + ".tmp";
-                File.WriteAllText(tmpPath, content, new UTF8Encoding(false));
+                string tempFile = destinationPath + ".tmp." + Guid.NewGuid().ToString("N");
+                // Write with UTF-8 without BOM, LF endings
+                var utf8NoBom = new UTF8Encoding(false);
+                File.WriteAllText(tempFile, content, utf8NoBom);
 
-                if (File.Exists(targetPath))
+                if (File.Exists(destinationPath))
                 {
-                    File.Delete(targetPath);
+                    File.Delete(destinationPath);
                 }
+                File.Move(tempFile, destinationPath);
 
-                File.Move(tmpPath, targetPath);
                 error = null;
                 return true;
             }
             catch (Exception ex)
             {
-                error = $"Failed to write '{targetPath}': {ex.Message}";
+                error = $"Failed to write to '{destinationPath}': {ex.Message}";
                 return false;
             }
         }

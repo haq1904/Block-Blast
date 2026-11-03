@@ -2,10 +2,10 @@ using System.IO;
 using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.CloudServices.Retry;
 using BlockBlast.Features.PlayerSession;
+using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Cloud.Gateway;
 using BlockBlast.Features.WorldCustomization.Cloud.Mapping;
 using BlockBlast.Features.WorldCustomization.Cloud.Persistence;
-using BlockBlast.Features.WorldCustomization.Content;
 using UnityEngine;
 
 namespace BlockBlast.Features.WorldCustomization.Cloud
@@ -13,7 +13,7 @@ namespace BlockBlast.Features.WorldCustomization.Cloud
     [DefaultExecutionOrder(-95)]
     public sealed class WorldCustomizationCloudServiceHost : MonoBehaviour
     {
-        [SerializeField] private WorldCustomizationCatalogSO _catalog;
+        [SerializeField] private WorldCatalogSO _catalog;
 
         private WorldCustomizationCloudService _service;
         private bool _ownsRegistration;
@@ -33,6 +33,15 @@ namespace BlockBlast.Features.WorldCustomization.Cloud
             if (!ServiceLocator.TryGet<ICloudInitializationService>(out var initService))
             {
                 Debug.LogError("[WorldCustomizationCloudServiceHost] ICloudInitializationService not found in ServiceLocator.", this);
+                return;
+            }
+
+            string catalogError = null;
+            if (_catalog == null || !_catalog.ValidateCatalog(out catalogError))
+            {
+                string errorMsg = _catalog == null ? "Catalog is null" : catalogError;
+                Debug.LogError($"[WorldCustomizationCloudServiceHost] Catalog is missing or invalid: {errorMsg}. Disabling World Customization Cloud service registration.", this);
+                enabled = false;
                 return;
             }
 

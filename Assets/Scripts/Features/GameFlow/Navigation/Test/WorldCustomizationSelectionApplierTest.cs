@@ -15,7 +15,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             public string SelectedWorldId { get; set; } = "default";
             public WorldCatalogSO Catalog => null;
-            public IReadOnlyList<IWorldEnvironmentHost> RegisteredHosts => Array.Empty<IWorldEnvironmentHost>();
             public event Action<WorldDefinition> SelectedWorldChanged;
 
             public int ChangeCallsCount { get; private set; }
@@ -35,7 +34,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             public bool TryGetWorld(string worldId, out WorldDefinition definition)
             {
-                definition = new WorldDefinition(worldId, worldId, null, null, null, null);
+                definition = new WorldDefinition(worldId, worldId, null, $"Assets/Scenes/WorldContent/World_{worldId}.unity");
                 return true;
             }
 

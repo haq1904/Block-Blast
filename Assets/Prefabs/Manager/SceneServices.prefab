@@ -334,6 +334,7 @@ GameObject:
   - component: {fileID: 7247432777311062283}
   - component: {fileID: 6659835173837930975}
   - component: {fileID: 6222463266301924919}
+  - component: {fileID: 9146200000000000001}
   m_Layer: 0
   m_Name: SceneServices
   m_TagString: Untagged
@@ -446,7 +447,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2ba1a743cc0e47ccbdd1ec7193248e0c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.Cloud.WorldCustomizationCloudServiceHost
-  _catalog: {fileID: 11400000, guid: 2865cc56f667fde439fcdeec1d18270d, type: 2}
+  _catalog: {fileID: 11400000, guid: cab3ee3d502daec41815621c8e52a521, type: 2}
 --- !u!114 &7535607565911141984
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -508,6 +509,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 57d197572cd7d4c47b7e930728b4d0a0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.Cloud.WorldCustomizationRefreshHost
+--- !u!114 &9146200000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106751644020172975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a46d091efa78dd47b54d698db65af18, type: 3}
+  m_Name: ""
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Ads.AdServiceHost
+  _settings:
+    _appKey: ""
+    _bannerAdUnitId: ""
+    _rewardedAdUnitId: ""
+    _interstitialAdUnitId: ""
+    _bannerPosition: 0
 --- !u!1 &2588700702430483745
 GameObject:
   m_ObjectHideFlags: 0

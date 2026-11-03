@@ -2,25 +2,34 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.Lobby;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace BlockBlast.Features.WorldCustomization
 {
     /// <summary>
     /// Persistent manager coordinating world customization, catalog resolution,
-    /// atomic multi-host swaps, and gameplay signal forwarding to active reactors.
+    /// transactional content scene swaps, and gameplay signal forwarding to active reactors.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class WorldManager : MonoBehaviour, IWorldService, IWorldHostRegistry
+    public sealed class WorldManager : MonoBehaviour, IWorldService, IWorldContentReadinessService, IWorldGameplaySignalBindingService
     {
-        [Tooltip("The static world catalog containing definitions and prefab references.")]
+        [Tooltip("The static world catalog containing definitions and content scene paths.")]
         [SerializeField] private WorldCatalogSO _catalog;
 
         private IWorldSelectionStore _selectionStore;
+        private IWorldContentSceneLoader _sceneLoader;
+        private ISceneService _sceneService;
         private string _selectedWorldId;
-        private readonly List<IWorldEnvironmentHost> _registeredHosts = new List<IWorldEnvironmentHost>();
+        private IWorldContentScene _activeContentRoot;
+        private Scene _activeContentScene;
+        private WorldContentPresentation _desiredPresentation = WorldContentPresentation.None;
         private bool _isChangingWorld;
         private bool _isRegisteredWithServiceLocator;
+        private CancellationTokenSource _destroyCts = new CancellationTokenSource();
+        private CancellationTokenSource _contentRequestCts;
+        private Task _contentRequestTask;
 
         // Bound gameplay services for reaction forwarding
         private IGridService _boundGrid;
@@ -30,7 +39,44 @@ namespace BlockBlast.Features.WorldCustomization
 
         public string SelectedWorldId => _selectedWorldId;
         public WorldCatalogSO Catalog => _catalog;
-        public IReadOnlyList<IWorldEnvironmentHost> RegisteredHosts => _registeredHosts;
+        public WorldContentPresentation DesiredPresentation => _desiredPresentation;
+        public IWorldContentScene ActiveContent =>
+            TryGetLiveActiveContent(out var content) ? content : null;
+
+        public bool IsSelectedContentReady
+        {
+            get
+            {
+                if (!TryGetLiveActiveContent(out var liveContent))
+                {
+                    return false;
+                }
+
+                if (!string.Equals(liveContent.WorldId, _selectedWorldId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return false;
+                }
+
+                if (liveContent.CurrentPresentation != _desiredPresentation)
+                {
+                    return false;
+                }
+
+                if (_desiredPresentation == WorldContentPresentation.WorldAndLobby)
+                {
+                    bool receiverReady = liveContent.LobbyVisualReceiver != null && liveContent.LobbyVisualReceiver.IsReady;
+                    bool fogReady = ServiceLocator.TryGet<BlockBlast.Features.GameFlow.Play.IWorldPlayTransitionVfxService>(out var fog) && fog != null && fog.IsReady;
+                    return receiverReady && fogReady;
+                }
+
+                if (_desiredPresentation == WorldContentPresentation.WorldAndPlay)
+                {
+                    return liveContent.PlayReactors != null && liveContent.ScorePresentation != null && liveContent.ScorePresentation.IsReady;
+                }
+
+                return true;
+            }
+        }
 
         public event Action<WorldDefinition> SelectedWorldChanged;
 
@@ -43,30 +89,36 @@ namespace BlockBlast.Features.WorldCustomization
                 return;
             }
 
+            if (_destroyCts == null || _destroyCts.IsCancellationRequested)
+            {
+                _destroyCts = new CancellationTokenSource();
+            }
+
             DontDestroyOnLoad(gameObject);
-            Initialize(_catalog, _selectionStore ?? new SessionWorldSelectionStore());
+            Initialize(_catalog, _selectionStore ?? new SessionWorldSelectionStore(), _sceneLoader ?? new UnityWorldContentSceneLoader(), _sceneService);
 
             ServiceLocator.Register<IWorldService>(this);
-            ServiceLocator.Register<IWorldHostRegistry>(this);
+            ServiceLocator.Register<IWorldContentReadinessService>(this);
+            ServiceLocator.Register<IWorldGameplaySignalBindingService>(this);
             _isRegisteredWithServiceLocator = true;
         }
 
         private void Start()
         {
-            var existingHosts = UnityEngine.Object.FindObjectsByType<WorldEnvironmentHost>(FindObjectsInactive.Include);
-            for (int i = 0; i < existingHosts.Length; i++)
-            {
-                if (existingHosts[i] != null)
-                {
-                    existingHosts[i].RegisterWithManager();
-                }
-            }
+            SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+            SceneManager.sceneUnloaded += HandleSceneUnloaded;
         }
 
-        public void Initialize(WorldCatalogSO catalog, IWorldSelectionStore selectionStore = null)
+        public void Initialize(
+            WorldCatalogSO catalog,
+            IWorldSelectionStore selectionStore = null,
+            IWorldContentSceneLoader sceneLoader = null,
+            ISceneService sceneService = null)
         {
             _catalog = catalog;
             _selectionStore = selectionStore ?? new SessionWorldSelectionStore();
+            _sceneLoader = sceneLoader ?? new UnityWorldContentSceneLoader();
+            _sceneService = sceneService;
 
             if (_catalog != null && !_catalog.ValidateCatalog(out var catalogError))
             {
@@ -86,12 +138,54 @@ namespace BlockBlast.Features.WorldCustomization
             }
         }
 
+        public Task PendingContentRequestTask => _contentRequestTask;
+
+        public void SetSceneServiceForTest(ISceneService sceneService)
+        {
+            _sceneService = sceneService;
+        }
+
+        public void SetActiveContentForTest(IWorldContentScene contentScene, Scene scene = default)
+        {
+            _activeContentRoot = contentScene;
+            _activeContentScene = scene;
+        }
+
+        public void SetDesiredPresentationForTest(WorldContentPresentation presentation)
+        {
+            _desiredPresentation = presentation;
+        }
+
         private void OnDestroy()
         {
+            SceneManager.sceneUnloaded -= HandleSceneUnloaded;
+
+            if (_contentRequestCts != null)
+            {
+                try
+                {
+                    _contentRequestCts.Cancel();
+                    _contentRequestCts.Dispose();
+                }
+                catch (ObjectDisposedException) { }
+                _contentRequestCts = null;
+            }
+
+            if (_destroyCts != null)
+            {
+                try
+                {
+                    _destroyCts.Cancel();
+                    _destroyCts.Dispose();
+                }
+                catch (ObjectDisposedException) { }
+            }
+
             if (_isRegisteredWithServiceLocator)
             {
                 ServiceLocator.Unregister<IWorldService>(this);
-                ServiceLocator.Unregister<IWorldHostRegistry>(this);
+                ServiceLocator.Unregister<IWorldContentReadinessService>(this);
+                ServiceLocator.Unregister<IWorldGameplaySignalBindingService>(this);
                 _isRegisteredWithServiceLocator = false;
             }
 
@@ -108,51 +202,6 @@ namespace BlockBlast.Features.WorldCustomization
             definition = null;
             if (_catalog == null) return false;
             return _catalog.TryGetWorld(worldId, out definition);
-        }
-
-        public void RegisterHost(IWorldEnvironmentHost host)
-        {
-            if (host == null || _registeredHosts.Contains(host)) return;
-
-            _registeredHosts.Add(host);
-
-            // Apply current world selection immediately to newly registered host
-            if (!TryGetSelectedWorld(out var currentDefinition))
-            {
-                Debug.LogError($"[WorldManager] Failed to apply world to host [{host.Slot}]: Selected world definition '{_selectedWorldId}' could not be resolved from catalog.");
-                return;
-            }
-
-            var assignments = BuildAssignmentsForSlot(host.Slot, currentDefinition);
-            if (assignments == null || assignments.Count == 0)
-            {
-                Debug.LogError($"[WorldManager] Failed to apply world to host [{host.Slot}]: No assignments built for slot.");
-                return;
-            }
-
-            if (!host.TryStage(assignments, out var stageError))
-            {
-                Debug.LogError($"[WorldManager] Failed to apply world to host [{host.Slot}]: Staging failed: {stageError}");
-                return;
-            }
-
-            host.CommitStaged();
-
-            if (host.Slot == WorldEnvironmentSlot.Play)
-            {
-                TryBindGameplayServicesFromLocator();
-            }
-        }
-
-        public void UnregisterHost(IWorldEnvironmentHost host)
-        {
-            if (host == null) return;
-            _registeredHosts.Remove(host);
-
-            if (host.Slot == WorldEnvironmentSlot.Play)
-            {
-                UnbindGameplayServices();
-            }
         }
 
         public async Task<WorldChangeResult> ChangeWorldAsync(string worldId, CancellationToken cancellationToken = default)
@@ -172,20 +221,27 @@ namespace BlockBlast.Features.WorldCustomization
                 return WorldChangeResult.Failed($"Target world '{worldId}' not found in catalog.");
             }
 
-            // Verify all 5 required parts exist
-            if (!targetDefinition.TryGetPrefab(WorldEnvironmentPart.WorldGround, out var wg) || wg == null ||
-                !targetDefinition.TryGetPrefab(WorldEnvironmentPart.LobbyControllerTab, out var lct) || lct == null ||
-                !targetDefinition.TryGetPrefab(WorldEnvironmentPart.LobbyNamePanel, out var lnp) || lnp == null ||
-                !targetDefinition.TryGetPrefab(WorldEnvironmentPart.PlayScorePanel, out var psp) || psp == null ||
-                !targetDefinition.TryGetPrefab(WorldEnvironmentPart.PlayGround, out var pg) || pg == null)
+            if (string.IsNullOrWhiteSpace(targetDefinition.ContentScenePath))
             {
-                return WorldChangeResult.Failed($"Target world '{worldId}' is missing required prefab references.");
+                return WorldChangeResult.Failed($"Target world '{worldId}' is missing ContentScenePath.");
             }
 
-            if (string.Equals(_selectedWorldId, worldId, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(_selectedWorldId, worldId, StringComparison.OrdinalIgnoreCase) && TryGetLiveActiveContent(out _))
             {
                 return WorldChangeResult.Success();
             }
+
+            if (_contentRequestCts != null)
+            {
+                try
+                {
+                    _contentRequestCts.Cancel();
+                    _contentRequestCts.Dispose();
+                }
+                catch (ObjectDisposedException) { }
+                _contentRequestCts = null;
+            }
+            _contentRequestTask = null;
 
             _isChangingWorld = true;
 
@@ -193,17 +249,16 @@ namespace BlockBlast.Features.WorldCustomization
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
-                // If loading screen service is registered, execute within covered lifecycle
                 if (ServiceLocator.TryGet<ILoadingScreenService>(out var loadingService) && loadingService != null)
                 {
                     await loadingService.RunCoveredOperationAsync(async ct =>
                     {
-                        await PerformMultiHostSwapAsync(targetDefinition, ct);
+                        await PerformContentSceneSwapAsync(targetDefinition, ct);
                     }, cancellationToken);
                 }
                 else
                 {
-                    await PerformMultiHostSwapAsync(targetDefinition, cancellationToken);
+                    await PerformContentSceneSwapAsync(targetDefinition, cancellationToken);
                 }
 
                 _selectedWorldId = targetDefinition.Id;
@@ -214,12 +269,10 @@ namespace BlockBlast.Features.WorldCustomization
             }
             catch (OperationCanceledException)
             {
-                RollbackAllHosts();
                 return WorldChangeResult.Cancelled("World change was cancelled.");
             }
             catch (Exception ex)
             {
-                RollbackAllHosts();
                 return WorldChangeResult.Failed(ex.Message);
             }
             finally
@@ -228,113 +281,344 @@ namespace BlockBlast.Features.WorldCustomization
             }
         }
 
-        private Task PerformMultiHostSwapAsync(WorldDefinition targetDefinition, CancellationToken ct)
+        private async Task PerformContentSceneSwapAsync(WorldDefinition targetDefinition, CancellationToken ct)
         {
             ct.ThrowIfCancellationRequested();
 
-            for (int i = _registeredHosts.Count - 1; i >= 0; i--)
+            if (_sceneLoader == null)
             {
-                if (_registeredHosts[i] == null || (_registeredHosts[i] is MonoBehaviour mb && mb == null))
-                {
-                    _registeredHosts.RemoveAt(i);
-                }
+                throw new InvalidOperationException("Scene loader is null.");
             }
 
-            // 1. Stage candidates across all registered hosts
-            for (int i = 0; i < _registeredHosts.Count; i++)
-            {
-                var host = _registeredHosts[i];
-                var assignments = BuildAssignmentsForSlot(host.Slot, targetDefinition);
-                string error = null;
-                if (assignments == null || !host.TryStage(assignments, out error))
-                {
-                    RollbackAllHosts();
-                    throw new InvalidOperationException($"Failed to stage slot {host.Slot}: {error ?? "Null assignments"}");
-                }
-            }
-
+            Scene newScene = await _sceneLoader.LoadAdditiveAsync(targetDefinition.ContentScenePath, ct);
             ct.ThrowIfCancellationRequested();
 
-            // 2. Commit all staged hosts
-            for (int i = 0; i < _registeredHosts.Count; i++)
+            WorldContentSceneRoot candidateRoot = null;
+            if (newScene.IsValid() && newScene.isLoaded)
             {
-                _registeredHosts[i].CommitStaged();
+                var roots = newScene.GetRootGameObjects();
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    var root = roots[i].GetComponent<WorldContentSceneRoot>();
+                    if (root != null)
+                    {
+                        candidateRoot = root;
+                        break;
+                    }
+                }
             }
 
-            return Task.CompletedTask;
-        }
+            if (candidateRoot == null)
+            {
+                if (newScene.IsValid() && newScene.isLoaded)
+                {
+                    await _sceneLoader.UnloadAsync(newScene, CancellationToken.None);
+                }
+                throw new InvalidOperationException($"Content scene '{targetDefinition.ContentScenePath}' contains no WorldContentSceneRoot component on any root object.");
+            }
 
-        private void RollbackAllHosts()
-        {
-            for (int i = 0; i < _registeredHosts.Count; i++)
+            if (!string.Equals(candidateRoot.WorldId, targetDefinition.Id, StringComparison.OrdinalIgnoreCase))
+            {
+                if (newScene.IsValid() && newScene.isLoaded)
+                {
+                    await _sceneLoader.UnloadAsync(newScene, CancellationToken.None);
+                }
+                throw new InvalidOperationException($"Content scene root WorldId '{candidateRoot.WorldId}' does not match target definition ID '{targetDefinition.Id}'.");
+            }
+
+            Scene oldScene = _activeContentScene;
+            IWorldContentScene oldRoot = _activeContentRoot;
+            var targetPresentation = _desiredPresentation;
+
+            // Deactivate old presentation first so old receiver unregisters cleanly
+            if (oldRoot != null && oldRoot is UnityEngine.Object oldObj && oldObj != null)
+            {
+                oldRoot.TrySetPresentation(WorldContentPresentation.None, out _);
+            }
+
+            // Activate candidate with presentation according to active base scene
+            if (!candidateRoot.TrySetPresentation(targetPresentation, out var presError))
+            {
+                candidateRoot.SetPresentation(WorldContentPresentation.None);
+                if (newScene.IsValid() && newScene.isLoaded)
+                {
+                    await _sceneLoader.UnloadAsync(newScene, CancellationToken.None);
+                }
+
+                if (oldRoot != null && oldRoot is UnityEngine.Object oldRootObj && oldRootObj != null)
+                {
+                    oldRoot.TrySetPresentation(targetPresentation, out _);
+                }
+
+                throw new InvalidOperationException($"Failed to configure presentation for candidate world content root: {presError}");
+            }
+
+            _activeContentScene = newScene;
+            _activeContentRoot = candidateRoot;
+
+            if (targetPresentation == WorldContentPresentation.WorldAndPlay)
+            {
+                SynchronizeActiveScorePresentation();
+            }
+
+            if (oldScene.IsValid() && oldScene.isLoaded && oldScene != newScene)
             {
                 try
                 {
-                    _registeredHosts[i].RollbackStaged();
+                    await _sceneLoader.UnloadAsync(oldScene, ct);
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning($"[WorldManager] Error rolling back host {_registeredHosts[i].Slot}: {ex.Message}");
+                    Debug.LogWarning($"[WorldManager] Failed to unload old content scene '{oldScene.name}': {ex.Message}");
                 }
             }
         }
 
-        private List<WorldPrefabAssignment> BuildAssignmentsForSlot(WorldEnvironmentSlot slot, WorldDefinition definition)
+        public Task EnsureSelectedContentReadyAsync(
+            WorldContentPresentation presentation,
+            CancellationToken cancellationToken = default)
         {
-            if (definition == null) return null;
-            var list = new List<WorldPrefabAssignment>();
-
-            switch (slot)
+            if (cancellationToken.IsCancellationRequested)
             {
-                case WorldEnvironmentSlot.World:
-                    if (definition.TryGetPrefab(WorldEnvironmentPart.WorldGround, out var wg) && wg != null)
-                    {
-                        list.Add(new WorldPrefabAssignment(WorldEnvironmentPart.WorldGround, wg));
-                    }
-                    break;
-
-                case WorldEnvironmentSlot.Lobby:
-                    if (definition.TryGetPrefab(WorldEnvironmentPart.LobbyControllerTab, out var lct) && lct != null)
-                    {
-                        list.Add(new WorldPrefabAssignment(WorldEnvironmentPart.LobbyControllerTab, lct));
-                    }
-                    if (definition.TryGetPrefab(WorldEnvironmentPart.LobbyNamePanel, out var lnp) && lnp != null)
-                    {
-                        list.Add(new WorldPrefabAssignment(WorldEnvironmentPart.LobbyNamePanel, lnp));
-                    }
-                    break;
-
-                case WorldEnvironmentSlot.Play:
-                    if (definition.TryGetPrefab(WorldEnvironmentPart.PlayScorePanel, out var psp) && psp != null)
-                    {
-                        list.Add(new WorldPrefabAssignment(WorldEnvironmentPart.PlayScorePanel, psp));
-                    }
-                    if (definition.TryGetPrefab(WorldEnvironmentPart.PlayGround, out var pg) && pg != null)
-                    {
-                        list.Add(new WorldPrefabAssignment(WorldEnvironmentPart.PlayGround, pg));
-                    }
-                    break;
+                return Task.FromCanceled(cancellationToken);
             }
 
-            return list;
+            _desiredPresentation = presentation;
+
+            if (TryGetLiveActiveContent(out var liveContent) && string.Equals(liveContent.WorldId, _selectedWorldId, StringComparison.OrdinalIgnoreCase))
+            {
+                if (liveContent.CurrentPresentation != presentation)
+                {
+                    if (!liveContent.TrySetPresentation(presentation, out var error))
+                    {
+                        throw new InvalidOperationException($"Failed to apply presentation '{presentation}' to active content root: {error}");
+                    }
+                }
+
+                if (presentation == WorldContentPresentation.WorldAndPlay)
+                {
+                    SynchronizeActiveScorePresentation();
+                }
+
+                if (IsSelectedContentReady)
+                {
+                    return Task.CompletedTask;
+                }
+            }
+
+            if (IsSelectedContentReady)
+            {
+                return Task.CompletedTask;
+            }
+
+            if (_contentRequestTask != null && !_contentRequestTask.IsCompleted)
+            {
+                return _contentRequestTask;
+            }
+
+            _contentRequestCts?.Cancel();
+            _contentRequestCts?.Dispose();
+            _contentRequestCts = CancellationTokenSource.CreateLinkedTokenSource(_destroyCts.Token, cancellationToken);
+            var token = _contentRequestCts.Token;
+
+            var task = ExecuteEnsureSelectedContentReadyAsync(presentation, token);
+            _contentRequestTask = task;
+            return task;
+        }
+
+        private async Task ExecuteEnsureSelectedContentReadyAsync(
+            WorldContentPresentation targetPresentation,
+            CancellationToken token)
+        {
+            await Task.Yield();
+
+            try
+            {
+                token.ThrowIfCancellationRequested();
+
+                if (this == null) return;
+                if (_isChangingWorld) return;
+
+                if (!TryGetSelectedWorld(out var definition))
+                {
+                    if (_catalog != null && !string.IsNullOrEmpty(_catalog.DefaultWorldId))
+                    {
+                        _catalog.TryGetWorld(_catalog.DefaultWorldId, out definition);
+                        if (definition != null)
+                        {
+                            _selectedWorldId = definition.Id;
+                            _selectionStore?.SaveSelectedWorldId(_selectedWorldId);
+                        }
+                    }
+
+                    if (definition == null)
+                    {
+                        throw new InvalidOperationException($"Cannot ensure world readiness: no valid world definition found for ID '{_selectedWorldId}'.");
+                    }
+                }
+
+                // Check if already loaded
+                var scene = SceneManager.GetSceneByPath(definition.ContentScenePath);
+                if (!scene.IsValid())
+                {
+                    string sceneName = System.IO.Path.GetFileNameWithoutExtension(definition.ContentScenePath);
+                    scene = SceneManager.GetSceneByName(sceneName);
+                }
+
+                if (scene.IsValid() && scene.isLoaded)
+                {
+                    var roots = scene.GetRootGameObjects();
+                    WorldContentSceneRoot foundRoot = null;
+                    for (int i = 0; i < roots.Length; i++)
+                    {
+                        var root = roots[i].GetComponent<WorldContentSceneRoot>();
+                        if (root != null)
+                        {
+                            foundRoot = root;
+                            break;
+                        }
+                    }
+
+                    if (foundRoot != null && string.Equals(foundRoot.WorldId, definition.Id, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _activeContentScene = scene;
+                        _activeContentRoot = foundRoot;
+                        if (!foundRoot.TrySetPresentation(targetPresentation, out var error))
+                        {
+                            throw new InvalidOperationException($"Failed to apply presentation '{targetPresentation}' to adopted content root: {error}");
+                        }
+                        if (targetPresentation == WorldContentPresentation.WorldAndPlay)
+                        {
+                            SynchronizeActiveScorePresentation();
+                        }
+                        return;
+                    }
+                }
+
+                _isChangingWorld = true;
+                try
+                {
+                    await PerformContentSceneSwapAsync(definition, token);
+                }
+                finally
+                {
+                    _isChangingWorld = false;
+                }
+
+                if (!IsSelectedContentReady)
+                {
+                    throw new InvalidOperationException($"World content for '{definition.Id}' was loaded but failed readiness check for presentation '{targetPresentation}'.");
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"[WorldManager] Failed to ensure selected world content readiness: {ex.Message}");
+                throw;
+            }
+            finally
+            {
+                _contentRequestTask = null;
+            }
+        }
+
+        private void HandleSceneUnloaded(Scene unloadedScene)
+        {
+            ClearActiveContentIfMatches(unloadedScene);
+        }
+
+        public void HandleSceneUnloadedForTest(Scene unloadedScene)
+        {
+            HandleSceneUnloaded(unloadedScene);
+        }
+
+        private void ClearActiveContentIfMatches(Scene unloadedScene)
+        {
+            if (unloadedScene.handle == default)
+            {
+                return;
+            }
+
+            if (_activeContentScene.handle != default && _activeContentScene == unloadedScene)
+            {
+                ClearActiveContent();
+                if (_desiredPresentation != WorldContentPresentation.None && _destroyCts != null && !_destroyCts.IsCancellationRequested)
+                {
+                    _ = EnsureSelectedContentReadyAsync(_desiredPresentation, _destroyCts.Token);
+                }
+            }
+        }
+
+        private void ClearActiveContent()
+        {
+            _activeContentRoot = null;
+            _activeContentScene = default;
+        }
+
+        private bool TryGetLiveActiveContent(out IWorldContentScene content)
+        {
+            if (_activeContentRoot == null)
+            {
+                content = null;
+                return false;
+            }
+
+            if (_activeContentRoot is UnityEngine.Object unityObj && unityObj == null)
+            {
+                ClearActiveContent();
+                content = null;
+                return false;
+            }
+
+            if (_activeContentScene != default && (!_activeContentScene.IsValid() || !_activeContentScene.isLoaded))
+            {
+                ClearActiveContent();
+                content = null;
+                return false;
+            }
+
+            content = _activeContentRoot;
+            return true;
         }
 
         // --- Gameplay Presentation Signal Binding & Forwarding ---
 
+        public bool TryBindFromServiceLocator(out string error)
+        {
+            if (!ServiceLocator.TryGet<IGridService>(out var grid) || grid == null)
+            {
+                error = "IGridService is not available in ServiceLocator.";
+                return false;
+            }
+
+            if (!ServiceLocator.TryGet<IScoreService>(out var score) || score == null)
+            {
+                error = "IScoreService is not available in ServiceLocator.";
+                return false;
+            }
+
+            if (!ServiceLocator.TryGet<ISpawnService>(out var spawn) || spawn == null)
+            {
+                error = "ISpawnService is not available in ServiceLocator.";
+                return false;
+            }
+
+            BindGridService(grid);
+            BindScoreService(score);
+            BindSpawnService(spawn);
+
+            SynchronizeActiveScorePresentation();
+
+            error = null;
+            return true;
+        }
+
         public void TryBindGameplayServicesFromLocator()
         {
-            if (ServiceLocator.TryGet<IGridService>(out var grid))
-            {
-                BindGridService(grid);
-            }
-            if (ServiceLocator.TryGet<IScoreService>(out var score))
-            {
-                BindScoreService(score);
-            }
-            if (ServiceLocator.TryGet<ISpawnService>(out var spawn))
-            {
-                BindSpawnService(spawn);
-            }
+            TryBindFromServiceLocator(out _);
         }
 
         public void BindGridService(IGridService grid)
@@ -359,7 +643,9 @@ namespace BlockBlast.Features.WorldCustomization
             _boundScore = score;
             if (_boundScore != null)
             {
+                _boundScore.OnScoreChanged += HandleScoreChanged;
                 _boundScore.OnComboChanged += HandleComboChanged;
+                SynchronizeActiveScorePresentation();
             }
         }
 
@@ -399,6 +685,7 @@ namespace BlockBlast.Features.WorldCustomization
         {
             if (_boundScore != null)
             {
+                _boundScore.OnScoreChanged -= HandleScoreChanged;
                 _boundScore.OnComboChanged -= HandleComboChanged;
                 _boundScore = null;
             }
@@ -411,6 +698,22 @@ namespace BlockBlast.Features.WorldCustomization
                 _boundSpawn.OnNoMovesLeft -= HandleGameOver;
                 _boundSpawn.OnBatchSpawned -= HandleBatchSpawned;
                 _boundSpawn = null;
+            }
+        }
+
+        private void HandleScoreChanged(int currentScore, int gainedPoints)
+        {
+            if (TryGetLiveActiveContent(out var content) && content.ScorePresentation != null)
+            {
+                content.ScorePresentation.PlayScoreChanged(currentScore, gainedPoints);
+            }
+        }
+
+        public void SynchronizeActiveScorePresentation()
+        {
+            if (_boundScore != null && TryGetLiveActiveContent(out var content) && content.ScorePresentation != null)
+            {
+                content.ScorePresentation.SetScoreImmediate(_boundScore.CurrentScore);
             }
         }
 
@@ -457,19 +760,16 @@ namespace BlockBlast.Features.WorldCustomization
 
         private void ForEachActiveReactor(Action<IWorldGameplayReactor> action)
         {
-            if (action == null) return;
-            for (int i = 0; i < _registeredHosts.Count; i++)
+            if (action == null || !TryGetLiveActiveContent(out var content)) return;
+            var reactors = content.PlayReactors;
+            if (reactors != null)
             {
-                var reactors = _registeredHosts[i].ActiveReactors;
-                if (reactors != null)
+                for (int i = 0; i < reactors.Count; i++)
                 {
-                    for (int j = 0; j < reactors.Count; j++)
+                    var reactor = reactors[i];
+                    if (reactor != null)
                     {
-                        var reactor = reactors[j];
-                        if (reactor != null)
-                        {
-                            action(reactor);
-                        }
+                        action(reactor);
                     }
                 }
             }

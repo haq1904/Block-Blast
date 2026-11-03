@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using BlockBlast.Features.WorldCustomization.Content;
+using BlockBlast.Features.WorldCustomization.Domain;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -7,41 +9,63 @@ namespace BlockBlast.Features.WorldCustomization.Test
     [TestFixture]
     public class WorldCatalogTest
     {
-        private GameObject _fakePrefab;
+        private List<ScriptableObject> _createdObjects;
+        private Sprite _dummySprite;
 
         [SetUp]
         public void SetUp()
         {
-            _fakePrefab = new GameObject("FakePrefab");
+            _createdObjects = new List<ScriptableObject>();
+            var texture = new Texture2D(2, 2);
+            _dummySprite = Sprite.Create(texture, new Rect(0, 0, 2, 2), Vector2.zero);
         }
 
         [TearDown]
         public void TearDown()
         {
-            if (_fakePrefab != null)
+            for (int i = 0; i < _createdObjects.Count; i++)
             {
-                Object.DestroyImmediate(_fakePrefab);
+                if (_createdObjects[i] != null)
+                {
+                    Object.DestroyImmediate(_createdObjects[i]);
+                }
+            }
+
+            if (_dummySprite != null)
+            {
+                if (_dummySprite.texture != null)
+                {
+                    Object.DestroyImmediate(_dummySprite.texture);
+                }
+                Object.DestroyImmediate(_dummySprite);
             }
         }
 
-        private WorldDefinition CreateValidDefinition(string id)
+        private T CreateSO<T>() where T : ScriptableObject
+        {
+            var so = ScriptableObject.CreateInstance<T>();
+            _createdObjects.Add(so);
+            return so;
+        }
+
+        private WorldDefinition CreateValidDefinition(string id, string displayName = null)
         {
             return new WorldDefinition(
                 id,
-                "Display " + id,
-                null,
-                new WorldScenePrefabReferences(_fakePrefab),
-                new LobbyScenePrefabReferences(_fakePrefab, _fakePrefab),
-                new PlayScenePrefabReferences(_fakePrefab, _fakePrefab)
+                displayName ?? ("Display " + id),
+                _dummySprite,
+                $"Assets/Scenes/WorldContent/World_{id}.unity",
+                1,
+                null
             );
         }
 
         [Test]
         public void ValidateCatalog_ValidSingleDefaultWorld_ReturnsTrue()
         {
-            var catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
-            var def = CreateValidDefinition("default");
-            catalog.InitializeForTest("default", new List<WorldDefinition> { def });
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = CreateValidDefinition("default", "Classic");
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
 
             bool isValid = catalog.ValidateCatalog(out var error);
 
@@ -49,14 +73,15 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.IsNull(error);
             Assert.IsTrue(catalog.TryGetDefaultWorld(out var result));
             Assert.AreEqual("default", result.Id);
+            Assert.AreEqual("Classic", result.DisplayName);
         }
 
         [Test]
         public void ValidateCatalog_MissingDefault_ReturnsFalse()
         {
-            var catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            var catalog = CreateSO<WorldCatalogSO>();
             var def = CreateValidDefinition("world_a");
-            catalog.InitializeForTest("default", new List<WorldDefinition> { def });
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
 
             bool isValid = catalog.ValidateCatalog(out var error);
 
@@ -65,12 +90,28 @@ namespace BlockBlast.Features.WorldCustomization.Test
         }
 
         [Test]
+        public void ValidateCatalog_DefaultWorldHasRequirements_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var req = CreateSO<WorldUnlockRequirementSO>();
+            req.SetData("req_score", "Score {0}", WorldProgressSourceIds.BestScore, 500);
+
+            var def = new WorldDefinition("default", "Classic", _dummySprite, "Assets/Scenes/WorldContent/World_Default.unity", 1, new[] { req });
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("must have zero requirements", error);
+        }
+
+        [Test]
         public void ValidateCatalog_DuplicateWorldId_ReturnsFalse()
         {
-            var catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            var catalog = CreateSO<WorldCatalogSO>();
             var def1 = CreateValidDefinition("default");
             var def2 = CreateValidDefinition("default");
-            catalog.InitializeForTest("default", new List<WorldDefinition> { def1, def2 });
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def1, def2 }, 1);
 
             bool isValid = catalog.ValidateCatalog(out var error);
 
@@ -79,34 +120,121 @@ namespace BlockBlast.Features.WorldCustomization.Test
         }
 
         [Test]
-        public void ValidateCatalog_MissingRequiredPart_ReturnsFalse()
+        public void ValidateCatalog_InvalidWorldIdRegex_ReturnsFalse()
         {
-            var catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
-            var def = new WorldDefinition(
-                "default",
-                "Default",
-                null,
-                new WorldScenePrefabReferences(null), // missing ground
-                new LobbyScenePrefabReferences(_fakePrefab, _fakePrefab),
-                new PlayScenePrefabReferences(_fakePrefab, _fakePrefab)
-            );
-            catalog.InitializeForTest("default", new List<WorldDefinition> { def });
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = new WorldDefinition("INVALID_UPPERCASE", "Classic", _dummySprite, "Assets/Scenes/WorldContent/World_Default.unity", 1);
+            catalog.InitializeForTest("INVALID_UPPERCASE", new List<WorldDefinition> { def }, 1);
 
             bool isValid = catalog.ValidateCatalog(out var error);
 
             Assert.IsFalse(isValid);
-            StringAssert.Contains("missing required WorldGround", error);
+            StringAssert.Contains("invalid", error);
+        }
+
+        [Test]
+        public void ValidateCatalog_MissingContentScenePath_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = new WorldDefinition(
+                "default",
+                "Default",
+                _dummySprite,
+                null // missing path
+            );
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("missing required ContentScenePath", error);
+        }
+
+        [Test]
+        public void ValidateCatalog_MissingPreviewImage_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = new WorldDefinition(
+                "default",
+                "Default",
+                null, // missing preview
+                "Assets/Scenes/WorldContent/World_Default.unity"
+            );
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("missing PreviewImage", error);
+        }
+
+        [Test]
+        public void ValidateCatalog_UnsupportedProgressSource_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var defaultDef = CreateValidDefinition("default", "Classic");
+
+            var req = CreateSO<WorldUnlockRequirementSO>();
+            req.SetData("req_unknown", "Unknown {0}", "player.unknown_metric", 100);
+            var otherDef = new WorldDefinition("desert", "Desert", _dummySprite, "Assets/Scenes/WorldContent/World_Desert.unity", 1, new[] { req });
+
+            catalog.InitializeForTest("default", new List<WorldDefinition> { defaultDef, otherDef }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("unsupported ProgressSourceId", error);
+        }
+
+        [Test]
+        public void ValidateCatalog_TargetValueZeroOrNegative_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var defaultDef = CreateValidDefinition("default", "Classic");
+
+            var req = CreateSO<WorldUnlockRequirementSO>();
+            req.SetData("req_zero", "Zero {0}", WorldProgressSourceIds.BestScore, 0);
+            var otherDef = new WorldDefinition("desert", "Desert", _dummySprite, "Assets/Scenes/WorldContent/World_Desert.unity", 1, new[] { req });
+
+            catalog.InitializeForTest("default", new List<WorldDefinition> { defaultDef, otherDef }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("Must be > 0", error);
+        }
+
+        [Test]
+        public void ValidateCatalog_DuplicateRequirementIdAcrossCatalog_ReturnsFalse()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var defaultDef = CreateValidDefinition("default", "Classic");
+
+            var reqA = CreateSO<WorldUnlockRequirementSO>();
+            reqA.SetData("shared_req_id", "Score {0}", WorldProgressSourceIds.BestScore, 100);
+            var worldA = new WorldDefinition("world_a", "World A", _dummySprite, "Assets/Scenes/WorldContent/World_A.unity", 1, new[] { reqA });
+
+            var reqB = CreateSO<WorldUnlockRequirementSO>();
+            reqB.SetData("shared_req_id", "Score {0}", WorldProgressSourceIds.BestScore, 200);
+            var worldB = new WorldDefinition("world_b", "World B", _dummySprite, "Assets/Scenes/WorldContent/World_B.unity", 1, new[] { reqB });
+
+            catalog.InitializeForTest("default", new List<WorldDefinition> { defaultDef, worldA, worldB }, 1);
+
+            bool isValid = catalog.ValidateCatalog(out var error);
+
+            Assert.IsFalse(isValid);
+            StringAssert.Contains("Duplicate RequirementId", error);
         }
 
         [Test]
         public void TryGetWorld_CaseInsensitiveMatch_ReturnsTrue()
         {
-            var catalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
-            var def = CreateValidDefinition("Default");
-            catalog.InitializeForTest("Default", new List<WorldDefinition> { def });
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = CreateValidDefinition("default");
+            catalog.InitializeForTest("default", new List<WorldDefinition> { def }, 1);
 
-            Assert.IsTrue(catalog.TryGetWorld("default", out var found));
-            Assert.AreEqual("Default", found.Id);
+            Assert.IsTrue(catalog.TryGetWorld("DEFAULT", out var found));
+            Assert.AreEqual("default", found.Id);
         }
     }
 }

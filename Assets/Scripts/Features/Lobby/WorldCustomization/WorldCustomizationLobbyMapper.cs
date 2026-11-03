@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Cloud;
 using BlockBlast.Features.WorldCustomization.Content;
 
@@ -9,7 +10,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
     public sealed class WorldCustomizationLobbyMapper
     {
         public WorldCustomizationLobbyViewData Map(
-            WorldCustomizationCatalogSO catalog,
+            WorldCatalogSO catalog,
             WorldCustomizationCloudState cloudState,
             string localAppliedWorldId,
             int requestedIndex,
@@ -85,7 +86,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 var def = definitions[i];
                 if (def == null) continue;
 
-                string worldId = def.WorldId;
+                string worldId = def.Id;
                 bool isDefault = string.Equals(catalog.DefaultWorldId, worldId, StringComparison.Ordinal) ||
                                  string.Equals(worldId, "default", StringComparison.Ordinal);
 
@@ -140,7 +141,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         }
 
         private static bool CheckUpdateRequired(
-            WorldCustomizationCatalogSO catalog,
+            WorldCatalogSO catalog,
             WorldCustomizationSnapshot snapshot,
             bool hasAuthSnapshot)
         {
@@ -171,7 +172,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         }
 
         private static bool CheckContentMismatch(
-            WorldCustomizationCatalogSO catalog,
+            WorldCatalogSO catalog,
             WorldCustomizationSnapshot snapshot,
             bool hasAuthSnapshot)
         {
@@ -186,7 +187,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 WorldCustomizationSnapshotItem snapshotItem = null;
                 for (int j = 0; j < snapshot.Worlds.Count; j++)
                 {
-                    if (string.Equals(snapshot.Worlds[j].WorldId, def.WorldId, StringComparison.Ordinal))
+                    if (string.Equals(snapshot.Worlds[j].WorldId, def.Id, StringComparison.Ordinal))
                     {
                         snapshotItem = snapshot.Worlds[j];
                         break;
@@ -232,7 +233,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         }
 
         private static IReadOnlyList<WorldCustomizationRequirementRowViewData> BuildRequirementRowData(
-            WorldCustomizationDefinitionSO def,
+            WorldDefinition def,
             WorldCustomizationSnapshotItem snapshotItem)
         {
             if (def.Requirements == null || def.Requirements.Count == 0)

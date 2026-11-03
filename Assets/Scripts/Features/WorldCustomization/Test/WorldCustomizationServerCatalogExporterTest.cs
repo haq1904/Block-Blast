@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Content;
 using BlockBlast.Features.WorldCustomization.Domain;
 using BlockBlast.Features.WorldCustomization.Editor;
@@ -61,9 +62,8 @@ namespace BlockBlast.Features.WorldCustomization.Test
         [Test]
         public void BuildExports_IsDeterministic_ProducesIdenticalHashAndBytes()
         {
-            var catalog = CreateSO<WorldCustomizationCatalogSO>();
-            var def = CreateSO<WorldCustomizationDefinitionSO>();
-            def.SetData("default", "Classic", _dummySprite, isVisible: true, minimumClientContentVersion: 1);
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = new WorldDefinition("default", "Classic", _dummySprite, "Assets/Scenes/WorldContent/World_Default.unity", 1);
             catalog.SetData(1, "default", new[] { def });
 
             var (json1, export1, rollout1) = WorldCustomizationServerCatalogExporter.BuildExports(catalog, 1);
@@ -72,14 +72,14 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.AreEqual(export1.ContentHash, export2.ContentHash);
             Assert.AreEqual(json1, json2);
             Assert.AreEqual(rollout1.ExpectedContentHash, export1.ContentHash);
+            Assert.AreEqual("539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6", export1.ContentHash);
         }
 
         [Test]
         public void Export_ToTempDirectory_WritesValidFiles()
         {
-            var catalog = CreateSO<WorldCustomizationCatalogSO>();
-            var def = CreateSO<WorldCustomizationDefinitionSO>();
-            def.SetData("default", "Classic", _dummySprite, isVisible: true, minimumClientContentVersion: 1);
+            var catalog = CreateSO<WorldCatalogSO>();
+            var def = new WorldDefinition("default", "Classic", _dummySprite, "Assets/Scenes/WorldContent/World_Default.unity", 1);
             catalog.SetData(1, "default", new[] { def });
 
             string contentPath = Path.Combine(_tempDir, "content.json");
@@ -92,22 +92,20 @@ namespace BlockBlast.Features.WorldCustomization.Test
 
             string contentText = File.ReadAllText(contentPath);
             StringAssert.Contains("\"worldId\": \"default\"", contentText);
-            StringAssert.Contains("\"contentHash\":", contentText);
+            StringAssert.Contains("\"contentHash\": \"539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6\"", contentText);
         }
 
         [Test]
         public void BuildExports_SortsWorldsAndRequirementsOrdinally()
         {
-            var catalog = CreateSO<WorldCustomizationCatalogSO>();
-            var defB = CreateSO<WorldCustomizationDefinitionSO>();
+            var catalog = CreateSO<WorldCatalogSO>();
             var reqZ = CreateSO<WorldUnlockRequirementSO>();
             reqZ.SetData("z_req", "Z {0}", WorldProgressSourceIds.BestScore, 20);
             var reqA = CreateSO<WorldUnlockRequirementSO>();
             reqA.SetData("a_req", "A {0}", WorldProgressSourceIds.BestScore, 10);
-            defB.SetData("beta_world", "Beta", _dummySprite, isVisible: true, minimumClientContentVersion: 1, new[] { reqZ, reqA });
+            var defB = new WorldDefinition("beta_world", "Beta", _dummySprite, "Assets/Scenes/WorldContent/World_Beta.unity", 1, new[] { reqZ, reqA });
 
-            var defDefault = CreateSO<WorldCustomizationDefinitionSO>();
-            defDefault.SetData("default", "Classic", _dummySprite, isVisible: true, minimumClientContentVersion: 1);
+            var defDefault = new WorldDefinition("default", "Classic", _dummySprite, "Assets/Scenes/WorldContent/World_Default.unity", 1);
 
             catalog.SetData(1, "default", new[] { defB, defDefault });
 
@@ -120,6 +118,21 @@ namespace BlockBlast.Features.WorldCustomization.Test
             // Requirements sorted: "a_req", "z_req"
             Assert.AreEqual("a_req", finalExport.Worlds[0].Requirements[0].RequirementId);
             Assert.AreEqual("z_req", finalExport.Worlds[0].Requirements[1].RequirementId);
+        }
+
+        [Test]
+        public void Export_FromProjectWorldCatalogAsset_MatchesBaselineJsonByteForByte()
+        {
+            var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<WorldCatalogSO>("Assets/ScriptableObjects/WorldCustomization/WorldCatalog.asset");
+            Assert.IsNotNull(catalog, "Could not load WorldCatalog.asset");
+
+            var (contentJson, finalExport, rolloutExport) = WorldCustomizationServerCatalogExporter.BuildExports(catalog, 1);
+
+            Assert.AreEqual("539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6", finalExport.ContentHash);
+            Assert.AreEqual("539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6", rolloutExport.ExpectedContentHash);
+
+            string expectedContent = File.ReadAllText(WorldCustomizationServerCatalogExporter.DefaultContentPath).Replace("\r\n", "\n");
+            Assert.AreEqual(expectedContent, contentJson.Replace("\r\n", "\n"));
         }
     }
 }

@@ -1,12 +1,12 @@
 using System;
-using BlockBlast.Features.WorldCustomization.Content;
+using BlockBlast.Features.WorldCustomization;
 using UnityEngine;
 
 namespace BlockBlast.Features.WorldCustomization.Cloud
 {
     public sealed class WorldCustomizationClientMetadataProvider : IWorldCustomizationClientMetadataProvider
     {
-        private readonly WorldCustomizationCatalogSO _catalog;
+        private readonly WorldCatalogSO _catalog;
 
         public int ProtocolVersion => WorldCustomizationCloudConstants.ProtocolVersion;
 
@@ -14,7 +14,7 @@ namespace BlockBlast.Features.WorldCustomization.Cloud
 
         public string ClientAppVersion => Application.version;
 
-        public WorldCustomizationClientMetadataProvider(WorldCustomizationCatalogSO catalog)
+        public WorldCustomizationClientMetadataProvider(WorldCatalogSO catalog)
         {
             _catalog = catalog;
         }
