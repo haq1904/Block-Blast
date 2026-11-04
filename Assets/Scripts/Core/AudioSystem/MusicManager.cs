@@ -13,8 +13,11 @@ public class MusicManager : MonoBehaviour
     [SerializeField] private AudioSource _audioSource;
 
     private Sequence _activeSequence;
+    private AudioClip _targetClip;
 
     public AudioSource Source => _audioSource;
+    public bool IsTransitioning => _activeSequence != null && _activeSequence.IsActive() && _activeSequence.IsPlaying();
+    public AudioClip TargetClip => _targetClip != null ? _targetClip : (_audioSource != null ? _audioSource.clip : null);
 
     private void Awake()
     {
@@ -24,7 +27,7 @@ public class MusicManager : MonoBehaviour
         }
 
         _audioSource.playOnAwake = false;
-        _audioSource.loop = false;
+        _audioSource.loop = true;
         _audioSource.volume = 1f;
 
         DontDestroyOnLoad(gameObject);
@@ -45,13 +48,14 @@ public class MusicManager : MonoBehaviour
 
         if (_audioSource.clip == clip && _audioSource.isPlaying)
         {
+            _audioSource.loop = true;
             return;
         }
 
         _audioSource.clip = clip;
         _audioSource.time = 0f;
         _audioSource.volume = 1f;
-        _audioSource.loop = false;
+        _audioSource.loop = true;
         _audioSource.Play();
     }
 
@@ -74,8 +78,11 @@ public class MusicManager : MonoBehaviour
         if (_audioSource.clip == nextClip && _audioSource.isPlaying)
         {
             _audioSource.volume = 1f;
+            _audioSource.loop = true;
             return;
         }
+
+        _targetClip = nextClip;
 
         var tcs = new TaskCompletionSource<bool>();
         var ctsRegistration = default(CancellationTokenRegistration);
@@ -103,7 +110,7 @@ public class MusicManager : MonoBehaviour
             _audioSource.clip = nextClip;
             _audioSource.time = 0f;
             _audioSource.volume = 0f;
-            _audioSource.loop = false;
+            _audioSource.loop = true;
             _audioSource.Play();
         });
 
@@ -120,12 +127,14 @@ public class MusicManager : MonoBehaviour
         seq.OnComplete(() =>
         {
             _audioSource.volume = 1f;
+            _targetClip = null;
             _activeSequence = null;
             tcs.TrySetResult(true);
         });
 
         seq.OnKill(() =>
         {
+            _targetClip = null;
             _activeSequence = null;
             tcs.TrySetResult(false);
         });
@@ -173,6 +182,7 @@ public class MusicManager : MonoBehaviour
 
     private void KillActiveTransition()
     {
+        _targetClip = null;
         if (_activeSequence != null)
         {
             if (_activeSequence.IsActive())

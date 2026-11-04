@@ -11,6 +11,7 @@ namespace BlockBlast.Features.GameFlow.Audio
     {
         void PlayLobby();
         Task TransitionToPlayingAsync(CancellationToken cancellationToken = default);
+        Task TransitionToLobbyAsync(CancellationToken cancellationToken = default);
         void RestoreLobbyImmediate();
     }
 }

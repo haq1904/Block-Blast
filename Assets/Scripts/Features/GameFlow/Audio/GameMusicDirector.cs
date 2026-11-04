@@ -49,9 +49,24 @@ namespace BlockBlast.Features.GameFlow.Audio
 
         public void PlayLobby()
         {
-            if (_musicManager != null && _lobbyBgm != null)
+            if (_musicManager == null || _lobbyBgm == null)
             {
-                _musicManager.PlayImmediate(_lobbyBgm);
+                return;
+            }
+
+            if (_musicManager.TargetClip == _lobbyBgm && 
+                (_musicManager.IsTransitioning || (_musicManager.Source != null && _musicManager.Source.isPlaying)))
+            {
+                return;
+            }
+
+            if (_musicManager.Source != null && _musicManager.Source.isPlaying && _musicManager.Source.clip != _lobbyBgm)
+            {
+                _ = TransitionToLobbyAsync();
+            }
+            else
+            {
+                _ = _musicManager.TransitionToAsync(_lobbyBgm, 0f, FadeInSeconds);
             }
         }
 
@@ -63,6 +78,16 @@ namespace BlockBlast.Features.GameFlow.Audio
             }
 
             return _musicManager.TransitionToAsync(_playingBgm, FadeOutSeconds, FadeInSeconds, cancellationToken);
+        }
+
+        public Task TransitionToLobbyAsync(CancellationToken cancellationToken = default)
+        {
+            if (_musicManager == null || _lobbyBgm == null)
+            {
+                return Task.CompletedTask;
+            }
+
+            return _musicManager.TransitionToAsync(_lobbyBgm, FadeOutSeconds, FadeInSeconds, cancellationToken);
         }
 
         public void RestoreLobbyImmediate()

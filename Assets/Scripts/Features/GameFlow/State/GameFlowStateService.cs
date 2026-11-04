@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.GameFlow.Audio;
 using BlockBlast.Features.GameFlow.Navigation;
 using UnityEngine;
 
@@ -320,7 +321,14 @@ namespace BlockBlast.Features.GameFlow.State
                     TransitionTo(GameFlowStateId.ReturningToLobby, intent, isStable: false);
                     try
                     {
+                        ServiceLocator.TryGet<IGameMusicService>(out var musicService);
+                        Task musicTask = musicService != null
+                            ? musicService.TransitionToLobbyAsync(_shutdownCts.Token)
+                            : Task.CompletedTask;
+
                         await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.LoadingScreen, 0f);
+                        await musicTask;
+
                         TransitionTo(GameFlowStateId.Lobby, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }

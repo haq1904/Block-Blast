@@ -14,6 +14,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             public int PlayLobbyCallCount { get; private set; }
             public int TransitionToPlayingCallCount { get; private set; }
+            public int TransitionToLobbyCallCount { get; private set; }
             public int RestoreLobbyImmediateCallCount { get; private set; }
 
             public TaskCompletionSource<bool> TransitionSignal { get; set; }
@@ -27,6 +28,23 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public async Task TransitionToPlayingAsync(CancellationToken cancellationToken = default)
             {
                 TransitionToPlayingCallCount++;
+
+                if (TransitionSignal != null)
+                {
+                    await TransitionSignal.Task;
+                }
+
+                if (TransitionException != null)
+                {
+                    throw TransitionException;
+                }
+
+                await Task.Yield();
+            }
+
+            public async Task TransitionToLobbyAsync(CancellationToken cancellationToken = default)
+            {
+                TransitionToLobbyCallCount++;
 
                 if (TransitionSignal != null)
                 {
