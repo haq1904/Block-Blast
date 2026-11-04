@@ -6,8 +6,7 @@ using BlockBlast.Features.Feedback;
 using BlockBlast.Features.Feedback.Audio;
 using BlockBlast.Features.GameFlow.Audio;
 using BlockBlast.Features.GameFlow.Camera;
-using BlockBlast.Features.GameFlow.Navigation;
-using BlockBlast.Features.GameFlow.Play;
+using BlockBlast.Features.GameFlow.State;
 using BlockBlast.Features.Lobby.GameCenter;
 using UnityEngine;
 
@@ -26,7 +25,7 @@ namespace BlockBlast.Features.Lobby
         [Tooltip("The four 3D interactive prop buttons in Lobby scene.")]
         [SerializeField] private LobbyWorldButtonView[] _worldButtons;
 
-        private IGameSceneNavigator _navigator;
+        private IGameFlowStateService _flowService;
         private IAudioVolumeSettingsService _audioVolumeSettingsService;
         private IFeedbackSettingsService _feedbackSettingsService;
         private bool _playRequested;
@@ -85,7 +84,7 @@ namespace BlockBlast.Features.Lobby
 
         private void Awake()
         {
-            ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
+            ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
             ServiceLocator.TryGet<IAudioVolumeSettingsService>(out _audioVolumeSettingsService);
             ServiceLocator.TryGet<IFeedbackSettingsService>(out _feedbackSettingsService);
 
@@ -255,6 +254,7 @@ namespace BlockBlast.Features.Lobby
             _destroyCts = new CancellationTokenSource();
 
             ServiceLocator.Register<ILobbyWorldVisualSignalSource>(this);
+            ServiceLocator.Register<ILobbyPlayTransitionParticipant>(this);
             ResetVisualReceiverImmediate();
 
             BindViews();
@@ -462,12 +462,12 @@ namespace BlockBlast.Features.Lobby
 
         private async Task GateWorldButtonsUntilNavigationIdleAsync(CancellationToken cancellationToken)
         {
-            if (_navigator == null)
+            if (_flowService == null && !ServiceLocator.TryGet<IGameFlowStateService>(out _flowService))
             {
-                ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
+                return;
             }
 
-            if (_navigator == null || !_navigator.IsTransitioning)
+            if (!_flowService.IsTransitioning)
             {
                 return;
             }
@@ -477,7 +477,7 @@ namespace BlockBlast.Features.Lobby
 
             try
             {
-                while (_navigator.IsTransitioning)
+                while (_flowService != null && _flowService.IsTransitioning)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     await Task.Yield();
@@ -501,6 +501,7 @@ namespace BlockBlast.Features.Lobby
         private void OnDisable()
         {
             ServiceLocator.Unregister<ILobbyWorldVisualSignalSource>(this);
+            ServiceLocator.Unregister<ILobbyPlayTransitionParticipant>(this);
             ResetVisualReceiverImmediate();
 
             FlushAudioSettings();
@@ -525,6 +526,7 @@ namespace BlockBlast.Features.Lobby
         private void OnDestroy()
         {
             ServiceLocator.Unregister<ILobbyWorldVisualSignalSource>(this);
+            ServiceLocator.Unregister<ILobbyPlayTransitionParticipant>(this);
             ResetVisualReceiverImmediate();
 
             FlushAudioSettings();

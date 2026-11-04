@@ -3,14 +3,15 @@ using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Features.GameFlow.Audio;
 using BlockBlast.Features.GameFlow.Camera;
-using BlockBlast.Features.GameFlow.Navigation;
 using BlockBlast.Features.GameFlow.Play;
+using BlockBlast.Features.GameFlow.State;
 using UnityEngine;
 
 namespace BlockBlast.Features.Lobby
 {
-    public sealed partial class LobbyController : MonoBehaviour
+    public sealed partial class LobbyController : MonoBehaviour, ILobbyPlayTransitionParticipant
     {
+        private bool _cameraMovedToPlay;
         public async Task RequestPlayAsync(bool isWorldPlay = false)
         {
             if (_playRequested)
@@ -18,11 +19,37 @@ namespace BlockBlast.Features.Lobby
                 return;
             }
 
-            if (_navigator != null && _navigator.IsTransitioning)
+            if (_flowService == null && !ServiceLocator.TryGet<IGameFlowStateService>(out _flowService))
+            {
+                Debug.LogError("[LobbyController] IGameFlowStateService not found in ServiceLocator.", this);
+                return;
+            }
+
+            if (_flowService.IsTransitioning)
             {
                 return;
             }
 
+            _playRequested = true;
+
+            try
+            {
+                var result = await _flowService.RequestAsync(GameFlowIntent.StartPlay);
+                if (!result.IsSuccess)
+                {
+                    ResetInputState();
+                    Debug.LogWarning($"[LobbyController] StartPlay intent rejected: {result.RejectionReason}", this);
+                }
+            }
+            catch (Exception ex)
+            {
+                ResetInputState();
+                Debug.LogException(ex, this);
+            }
+        }
+
+        public async Task PrepareForPlayAsync(CancellationToken serviceLifetime)
+        {
             _playRequested = true;
 
             if (_uiRouter != null)
@@ -32,23 +59,22 @@ namespace BlockBlast.Features.Lobby
 
             SetWorldButtonsInteractable(false);
 
-            IWorldCameraTransitionService cameraService = null;
-            if (!ServiceLocator.TryGet(out cameraService))
+            if (!ServiceLocator.TryGet<IWorldCameraTransitionService>(out var cameraService) || cameraService == null)
             {
                 Debug.LogError("[LobbyController] IWorldCameraTransitionService not found in ServiceLocator.", this);
-                ResetInputState();
-                return;
+                throw new InvalidOperationException("[LobbyController] IWorldCameraTransitionService not found in ServiceLocator.");
             }
 
-            IWorldPlayTransitionVfxService transitionVfx = null;
-            if (!ServiceLocator.TryGet(out transitionVfx) || transitionVfx == null || !transitionVfx.IsReady)
+            if (!ServiceLocator.TryGet<IWorldPlayTransitionVfxService>(out var transitionVfx) || transitionVfx == null || !transitionVfx.IsReady)
             {
                 Debug.LogError("[LobbyController] Required IWorldPlayTransitionVfxService not found or not ready in ServiceLocator.", this);
-                ResetInputState();
-                return;
+                throw new InvalidOperationException("[LobbyController] Required IWorldPlayTransitionVfxService not found or not ready in ServiceLocator.");
             }
 
-            CancellationToken token = _destroyCts != null ? _destroyCts.Token : CancellationToken.None;
+            using var linkedCts = _destroyCts != null
+                ? CancellationTokenSource.CreateLinkedTokenSource(serviceLifetime, _destroyCts.Token)
+                : null;
+            CancellationToken token = linkedCts != null ? linkedCts.Token : serviceLifetime;
 
             ServiceLocator.TryGet<IGameMusicService>(out var musicService);
             Task musicTask = musicService != null
@@ -59,6 +85,7 @@ namespace BlockBlast.Features.Lobby
             {
                 Task fogCoverTask = transitionVfx.CoverTableAsync(token);
                 Task cameraTask = cameraService.MoveToPlayAsync(token);
+                _cameraMovedToPlay = true;
 
                 await fogCoverTask;
 
@@ -68,102 +95,59 @@ namespace BlockBlast.Features.Lobby
             }
             catch (OperationCanceledException)
             {
-                musicService?.RestoreLobbyImmediate();
-                transitionVfx?.ResetImmediate();
-                ResetVisualReceiverImmediate();
-                cameraService.SnapToLobby();
-                if (isActiveAndEnabled)
-                {
-                    ResetInputState();
-                }
-                return;
+                await RestoreLobbyAfterFailureAsync(CancellationToken.None);
+                throw;
             }
             catch (Exception ex)
             {
                 Debug.LogWarning($"[LobbyController] Play transition failed: {ex.Message}. Snapping camera back to Lobby.", this);
-                musicService?.RestoreLobbyImmediate();
-                transitionVfx?.ResetImmediate();
-                ResetVisualReceiverImmediate();
-                cameraService.SnapToLobby();
-                if (isActiveAndEnabled)
-                {
-                    ResetInputState();
-                }
-                return;
+                throw;
+            }
+        }
+
+        public async Task RestoreLobbyAfterFailureAsync(CancellationToken serviceLifetime)
+        {
+            if (ServiceLocator.TryGet<IGameMusicService>(out var musicService))
+            {
+                musicService.RestoreLobbyImmediate();
             }
 
-            try
+            if (ServiceLocator.TryGet<IWorldPlayTransitionVfxService>(out var transitionVfx))
             {
-                if (_navigator == null)
-                {
-                    ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
-                }
+                transitionVfx.ResetImmediate();
+            }
 
-                if (_navigator != null)
+            ResetVisualReceiverImmediate();
+
+            if (ServiceLocator.TryGet<IWorldCameraTransitionService>(out var cameraService))
+            {
+                if (!_cameraMovedToPlay)
                 {
-                    await _navigator.LoadAsync(
-                        GameSceneRoute.Play,
-                        SceneTransitionPresentation.None,
-                        0f,
-                        CancellationToken.None);
+                    cameraService.SnapToLobby();
                 }
                 else
                 {
-                    Debug.LogError("[LobbyController] IGameSceneNavigator not found in ServiceLocator.", this);
-                    if (isActiveAndEnabled)
+                    try
                     {
-                        musicService?.RestoreLobbyImmediate();
-                        transitionVfx?.ResetImmediate();
-                        ResetVisualReceiverImmediate();
-                        if (cameraService != null)
-                        {
-                            await cameraService.MoveToLobbyAsync(CancellationToken.None);
-                        }
-                        ResetInputState();
+                        await cameraService.MoveToLobbyAsync(serviceLifetime);
                     }
-                }
-            }
-            catch (OperationCanceledException)
-            {
-                if (isActiveAndEnabled)
-                {
-                    musicService?.RestoreLobbyImmediate();
-                    transitionVfx?.ResetImmediate();
-                    ResetVisualReceiverImmediate();
-                    if (cameraService != null)
+                    catch
                     {
                         cameraService.SnapToLobby();
                     }
-                    ResetInputState();
                 }
             }
-            catch (Exception exception)
+
+            if (isActiveAndEnabled)
             {
-                Debug.LogException(exception, this);
-                if (isActiveAndEnabled)
-                {
-                    musicService?.RestoreLobbyImmediate();
-                    transitionVfx?.ResetImmediate();
-                    ResetVisualReceiverImmediate();
-                    if (cameraService != null)
-                    {
-                        try
-                        {
-                            await cameraService.MoveToLobbyAsync(CancellationToken.None);
-                        }
-                        catch
-                        {
-                            cameraService.SnapToLobby();
-                        }
-                    }
-                    ResetInputState();
-                }
+                ResetInputState();
             }
         }
 
         private void ResetInputState()
         {
             _playRequested = false;
+            _cameraMovedToPlay = false;
             SetWorldButtonsInteractable(true);
         }
     }

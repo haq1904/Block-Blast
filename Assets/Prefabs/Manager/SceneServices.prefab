@@ -335,6 +335,7 @@ GameObject:
   - component: {fileID: 6659835173837930975}
   - component: {fileID: 6222463266301924919}
   - component: {fileID: 9146200000000000001}
+  - component: {fileID: 5478243649817185725}
   m_Layer: 0
   m_Name: SceneServices
   m_TagString: Untagged
@@ -519,14 +520,26 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 9a46d091efa78dd47b54d698db65af18, type: 3}
-  m_Name: ""
+  m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Ads.AdServiceHost
   _settings:
-    _appKey: ""
-    _bannerAdUnitId: ""
-    _rewardedAdUnitId: ""
-    _interstitialAdUnitId: ""
+    _appKey: 
+    _bannerAdUnitId: 
+    _rewardedAdUnitId: 
+    _interstitialAdUnitId: 
     _bannerPosition: 0
+--- !u!114 &5478243649817185725
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106751644020172975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f615c7873534084491f713867709e1e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.GameFlow.State.GameFlowStateService
 --- !u!1 &2588700702430483745
 GameObject:
   m_ObjectHideFlags: 0

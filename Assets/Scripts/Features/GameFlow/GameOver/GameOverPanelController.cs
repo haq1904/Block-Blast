@@ -1,7 +1,6 @@
 using System;
-using System.Threading;
 using BlockBlast.Features.Ads;
-using BlockBlast.Features.GameFlow.Navigation;
+using BlockBlast.Features.GameFlow.State;
 using BlockBlast.Features.PlayerSession;
 using UnityEngine;
 
@@ -14,51 +13,81 @@ namespace BlockBlast.Features.GameFlow.GameOver
         [SerializeField] private GameOverPanelView _panelView;
 
         private ISpawnService _spawnService;
-        private IGameSceneNavigator _navigator;
+        private IGameFlowStateService _flowService;
         private IAdService _adService;
         private IGameSessionFinalizationService _finalizationService;
 
         private bool _isActionInFlight;
-        private readonly CancellationTokenSource _destroyCts = new CancellationTokenSource();
 
         public GameOverPanelView PanelView => _panelView;
         public bool IsActionInFlight => _isActionInFlight;
+
+        private void Awake()
+        {
+            ResolveDependencies();
+        }
 
         private void Start()
         {
             ResolveDependencies();
             BindEvents();
+
+            if (_flowService != null)
+            {
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         public void InitializeForTest(
             GameOverPanelView panelView,
             ISpawnService spawnService,
-            IGameSceneNavigator navigator,
+            IGameFlowStateService flowService,
             IAdService adService = null,
             IGameSessionFinalizationService finalizationService = null)
         {
             _panelView = panelView;
             _spawnService = spawnService;
-            _navigator = navigator;
+            _flowService = flowService;
             _adService = adService;
             _finalizationService = finalizationService;
             BindEvents();
+
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+                _flowService.StateChanged += HandleStateChanged;
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         private void OnEnable()
         {
+            ResolveDependencies();
             BindEvents();
+
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+                _flowService.StateChanged += HandleStateChanged;
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         private void OnDisable()
         {
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+            }
             UnbindEvents();
         }
 
         private void OnDestroy()
         {
-            _destroyCts.Cancel();
-            _destroyCts.Dispose();
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+            }
             UnbindEvents();
         }
 
@@ -68,9 +97,9 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 ServiceLocator.TryGet(out _spawnService);
             }
-            if (_navigator == null)
+            if (_flowService == null)
             {
-                ServiceLocator.TryGet(out _navigator);
+                ServiceLocator.TryGet(out _flowService);
             }
             if (_adService == null)
             {
@@ -116,13 +145,64 @@ namespace BlockBlast.Features.GameFlow.GameOver
             }
         }
 
+        private void HandleStateChanged(GameFlowStateChange change)
+        {
+            Synchronize(change.Current);
+        }
+
+        public void Synchronize(GameFlowStateId state)
+        {
+            switch (state)
+            {
+                case GameFlowStateId.GameOver:
+                    if (_panelView != null)
+                    {
+                        bool canOfferRevive = _adService != null && _adService.CanOfferRevive;
+                        _panelView.SetReviveAvailable(canOfferRevive);
+                        _panelView.Show();
+                        _panelView.SetActionsInteractable(!_isActionInFlight);
+                    }
+                    break;
+
+                case GameFlowStateId.Playing:
+                    if (_panelView != null && _panelView.IsVisible)
+                    {
+                        _panelView.Hide();
+                    }
+                    break;
+
+                case GameFlowStateId.RestartingPlay:
+                case GameFlowStateId.ReturningToLobby:
+                    if (_panelView != null)
+                    {
+                        _panelView.SetActionsInteractable(false);
+                    }
+                    break;
+
+                default:
+                    if (_panelView != null && _panelView.IsVisible)
+                    {
+                        _panelView.Hide();
+                    }
+                    break;
+            }
+        }
+
         public void HandleNoMovesLeft()
         {
-            if (_panelView != null)
+            if (_flowService != null)
             {
-                bool canOfferRevive = _adService != null && _adService.CanOfferRevive;
-                _panelView.SetReviveAvailable(canOfferRevive);
-                _panelView.Show();
+                _ = _flowService.RequestAsync(GameFlowIntent.ReportGameOver);
+            }
+            else
+            {
+                // Fallback direct visual display if flow service is absent
+                if (_panelView != null)
+                {
+                    bool canOfferRevive = _adService != null && _adService.CanOfferRevive;
+                    _panelView.SetReviveAvailable(canOfferRevive);
+                    _panelView.Show();
+                }
             }
         }
 
@@ -152,7 +232,14 @@ namespace BlockBlast.Features.GameFlow.GameOver
                     if (revived)
                     {
                         _finalizationService?.CancelPendingFinalization();
-                        _panelView?.Hide();
+                        if (_flowService != null)
+                        {
+                            _ = _flowService.RequestAsync(GameFlowIntent.ReviveSucceeded);
+                        }
+                        else
+                        {
+                            _panelView?.Hide();
+                        }
                     }
                     else
                     {
@@ -171,7 +258,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public void HandleTryAgainRequested()
         {
             if (_isActionInFlight) return;
-            if (_navigator != null && _navigator.IsTransitioning) return;
+            if (_flowService != null && _flowService.IsTransitioning) return;
 
             _isActionInFlight = true;
             if (_panelView != null)
@@ -185,20 +272,18 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 try
                 {
-                    if (_navigator != null)
+                    if (_flowService != null)
                     {
-                        await _navigator.ReloadPlayAsync(
-                            SceneTransitionPresentation.LoadingScreen,
-                            cancellationToken: _destroyCts.Token);
+                        var result = await _flowService.RequestAsync(GameFlowIntent.RestartPlay);
+                        if (!result.IsSuccess)
+                        {
+                            RestoreInteractableIfAlive();
+                        }
                     }
-                }
-                catch (OperationCanceledException)
-                {
-                    RestoreInteractableIfAlive();
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogError($"[GameOverPanelController] Failed to reload Play scene: {ex.Message}");
+                    Debug.LogError($"[GameOverPanelController] Failed to restart Play scene: {ex.Message}");
                     RestoreInteractableIfAlive();
                 }
                 finally
@@ -220,7 +305,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public void HandleHomeRequested()
         {
             if (_isActionInFlight) return;
-            if (_navigator != null && _navigator.IsTransitioning) return;
+            if (_flowService != null && _flowService.IsTransitioning) return;
 
             _isActionInFlight = true;
             if (_panelView != null)
@@ -234,17 +319,14 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 try
                 {
-                    if (_navigator != null)
+                    if (_flowService != null)
                     {
-                        await _navigator.LoadAsync(
-                            GameSceneRoute.Lobby,
-                            SceneTransitionPresentation.LoadingScreen,
-                            cancellationToken: _destroyCts.Token);
+                        var result = await _flowService.RequestAsync(GameFlowIntent.ReturnHome);
+                        if (!result.IsSuccess)
+                        {
+                            RestoreInteractableIfAlive();
+                        }
                     }
-                }
-                catch (OperationCanceledException)
-                {
-                    RestoreInteractableIfAlive();
                 }
                 catch (Exception ex)
                 {

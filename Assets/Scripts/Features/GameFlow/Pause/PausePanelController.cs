@@ -1,72 +1,147 @@
 using System;
-using System.Threading;
-using BlockBlast.Features.GameFlow.Navigation;
+using System.Threading.Tasks;
+using BlockBlast.Features.GameFlow.State;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace BlockBlast.Features.GameFlow.Pause
 {
     [DisallowMultipleComponent]
-    public sealed class PausePanelController : MonoBehaviour
+    public sealed class PausePanelController : MonoBehaviour, IPlayWorldPauseVisualSignalSource
     {
         [Tooltip("Passive view managing the pause overlay and its buttons.")]
         [SerializeField] private PausePanelView _panelView;
 
-        [Tooltip("Header pause button in HUD layout.")]
-        [SerializeField] private Button _pauseHudButton;
+        [Tooltip("World button view forwarding clicks from the 3D pause hitbox.")]
+        [SerializeField] private PlayWorldPauseButtonView _worldPauseButton;
 
-        private IGameSceneNavigator _navigator;
+        private IGameFlowStateService _flowService;
         private bool _isActionInFlight;
-        private readonly CancellationTokenSource _destroyCts = new CancellationTokenSource();
+        private IPlayWorldPauseVisualSignalReceiver _activeVisualReceiver;
 
         public PausePanelView PanelView => _panelView;
-        public Button PauseHudButton => _pauseHudButton;
+        public PlayWorldPauseButtonView WorldPauseButton => _worldPauseButton;
         public bool IsActionInFlight => _isActionInFlight;
+        public IPlayWorldPauseVisualSignalReceiver ActiveVisualReceiver => _activeVisualReceiver;
+
+        private void Awake()
+        {
+            ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
+        }
 
         private void Start()
         {
-            if (_navigator == null)
+            if (_flowService == null)
             {
-                ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
+                ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
             }
 
             BindEvents();
+
+            if (_flowService != null)
+            {
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         public void InitializeForTest(
             PausePanelView panelView,
-            Button pauseHudButton,
-            IGameSceneNavigator navigator)
+            PlayWorldPauseButtonView worldPauseButton,
+            IGameFlowStateService flowService)
         {
             _panelView = panelView;
-            _pauseHudButton = pauseHudButton;
-            _navigator = navigator;
+            _worldPauseButton = worldPauseButton;
+            _flowService = flowService;
             BindEvents();
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+                _flowService.StateChanged += HandleStateChanged;
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         private void OnEnable()
         {
+            ServiceLocator.Register<IPlayWorldPauseVisualSignalSource>(this);
             BindEvents();
+
+            if (_flowService == null)
+            {
+                ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
+            }
+
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+                _flowService.StateChanged += HandleStateChanged;
+                Synchronize(_flowService.CurrentState);
+            }
         }
 
         private void OnDisable()
         {
+            ServiceLocator.Unregister<IPlayWorldPauseVisualSignalSource>(this);
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+            }
             UnbindEvents();
         }
 
         private void OnDestroy()
         {
-            _destroyCts.Cancel();
-            _destroyCts.Dispose();
+            ServiceLocator.Unregister<IPlayWorldPauseVisualSignalSource>(this);
+            if (_flowService != null)
+            {
+                _flowService.StateChanged -= HandleStateChanged;
+            }
             UnbindEvents();
+        }
+
+        public bool TryRegisterVisualReceiver(IPlayWorldPauseVisualSignalReceiver receiver)
+        {
+            if (receiver == null)
+            {
+                return false;
+            }
+
+            if (ReferenceEquals(_activeVisualReceiver, receiver))
+            {
+                return true;
+            }
+
+            if (_activeVisualReceiver != null)
+            {
+                Debug.LogWarning("[PausePanelController] Cannot register visual receiver: another receiver is already active.", this);
+                return false;
+            }
+
+            _activeVisualReceiver = receiver;
+            return true;
+        }
+
+        public void UnregisterVisualReceiver(IPlayWorldPauseVisualSignalReceiver receiver)
+        {
+            if (ReferenceEquals(_activeVisualReceiver, receiver))
+            {
+                _activeVisualReceiver = null;
+            }
+        }
+
+        private void PublishPressFeedback()
+        {
+            if (_activeVisualReceiver != null)
+            {
+                _activeVisualReceiver.PlayPressFeedback();
+            }
         }
 
         private void BindEvents()
         {
-            if (_pauseHudButton != null)
+            if (_worldPauseButton != null)
             {
-                _pauseHudButton.onClick.RemoveListener(HandlePauseHudClicked);
-                _pauseHudButton.onClick.AddListener(HandlePauseHudClicked);
+                _worldPauseButton.Clicked -= HandleWorldPauseClicked;
+                _worldPauseButton.Clicked += HandleWorldPauseClicked;
             }
 
             if (_panelView != null)
@@ -82,9 +157,9 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         private void UnbindEvents()
         {
-            if (_pauseHudButton != null)
+            if (_worldPauseButton != null)
             {
-                _pauseHudButton.onClick.RemoveListener(HandlePauseHudClicked);
+                _worldPauseButton.Clicked -= HandleWorldPauseClicked;
             }
 
             if (_panelView != null)
@@ -95,45 +170,131 @@ namespace BlockBlast.Features.GameFlow.Pause
             }
         }
 
-        public void HandlePauseHudClicked()
+        private void HandleStateChanged(GameFlowStateChange change)
         {
-            if (_panelView != null)
+            Synchronize(change.Current);
+        }
+
+        public void Synchronize(GameFlowStateId state)
+        {
+            switch (state)
             {
-                _panelView.Show();
+                case GameFlowStateId.Paused:
+                    Time.timeScale = 0f;
+                    if (_panelView != null)
+                    {
+                        _panelView.Show();
+                        _panelView.SetActionsInteractable(!_isActionInFlight);
+                    }
+                    if (_worldPauseButton != null)
+                    {
+                        _worldPauseButton.SetInteractable(false);
+                    }
+                    break;
+
+                case GameFlowStateId.Playing:
+                    Time.timeScale = 1f;
+                    if (_panelView != null)
+                    {
+                        _panelView.Hide();
+                        _panelView.SetActionsInteractable(true);
+                    }
+                    if (_worldPauseButton != null && !_isActionInFlight)
+                    {
+                        _worldPauseButton.SetInteractable(true);
+                    }
+                    break;
+
+                case GameFlowStateId.RestartingPlay:
+                case GameFlowStateId.ReturningToLobby:
+                    Time.timeScale = 1f;
+                    if (_panelView != null)
+                    {
+                        _panelView.SetActionsInteractable(false);
+                    }
+                    if (_worldPauseButton != null)
+                    {
+                        _worldPauseButton.SetInteractable(false);
+                    }
+                    break;
+
+                default:
+                    if (_panelView != null && _panelView.IsVisible)
+                    {
+                        _panelView.Hide();
+                    }
+                    break;
+            }
+        }
+
+        public void HandleWorldPauseClicked()
+        {
+            if (_isActionInFlight || (_panelView != null && _panelView.IsVisible) || (_flowService != null && _flowService.IsTransitioning))
+            {
+                return;
+            }
+
+            PublishPressFeedback();
+
+            if (_flowService != null)
+            {
+                _ = _flowService.RequestAsync(GameFlowIntent.Pause);
+            }
+            else
+            {
+                // Fallback direct visual display if service is absent
+                _panelView?.Show();
+                _worldPauseButton?.SetInteractable(false);
             }
         }
 
         public void HandleContinueRequested()
         {
-            if (_panelView != null)
+            if (_isActionInFlight || (_flowService != null && _flowService.IsTransitioning))
             {
-                _panelView.Hide();
+                return;
+            }
+
+            if (_flowService != null)
+            {
+                _ = _flowService.RequestAsync(GameFlowIntent.Resume);
+            }
+            else
+            {
+                _panelView?.Hide();
+                _worldPauseButton?.SetInteractable(true);
             }
         }
 
         public async void HandleRestartRequested()
         {
-            if (_isActionInFlight) return;
-            if (_navigator != null && _navigator.IsTransitioning) return;
+            if (_isActionInFlight || (_flowService != null && _flowService.IsTransitioning))
+            {
+                return;
+            }
 
             _isActionInFlight = true;
+            Time.timeScale = 1f;
+
             if (_panelView != null)
             {
                 _panelView.SetActionsInteractable(false);
             }
+            if (_worldPauseButton != null)
+            {
+                _worldPauseButton.SetInteractable(false);
+            }
 
             try
             {
-                if (_navigator != null)
+                if (_flowService != null)
                 {
-                    await _navigator.ReloadPlayAsync(
-                        SceneTransitionPresentation.LoadingScreen,
-                        cancellationToken: _destroyCts.Token);
+                    var result = await _flowService.RequestAsync(GameFlowIntent.RestartPlay);
+                    if (!result.IsSuccess)
+                    {
+                        RestoreInteractableIfAlive();
+                    }
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                RestoreInteractableIfAlive();
             }
             catch (Exception ex)
             {
@@ -148,28 +309,33 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         public async void HandleHomeRequested()
         {
-            if (_isActionInFlight) return;
-            if (_navigator != null && _navigator.IsTransitioning) return;
+            if (_isActionInFlight || (_flowService != null && _flowService.IsTransitioning))
+            {
+                return;
+            }
 
             _isActionInFlight = true;
+            Time.timeScale = 1f;
+
             if (_panelView != null)
             {
                 _panelView.SetActionsInteractable(false);
             }
+            if (_worldPauseButton != null)
+            {
+                _worldPauseButton.SetInteractable(false);
+            }
 
             try
             {
-                if (_navigator != null)
+                if (_flowService != null)
                 {
-                    await _navigator.LoadAsync(
-                        GameSceneRoute.Lobby,
-                        SceneTransitionPresentation.LoadingScreen,
-                        cancellationToken: _destroyCts.Token);
+                    var result = await _flowService.RequestAsync(GameFlowIntent.ReturnHome);
+                    if (!result.IsSuccess)
+                    {
+                        RestoreInteractableIfAlive();
+                    }
                 }
-            }
-            catch (OperationCanceledException)
-            {
-                RestoreInteractableIfAlive();
             }
             catch (Exception ex)
             {

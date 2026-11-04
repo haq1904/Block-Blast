@@ -382,7 +382,7 @@ public sealed class SceneTransitionRunner
 
             if (beforeRevealAsync != null)
             {
-                await beforeRevealAsync(cancellationToken);
+                await beforeRevealAsync(CancellationToken.None);
             }
 
             await activePresenter.HideAsync(context, CancellationToken.None);
@@ -655,7 +655,7 @@ public sealed class SceneTransitionRunner
             // Execute pre-reveal gate callback if provided (e.g. system activation & presentation preparation)
             if (beforeRevealAsync != null)
             {
-                await beforeRevealAsync(cancellationToken);
+                await beforeRevealAsync(CancellationToken.None);
             }
 
             await activePresenter.HideAsync(context, CancellationToken.None);

@@ -1,10 +1,10 @@
 using System;
 using BlockBlast.Features.GameFlow.Navigation;
+using BlockBlast.Features.GameFlow.State;
 #if UNITY_EDITOR
 using BlockBlast.Features.GameFlow.EditorSupport;
 #endif
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class Bootstrapper : MonoBehaviour
 {
@@ -47,23 +47,30 @@ public class Bootstrapper : MonoBehaviour
         {
             GameSceneRoute targetRoute = ResolveTargetRoute();
 
-            if (ServiceLocator.TryGet<IGameSceneNavigator>(out var navigator))
+            if (!ServiceLocator.TryGet<IGameFlowStateService>(out var flowService) || flowService == null)
             {
-                if (UsesAdditiveComposition(targetRoute))
-                {
-                    SuppressBootstrapPresentation();
-                }
+                Debug.LogError("[Bootstrapper] IGameFlowStateService not found in ServiceLocator. Ensure SceneServices prefab is initialized.", this);
+                return;
+            }
 
-                await navigator.LoadAsync(targetRoute, _presentation, _minimumVisibleDuration);
-            }
-            else if (ServiceLocator.TryGet<ISceneService>(out var sceneService))
+            if (UsesAdditiveComposition(targetRoute))
             {
-                var request = new SceneLoadRequest(1, LoadSceneMode.Single, _minimumVisibleDuration, _presentation);
-                await sceneService.LoadSceneAsync(request);
+                SuppressBootstrapPresentation();
             }
-            else
+
+            GameFlowIntent intent = targetRoute switch
             {
-                Debug.LogError("[Bootstrapper] Neither IGameSceneNavigator nor ISceneService found in ServiceLocator. Ensure SceneController and GameSceneNavigator are configured in the bootstrap scene.", this);
+                GameSceneRoute.Intro => GameFlowIntent.InitializeIntro,
+                GameSceneRoute.Lobby => GameFlowIntent.InitializeLobby,
+                GameSceneRoute.Play => GameFlowIntent.InitializePlay,
+                _ => GameFlowIntent.InitializeIntro
+            };
+
+            var result = await flowService.RequestAsync(intent);
+            if (!result.IsSuccess)
+            {
+                RestoreBootstrapPresentation();
+                Debug.LogError($"[Bootstrapper] Failed to initialize route '{targetRoute}' via intent '{intent}': {result.RejectionReason}", this);
             }
         }
         catch (Exception ex)

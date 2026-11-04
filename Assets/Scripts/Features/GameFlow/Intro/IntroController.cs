@@ -1,6 +1,6 @@
 using System;
 using System.Threading.Tasks;
-using BlockBlast.Features.GameFlow.Navigation;
+using BlockBlast.Features.GameFlow.State;
 using UnityEngine;
 
 namespace BlockBlast.Features.GameFlow.Intro
@@ -17,21 +17,16 @@ namespace BlockBlast.Features.GameFlow.Intro
         [Tooltip("Visible duration in seconds before automatically loading LobbyScene.")]
         [SerializeField, Min(0.5f)] private float _displayDuration = 2.0f;
 
-        [Tooltip("Minimum visible duration in seconds for the loading screen transition into Lobby.")]
-        [SerializeField, Min(0.1f)] private float _minimumLoadingDuration = 0.5f;
-
         [Tooltip("Whether tapping the screen skips the remaining intro delay immediately.")]
         [SerializeField] private bool _allowTapToSkip = true;
 
-        private IGameSceneNavigator _navigator;
+        private IGameFlowStateService _flowService;
         private bool _transitionRequested;
         private float _timer;
 
-        public event Action IntroCompleted;
-
         private void Awake()
         {
-            ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
+            ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
         }
 
         private void Start()
@@ -78,7 +73,13 @@ namespace BlockBlast.Features.GameFlow.Intro
                 return;
             }
 
-            if (_navigator != null && _navigator.IsTransitioning)
+            if (_flowService == null && !ServiceLocator.TryGet<IGameFlowStateService>(out _flowService))
+            {
+                Debug.LogError("[IntroController] IGameFlowStateService not found in ServiceLocator.", this);
+                return;
+            }
+
+            if (_flowService.IsTransitioning)
             {
                 return;
             }
@@ -90,26 +91,13 @@ namespace BlockBlast.Features.GameFlow.Intro
                 _loadingView.StopSpinning();
             }
 
-            IntroCompleted?.Invoke();
-
             try
             {
-                if (_navigator == null)
+                var result = await _flowService.RequestAsync(GameFlowIntent.CompleteIntro);
+                if (!result.IsSuccess)
                 {
-                    ServiceLocator.TryGet<IGameSceneNavigator>(out _navigator);
-                }
-
-                if (_navigator != null)
-                {
-                    await _navigator.LoadAsync(
-                        GameSceneRoute.Lobby,
-                        SceneTransitionPresentation.LoadingScreen,
-                        _minimumLoadingDuration);
-                }
-                else
-                {
-                    Debug.LogError("[IntroController] IGameSceneNavigator not found in ServiceLocator.", this);
                     _transitionRequested = false;
+                    Debug.LogWarning($"[IntroController] CompleteIntro was not accepted: {result.RejectionReason}", this);
                 }
             }
             catch (Exception exception)

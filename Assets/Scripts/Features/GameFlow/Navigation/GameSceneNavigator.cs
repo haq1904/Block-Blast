@@ -15,6 +15,7 @@ namespace BlockBlast.Features.GameFlow.Navigation
         [Tooltip("Route catalog mapping GameSceneRoute enums to build indexes.")]
         [SerializeField] private GameSceneRouteCatalogSO _routeCatalog;
 
+        private readonly CancellationTokenSource _destroyCts = new();
         private bool _isRegistered;
 
         public bool IsTransitioning => ServiceLocator.TryGet<ISceneService>(out var sceneService) && sceneService.IsTransitioning;
@@ -48,8 +49,7 @@ namespace BlockBlast.Features.GameFlow.Navigation
         public async Task LoadAsync(
             GameSceneRoute route,
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f,
-            CancellationToken cancellationToken = default)
+            float minimumVisibleDuration = 0f)
         {
             if (_routeCatalog == null)
             {
@@ -70,7 +70,7 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
                 int introIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Intro);
                 var request = new SceneLoadRequest(introIndex, LoadSceneMode.Single, minimumVisibleDuration, presentation);
-                await sceneService.LoadSceneAsync(request, cancellationToken);
+                await sceneService.LoadSceneAsync(request, _destroyCts.Token);
                 return;
             }
 
@@ -115,13 +115,12 @@ namespace BlockBlast.Features.GameFlow.Navigation
             await sceneService.TransitionAdditiveWithRevealGateAsync(
                 additiveRequest,
                 ct => PrepareRouteBeforeRevealAsync(route, ct),
-                cancellationToken);
+                _destroyCts.Token);
         }
 
         public async Task ReloadPlayAsync(
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f,
-            CancellationToken cancellationToken = default)
+            float minimumVisibleDuration = 0f)
         {
             if (_routeCatalog == null)
             {
@@ -152,7 +151,7 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 await sceneService.ReloadAdditiveSceneAsync(
                     reloadRequest,
                     ct => PrepareRouteBeforeRevealAsync(GameSceneRoute.Play, ct),
-                    cancellationToken);
+                    _destroyCts.Token);
             }
             catch
             {
@@ -222,6 +221,9 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
         private void OnDestroy()
         {
+            _destroyCts.Cancel();
+            _destroyCts.Dispose();
+
             if (_isRegistered)
             {
                 ServiceLocator.Unregister<IGameSceneNavigator>(this);

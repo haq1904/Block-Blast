@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using BlockBlast.Features.GameFlow.Camera;
 using BlockBlast.Features.GameFlow.Navigation;
 using BlockBlast.Features.GameFlow.Play;
+using BlockBlast.Features.GameFlow.State;
 using BlockBlast.Features.Lobby;
 using BlockBlast.Features.Lobby.GameCenter;
 using NUnit.Framework;
@@ -31,6 +32,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         private FakeCameraService _fakeCamera;
         private FakeNavigator _fakeNavigator;
         private FakeTransitionVfxService _fakeTransitionVfx;
+        private FakeGameFlowStateService _fakeFlowService;
         private int _lobbyLayer;
 
         private LobbyWorldButtonView CreateButton(string name, LobbyWorldButtonAction action, bool addCollider = true, bool correctLayer = true)
@@ -61,10 +63,12 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             _fakeCamera = new FakeCameraService();
             _fakeNavigator = new FakeNavigator();
             _fakeTransitionVfx = new FakeTransitionVfxService();
+            _fakeFlowService = new FakeGameFlowStateService { CurrentState = GameFlowStateId.Lobby };
 
             ServiceLocator.Register<IWorldCameraTransitionService>(_fakeCamera);
             ServiceLocator.Register<IGameSceneNavigator>(_fakeNavigator);
             ServiceLocator.Register<IWorldPlayTransitionVfxService>(_fakeTransitionVfx);
+            ServiceLocator.Register<IGameFlowStateService>(_fakeFlowService);
 
             _lobbyLayer = LayerMask.NameToLayer("LobbyInteractable");
             if (_lobbyLayer == -1) _lobbyLayer = 8;
@@ -514,6 +518,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         public void OnEnable_WhenNavigatorTransitioning_LocksAllWorldButtonsAndIgnoresClicks()
         {
             InvokeOnDisable();
+            _fakeFlowService.IsTransitioning = true;
             _fakeNavigator.IsTransitioning = true;
             InvokeOnEnable();
 
@@ -530,10 +535,12 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         public async Task OnEnable_WhenTransitionFinishes_UnlocksButtonsAndProcessesFirstClick()
         {
             InvokeOnDisable();
+            _fakeFlowService.IsTransitioning = true;
             _fakeNavigator.IsTransitioning = true;
             InvokeOnEnable();
 
             Assert.IsFalse(_btnPlay.IsInteractable);
+            _fakeFlowService.IsTransitioning = false;
             _fakeNavigator.IsTransitioning = false;
             await Task.Yield();
 
@@ -549,6 +556,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         public async Task OnDisable_WhileWaitingForTransition_CancelsGateAndRestoresCanonicalState()
         {
             InvokeOnDisable();
+            _fakeFlowService.IsTransitioning = true;
             _fakeNavigator.IsTransitioning = true;
             InvokeOnEnable();
             Assert.IsFalse(_btnPlay.IsInteractable);
@@ -556,6 +564,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             InvokeOnDisable();
             Assert.IsTrue(_btnPlay.IsInteractable, "Disabling controller must restore canonical collider state.");
 
+            _fakeFlowService.IsTransitioning = false;
             _fakeNavigator.IsTransitioning = false;
             await Task.Yield();
 
@@ -569,6 +578,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         public void OnEnable_WhenNavigatorIdle_WorldButtonsRemainInteractableImmediately()
         {
             InvokeOnDisable();
+            _fakeFlowService.IsTransitioning = false;
             _fakeNavigator.IsTransitioning = false;
             InvokeOnEnable();
 
@@ -578,6 +588,27 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsTrue(_btnSettings.IsInteractable);
             _btnPlay.OnPointerClick(null);
             Assert.AreEqual(1, _fakeCamera.MoveToPlayCallCount);
+        }
+
+        [Test]
+        public void WorldButton_Play_SendsStartPlayIntentAndInvokesParticipant()
+        {
+            _btnPlay.OnPointerClick(null);
+
+            Assert.Contains(GameFlowIntent.StartPlay, _fakeFlowService.ReceivedIntents);
+            Assert.AreEqual(1, _fakeCamera.MoveToPlayCallCount);
+        }
+
+        [Test]
+        public async Task Participant_RestoreLobbyAfterFailure_SnapsCameraAndRestoresInput()
+        {
+            var participant = (ILobbyPlayTransitionParticipant)_controller;
+            Assert.IsNotNull(participant);
+
+            await participant.RestoreLobbyAfterFailureAsync(CancellationToken.None);
+
+            Assert.IsTrue(_fakeCamera.SnapToLobbyCalled);
+            Assert.IsTrue(_btnPlay.IsInteractable);
         }
 
         private void InvokeOnDisable() => typeof(LobbyController).GetMethod("OnDisable", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)?.Invoke(_controller, null);
@@ -662,8 +693,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public async Task LoadAsync(
                 GameSceneRoute route,
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0,
-                CancellationToken cancellationToken = default)
+                float minimumVisibleDuration = 0)
             {
                 LoadCount++;
                 LastRoute = route;
@@ -676,8 +706,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             public Task ReloadPlayAsync(
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0,
-                CancellationToken cancellationToken = default)
+                float minimumVisibleDuration = 0)
             {
                 return Task.CompletedTask;
             }
