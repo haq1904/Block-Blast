@@ -9,9 +9,11 @@ public class ScoreController : MonoBehaviour, IScoreService
     private ScoreModel model;
     private IGridService gridService;
     private ILocalPlayerDataStore playerDataStore;
+    private int _runStartHighScore;
 
     public int CurrentScore => model != null ? model.CurrentScore : 0;
     public int HighScore => model != null ? model.HighScore : 0;
+    public int RunStartHighScore => _runStartHighScore;
     public int CurrentCombo => model != null ? model.CurrentCombo : 0;
     public int MaxCombo => model != null ? model.MaxCombo : 0;
     public bool IsPrewarmed => model != null && model.IsPrewarmed;
@@ -34,7 +36,8 @@ public class ScoreController : MonoBehaviour, IScoreService
         }
 
         int savedHighScore = playerDataStore.LoadHighScore();
-        model = new ScoreModel(savedHighScore);
+        _runStartHighScore = Mathf.Max(0, savedHighScore);
+        model = new ScoreModel(_runStartHighScore);
 
         ServiceLocator.Register<IScoreService>(this);
     }
@@ -68,7 +71,8 @@ public class ScoreController : MonoBehaviour, IScoreService
         else if (playerDataStore == null) playerDataStore = PlayerDataLocalStoreFactory.CreateDefault();
 
         int savedHighScore = playerDataStore.LoadHighScore();
-        model = new ScoreModel(savedHighScore);
+        _runStartHighScore = Mathf.Max(0, savedHighScore);
+        model = new ScoreModel(_runStartHighScore);
 
         if (customGridService != null)
         {
@@ -140,6 +144,7 @@ public class ScoreController : MonoBehaviour, IScoreService
     public void ResetScore()
     {
         if (model == null) return;
+        _runStartHighScore = model.HighScore;
         model.Reset();
         OnScoreChanged?.Invoke(0, 0);
         OnComboChanged?.Invoke(0);

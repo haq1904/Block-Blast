@@ -713,7 +713,7 @@ namespace BlockBlast.Features.WorldCustomization
         {
             if (_boundScore != null && TryGetLiveActiveContent(out var content) && content.ScorePresentation != null)
             {
-                content.ScorePresentation.SetScoreImmediate(_boundScore.CurrentScore);
+                content.ScorePresentation.SetRunStartSnapshot(_boundScore.CurrentScore, _boundScore.RunStartHighScore);
             }
         }
 

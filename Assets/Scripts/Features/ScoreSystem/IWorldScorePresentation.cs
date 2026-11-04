@@ -6,6 +6,7 @@ namespace BlockBlast.Features.ScoreSystem
     public interface IWorldScorePresentation
     {
         bool IsReady { get; }
+        void SetRunStartSnapshot(int currentScore, int runStartHighScore);
         void SetScoreImmediate(int currentScore);
         void PlayScoreChanged(int currentScore, int gainedPoints);
         void ResetVisualState();

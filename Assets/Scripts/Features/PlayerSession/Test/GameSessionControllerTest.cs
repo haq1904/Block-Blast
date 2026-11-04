@@ -180,6 +180,7 @@ namespace BlockBlast.Features.PlayerSession.Test
         {
             public int CurrentScore { get; set; }
             public int HighScore { get; set; }
+            public int RunStartHighScore { get; set; }
             public int CurrentCombo { get; set; }
             public int MaxCombo { get; set; }
             public bool IsPrewarmed => true;

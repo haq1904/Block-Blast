@@ -173,11 +173,13 @@ namespace BlockBlast.Features.WorldCustomization.Test
             fakeContent.ScorePresentation = fakeScorePres;
             _manager.SetActiveContentForTest(fakeContent);
 
-            var fakeScore = new FakeScoreService { CurrentScore = 125 };
+            var fakeScore = new FakeScoreService { CurrentScore = 125, RunStartHighScore = 850 };
             _manager.BindScoreService(fakeScore);
 
             Assert.AreEqual(1, fakeScorePres.ImmediateSetCount);
             Assert.AreEqual(125, fakeScorePres.LastImmediateScore);
+            Assert.AreEqual(850, fakeScorePres.LastRunStartHighScore);
+            Assert.AreEqual(1, fakeScorePres.RunStartSnapshotCount);
             Assert.AreEqual(0, fakeScorePres.PlayScoreCount);
         }
 
@@ -532,6 +534,11 @@ namespace BlockBlast.Features.WorldCustomization.Test
                 var tmp = scoreTextGo.AddComponent<TMPro.TextMeshPro>();
                 scoreView.ScoreText = tmp;
 
+                var bestScoreTextGo = new GameObject("BestScoreText");
+                bestScoreTextGo.transform.SetParent(scorePanel.transform);
+                var bestTmp = bestScoreTextGo.AddComponent<TMPro.TextMeshPro>();
+                scoreView.BestScoreText = bestTmp;
+
                 root.ConfigureForTest(worldId, wg, lg, pg, receiver, fogController, scoreView);
                 _createdObjects.Add(go);
                 return root;
@@ -609,11 +616,21 @@ namespace BlockBlast.Features.WorldCustomization.Test
         {
             public bool IsReady => true;
             public int LastImmediateScore { get; private set; } = -1;
+            public int LastRunStartHighScore { get; private set; } = -1;
             public int ImmediateSetCount { get; private set; }
+            public int RunStartSnapshotCount { get; private set; }
             public int LastPlayScore { get; private set; } = -1;
             public int LastGainedPoints { get; private set; } = -1;
             public int PlayScoreCount { get; private set; }
             public int ResetCount { get; private set; }
+
+            public void SetRunStartSnapshot(int currentScore, int runStartHighScore)
+            {
+                LastImmediateScore = currentScore;
+                LastRunStartHighScore = runStartHighScore;
+                ImmediateSetCount++;
+                RunStartSnapshotCount++;
+            }
 
             public void SetScoreImmediate(int currentScore)
             {
@@ -638,6 +655,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
         {
             public int CurrentScore { get; set; }
             public int HighScore { get; set; }
+            public int RunStartHighScore { get; set; }
             public int CurrentCombo { get; set; }
             public int MaxCombo { get; set; }
             public bool IsPrewarmed { get; set; }

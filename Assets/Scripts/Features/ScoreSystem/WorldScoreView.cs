@@ -14,6 +14,7 @@ namespace BlockBlast.Features.ScoreSystem
     {
         [Header("Text Display")]
         [SerializeField] private TMP_Text _scoreText;
+        [SerializeField] private TMP_Text _bestScoreText;
 
         [Header("Score Count & Juice Settings")]
         [Tooltip("Peak scale bonus applied as the rolling score reaches target (e.g. 0.2 = 1.2x scale).")]
@@ -37,7 +38,7 @@ namespace BlockBlast.Features.ScoreSystem
         private int _displayedScore;
         private Sequence _activeSequence;
 
-        public bool IsReady => _scoreText != null;
+        public bool IsReady => _scoreText != null && _bestScoreText != null;
 
         public TMP_Text ScoreText
         {
@@ -47,6 +48,17 @@ namespace BlockBlast.Features.ScoreSystem
                 _scoreText = value;
                 _hasOriginalTransform = false;
                 CacheOriginalTransform();
+                DisableRaycastTarget();
+            }
+        }
+
+        public TMP_Text BestScoreText
+        {
+            get => _bestScoreText;
+            set
+            {
+                _bestScoreText = value;
+                DisableRaycastTarget();
             }
         }
 
@@ -70,6 +82,20 @@ namespace BlockBlast.Features.ScoreSystem
         private void OnDestroy()
         {
             KillActiveTween();
+        }
+
+        public void SetRunStartSnapshot(int currentScore, int runStartHighScore)
+        {
+            ResetVisualState();
+            _displayedScore = currentScore;
+            if (_scoreText != null)
+            {
+                _scoreText.text = currentScore.ToString();
+            }
+            if (_bestScoreText != null)
+            {
+                _bestScoreText.text = runStartHighScore.ToString();
+            }
         }
 
         public void SetScoreImmediate(int currentScore)
@@ -156,6 +182,11 @@ namespace BlockBlast.Features.ScoreSystem
             if (_scoreText != null && _scoreText.raycastTarget)
             {
                 _scoreText.raycastTarget = false;
+            }
+
+            if (_bestScoreText != null && _bestScoreText.raycastTarget)
+            {
+                _bestScoreText.raycastTarget = false;
             }
         }
 

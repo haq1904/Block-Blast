@@ -150,14 +150,19 @@ namespace BlockBlast.Features.WorldCustomization.Test
 
         private WorldScoreView CreateValidScoreView(GameObject parent)
         {
-            var viewGo = new GameObject("ScorePanel");
+            var viewGo = new GameObject("ScorePanel") { hideFlags = HideFlags.HideAndDontSave };
             viewGo.transform.SetParent(parent.transform);
             var view = viewGo.AddComponent<WorldScoreView>();
 
-            var textGo = new GameObject("ScoreText");
+            var textGo = new GameObject("ScoreText") { hideFlags = HideFlags.HideAndDontSave };
             textGo.transform.SetParent(viewGo.transform);
             var tmp = textGo.AddComponent<TMPro.TextMeshPro>();
             view.ScoreText = tmp;
+
+            var bestTextGo = new GameObject("BestScoreText") { hideFlags = HideFlags.HideAndDontSave };
+            bestTextGo.transform.SetParent(viewGo.transform);
+            var bestTmp = bestTextGo.AddComponent<TMPro.TextMeshPro>();
+            view.BestScoreText = bestTmp;
             return view;
         }
 

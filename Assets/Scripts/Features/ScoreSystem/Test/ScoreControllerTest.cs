@@ -439,5 +439,43 @@ namespace BlockBlast.Features.ScoreSystem.Test
             UnityEngine.Object.DestroyImmediate(go);
             UnityEngine.Object.DestroyImmediate(config);
         }
+
+        [Test]
+        public void RunStartHighScore_CapturesSavedHighScoreAtInitialization_AndRemainsImmutableDuringRun()
+        {
+            var config = ScriptableObject.CreateInstance<ScoreConfiguration>();
+            config.pointsPerTile = 1;
+
+            var go = new GameObject("ScoreControllerTest") { hideFlags = HideFlags.HideAndDontSave };
+            var controller = go.AddComponent<ScoreController>();
+            var grid = new MockScoreTestGrid();
+            var store = new FakeLocalPlayerDataStore { HighScore = 1240 };
+            controller.Initialize(config, grid, store);
+
+            Assert.AreEqual(1240, controller.RunStartHighScore);
+            Assert.AreEqual(1240, controller.HighScore);
+
+            // Score exceeds prior high score
+            controller.HandlePlacementResolved(1300, 0, false);
+            Assert.AreEqual(1300, controller.CurrentScore);
+            Assert.AreEqual(1300, controller.HighScore);
+            Assert.AreEqual(1240, controller.RunStartHighScore, "RunStartHighScore must remain frozen during the active run.");
+
+            // Reset score starts next run with updated high score
+            controller.ResetScore();
+            Assert.AreEqual(0, controller.CurrentScore);
+            Assert.AreEqual(1300, controller.HighScore);
+            Assert.AreEqual(1300, controller.RunStartHighScore, "ResetScore must capture the new high score as RunStartHighScore for the next run.");
+
+            // A new controller loading from store gets the new high score
+            var go2 = new GameObject("ScoreControllerTest2") { hideFlags = HideFlags.HideAndDontSave };
+            var controller2 = go2.AddComponent<ScoreController>();
+            controller2.Initialize(config, grid, store);
+            Assert.AreEqual(1300, controller2.RunStartHighScore);
+
+            UnityEngine.Object.DestroyImmediate(go);
+            UnityEngine.Object.DestroyImmediate(go2);
+            UnityEngine.Object.DestroyImmediate(config);
+        }
     }
 }
