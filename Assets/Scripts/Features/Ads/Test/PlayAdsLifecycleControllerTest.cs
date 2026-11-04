@@ -40,16 +40,38 @@ namespace BlockBlast.Features.Ads.Test
             Assert.IsFalse(_controller.IsBannerRequested);
         }
 
+        [Test]
+        public void Initialize_CallsBeginPlayRunExactlyOnce()
+        {
+            Assert.AreEqual(1, _adService.BeginPlayRunCalls);
+
+            // Re-enabling or requesting banner does not call BeginPlayRun again
+            _controller.RequestBanner(true);
+            Assert.AreEqual(1, _adService.BeginPlayRunCalls);
+        }
+
         private sealed class FakeAdService : IAdService
         {
             public bool IsRewardedReviveReady => false;
             public bool CanOfferRevive => false;
             public GameOverAdPolicy AdPolicy => null;
             public bool IsPlayBannerRequested { get; private set; }
+            public int BeginPlayRunCalls { get; private set; }
+            public int RecordFinalizedRunCalls { get; private set; }
 
             public void SetPlayBannerRequested(bool requested)
             {
                 IsPlayBannerRequested = requested;
+            }
+
+            public void BeginPlayRun()
+            {
+                BeginPlayRunCalls++;
+            }
+
+            public void RecordFinalizedRun()
+            {
+                RecordFinalizedRunCalls++;
             }
 
             public bool TryShowRewardedRevive(System.Action onRewardGranted, System.Action onUnavailableOrFailed)
@@ -58,13 +80,11 @@ namespace BlockBlast.Features.Ads.Test
                 return false;
             }
 
-            public bool TryShowGameOverInterstitial(System.Action onClosedOrUnavailable)
+            public bool TryShowEligibleGameOverInterstitial(System.Action onClosedOrUnavailable)
             {
                 onClosedOrUnavailable?.Invoke();
                 return false;
             }
-
-            public void ResetRunState() { }
         }
     }
 }

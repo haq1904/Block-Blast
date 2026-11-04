@@ -8,8 +8,9 @@ namespace BlockBlast.Features.Ads
         bool CanOfferRevive { get; }
         GameOverAdPolicy AdPolicy { get; }
         void SetPlayBannerRequested(bool requested);
+        void BeginPlayRun();
+        void RecordFinalizedRun();
         bool TryShowRewardedRevive(Action onRewardGranted, Action onUnavailableOrFailed);
-        bool TryShowGameOverInterstitial(Action onClosedOrUnavailable);
-        void ResetRunState();
+        bool TryShowEligibleGameOverInterstitial(Action onClosedOrUnavailable);
     }
 }

@@ -90,6 +90,7 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             _controller.HandleTryAgainRequested();
 
             Assert.AreEqual(1, _finalizationService.FinalizeCalls);
+            Assert.AreEqual(1, _adService.RecordFinalizedRunCalls);
             Assert.Contains(GameFlowIntent.RestartPlay, _flowService.ReceivedIntents);
         }
 
@@ -100,7 +101,44 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             _controller.HandleHomeRequested();
 
             Assert.AreEqual(1, _finalizationService.FinalizeCalls);
+            Assert.AreEqual(1, _adService.RecordFinalizedRunCalls);
             Assert.Contains(GameFlowIntent.ReturnHome, _flowService.ReceivedIntents);
+        }
+
+        [Test]
+        public void TryAgain_RetriedAfterFailure_OnlyFinalizesAndRecordsOnce()
+        {
+            _spawnService.TriggerGameOver();
+
+            // Simulate flow rejection or retry:
+            _controller.HandleTryAgainRequested();
+            Assert.AreEqual(1, _finalizationService.FinalizeCalls);
+            Assert.AreEqual(1, _adService.RecordFinalizedRunCalls);
+
+            // Retry action click:
+            _controller.HandleTryAgainRequested();
+            Assert.AreEqual(1, _finalizationService.FinalizeCalls, "Already finalized run must not increment finalization");
+            Assert.AreEqual(1, _adService.RecordFinalizedRunCalls, "Subsequent attempt must not double-count finalized run");
+        }
+
+        [Test]
+        public void ReviveButton_HiddenWhenRewardedAdNotReady()
+        {
+            _adService.IsRewardedReviveReady = false;
+            _spawnService.TriggerGameOver();
+
+            Assert.IsTrue(_view.IsVisible);
+            Assert.IsFalse(_reviveBtn.gameObject.activeSelf, "Revive CTA must be hidden when rewarded ad is not ready");
+        }
+
+        [Test]
+        public void ReviveButton_ShownWhenRewardedAdIsReady()
+        {
+            _adService.IsRewardedReviveReady = true;
+            _spawnService.TriggerGameOver();
+
+            Assert.IsTrue(_view.IsVisible);
+            Assert.IsTrue(_reviveBtn.gameObject.activeSelf);
         }
 
         [Test]
@@ -191,14 +229,16 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         private sealed class FakeAdService : IAdService
         {
             public bool ShouldRewardRevive { get; set; } = true;
+            public int RecordFinalizedRunCalls { get; private set; }
             private int _revivesUsed;
 
-            public bool IsRewardedReviveReady => true;
+            public bool IsRewardedReviveReady { get; set; } = true;
             public bool CanOfferRevive => _revivesUsed == 0;
             public GameOverAdPolicy AdPolicy => null;
 
             public void SetPlayBannerRequested(bool requested) { }
-            public void ResetRunState() => _revivesUsed = 0;
+            public void BeginPlayRun() => _revivesUsed = 0;
+            public void RecordFinalizedRun() => RecordFinalizedRunCalls++;
 
             public bool TryShowRewardedRevive(Action onRewardGranted, Action onUnavailableOrFailed)
             {
@@ -215,7 +255,7 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
                 }
             }
 
-            public bool TryShowGameOverInterstitial(Action onClosedOrUnavailable)
+            public bool TryShowEligibleGameOverInterstitial(Action onClosedOrUnavailable)
             {
                 onClosedOrUnavailable?.Invoke();
                 return true;
@@ -230,7 +270,13 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             public bool IsFinalized => FinalizeCalls > 0;
             public bool IsPendingFinalization => false;
 
-            public void FinalizeCurrentRun() => FinalizeCalls++;
+            public bool TryFinalizeCurrentRun()
+            {
+                if (FinalizeCalls > 0) return false;
+                FinalizeCalls++;
+                return true;
+            }
+
             public void CancelPendingFinalization() => CancelCalls++;
         }
     }

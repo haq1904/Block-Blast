@@ -8,7 +8,7 @@ namespace BlockBlast.Features.PlayerSession
     {
         bool IsFinalized { get; }
         bool IsPendingFinalization { get; }
-        void FinalizeCurrentRun();
+        bool TryFinalizeCurrentRun();
         void CancelPendingFinalization();
     }
 }

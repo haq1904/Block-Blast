@@ -72,8 +72,9 @@ namespace BlockBlast.Features.PlayerSession.Test
             _scoreService.MaxCombo = 4;
 
             _spawnService.SimulateNoMovesLeft();
-            _controller.FinalizeCurrentRun();
+            bool finalized = _controller.TryFinalizeCurrentRun();
 
+            Assert.IsTrue(finalized);
             Assert.IsTrue(_controller.IsFinalized);
             Assert.IsFalse(_controller.IsPendingFinalization);
             Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
@@ -94,10 +95,13 @@ namespace BlockBlast.Features.PlayerSession.Test
             _scoreService.MaxCombo = 2;
 
             _spawnService.SimulateNoMovesLeft();
-            _controller.FinalizeCurrentRun();
-            _controller.FinalizeCurrentRun();
-            _controller.FinalizeCurrentRun();
+            bool first = _controller.TryFinalizeCurrentRun();
+            bool second = _controller.TryFinalizeCurrentRun();
+            bool third = _controller.TryFinalizeCurrentRun();
 
+            Assert.IsTrue(first, "First call must return true");
+            Assert.IsFalse(second, "Subsequent call must return false");
+            Assert.IsFalse(third, "Subsequent call must return false");
             Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
             Assert.AreEqual(1, _submissionService.FlushCallCount);
         }
@@ -124,8 +128,9 @@ namespace BlockBlast.Features.PlayerSession.Test
             // Second game over finalized
             _spawnService.SimulateNoMovesLeft();
             _scoreService.CurrentScore = 1500;
-            _controller.FinalizeCurrentRun();
+            bool finalized = _controller.TryFinalizeCurrentRun();
 
+            Assert.IsTrue(finalized);
             Assert.IsTrue(_controller.IsFinalized);
             Assert.AreEqual(1, _submissionService.EnqueuedResults.Count);
             Assert.AreEqual(1500, _submissionService.EnqueuedResults[0].Score);

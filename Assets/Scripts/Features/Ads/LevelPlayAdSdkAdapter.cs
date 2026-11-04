@@ -173,6 +173,7 @@ namespace BlockBlast.Features.Ads
             var bannerConfig = new LevelPlayBannerAd.Config.Builder()
                 .SetSize(LevelPlayAdSize.BANNER)
                 .SetPosition(position)
+                .SetRespectSafeArea(_settings.RespectSafeArea)
                 .Build();
 
             _bannerAd = new LevelPlayBannerAd(_settings.BannerAdUnitId, bannerConfig);

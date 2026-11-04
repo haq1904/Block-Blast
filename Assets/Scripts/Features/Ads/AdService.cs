@@ -76,10 +76,22 @@ namespace BlockBlast.Features.Ads
             return true;
         }
 
-        public bool TryShowGameOverInterstitial(Action onClosedOrUnavailable)
+        public void BeginPlayRun()
+        {
+            _policy.ResetRunState();
+            _isFullscreenActive = false;
+            _isShowingRewarded = false;
+            _isShowingInterstitial = false;
+            UpdateBannerVisibility();
+        }
+
+        public void RecordFinalizedRun()
         {
             _policy.RecordCompletedGame();
+        }
 
+        public bool TryShowEligibleGameOverInterstitial(Action onClosedOrUnavailable)
+        {
             if (!_policy.IsInterstitialEligible)
             {
                 onClosedOrUnavailable?.Invoke();
@@ -111,15 +123,6 @@ namespace BlockBlast.Features.Ads
             });
 
             return true;
-        }
-
-        public void ResetRunState()
-        {
-            _policy.ResetRunState();
-            _isFullscreenActive = false;
-            _isShowingRewarded = false;
-            _isShowingInterstitial = false;
-            UpdateBannerVisibility();
         }
 
         private void UpdateBannerVisibility()

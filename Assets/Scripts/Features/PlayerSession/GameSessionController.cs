@@ -116,11 +116,11 @@ namespace BlockBlast.Features.PlayerSession
             _isPendingFinalization = true;
         }
 
-        public void FinalizeCurrentRun()
+        public bool TryFinalizeCurrentRun()
         {
             if (_sessionStats == null || IsFinalized)
             {
-                return;
+                return false;
             }
 
             _isFinalized = true;
@@ -137,6 +137,8 @@ namespace BlockBlast.Features.PlayerSession
                 _submissionService.Enqueue(result);
                 _ = _submissionService.FlushPendingAsync(CancellationToken.None);
             }
+
+            return true;
         }
 
         public void CancelPendingFinalization()

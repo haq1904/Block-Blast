@@ -88,8 +88,9 @@ namespace BlockBlast.Features.Ads.Test
             _adapter.IsInterstitialReady = true;
 
             // Run 1: completedGames = 1, threshold = 3 -> not eligible
+            _service.RecordFinalizedRun();
             bool continued = false;
-            bool shown = _service.TryShowGameOverInterstitial(() => continued = true);
+            bool shown = _service.TryShowEligibleGameOverInterstitial(() => continued = true);
 
             Assert.IsFalse(shown);
             Assert.IsTrue(continued);
@@ -104,8 +105,10 @@ namespace BlockBlast.Features.Ads.Test
             _adapter.IsInterstitialReady = true;
 
             // Advance to threshold (3)
-            _service.TryShowGameOverInterstitial(() => { }); // run 1
-            _service.TryShowGameOverInterstitial(() => { }); // run 2
+            _service.RecordFinalizedRun();
+            _service.TryShowEligibleGameOverInterstitial(() => { }); // run 1
+            _service.RecordFinalizedRun();
+            _service.TryShowEligibleGameOverInterstitial(() => { }); // run 2
 
             Assert.AreEqual(2, _policy.CompletedGamesCount);
             Assert.IsFalse(_policy.IsInterstitialEligible);
@@ -114,7 +117,8 @@ namespace BlockBlast.Features.Ads.Test
             _adapter.OnShowInterstitial = onClose => closeAd = onClose;
 
             bool closed = false;
-            bool shown = _service.TryShowGameOverInterstitial(() => closed = true); // run 3
+            _service.RecordFinalizedRun();
+            bool shown = _service.TryShowEligibleGameOverInterstitial(() => closed = true); // run 3
 
             Assert.IsTrue(shown);
             Assert.AreEqual(1, _adapter.ShowInterstitialCalls);
@@ -134,16 +138,35 @@ namespace BlockBlast.Features.Ads.Test
             var customPolicy = new GameOverAdPolicy(() => queue.Dequeue());
             var service = new AdService(_adapter, customPolicy);
 
-            service.TryShowGameOverInterstitial(() => { }); // 1
-            service.TryShowGameOverInterstitial(() => { }); // 2
+            service.RecordFinalizedRun();
+            service.TryShowEligibleGameOverInterstitial(() => { }); // 1
+            service.RecordFinalizedRun();
+            service.TryShowEligibleGameOverInterstitial(() => { }); // 2
 
             bool continued = false;
-            bool shown = service.TryShowGameOverInterstitial(() => continued = true); // 3 (eligible)
+            service.RecordFinalizedRun();
+            bool shown = service.TryShowEligibleGameOverInterstitial(() => continued = true); // 3 (eligible)
 
             Assert.IsFalse(shown);
             Assert.IsTrue(continued);
             Assert.AreEqual(0, customPolicy.CompletedGamesCount, "Threshold should be rerolled after eligible attempt");
             Assert.AreEqual(4, customPolicy.CurrentThreshold);
+        }
+
+        [Test]
+        public void BeginPlayRun_ResetsReviveState_AndPreservesCompletedCount()
+        {
+            _service.RecordFinalizedRun();
+            _service.RecordFinalizedRun();
+            _policy.MarkReviveUsed();
+
+            Assert.IsFalse(_service.CanOfferRevive);
+            Assert.AreEqual(2, _policy.CompletedGamesCount);
+
+            _service.BeginPlayRun();
+
+            Assert.IsTrue(_service.CanOfferRevive, "New run must reset revive-used state");
+            Assert.AreEqual(2, _policy.CompletedGamesCount, "New run must preserve accumulated completed games count");
         }
 
         private sealed class FakeAdSdkAdapter : IAdSdkAdapter

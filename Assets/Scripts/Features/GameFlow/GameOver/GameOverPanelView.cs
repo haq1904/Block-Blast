@@ -1,4 +1,5 @@
 using System;
+using BlockBlast.Features.UI.Animation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,9 @@ namespace BlockBlast.Features.GameFlow.GameOver
     {
         [Tooltip("The root overlay GameObject toggled when game over opens or closes.")]
         [SerializeField] private GameObject _overlayRoot;
+
+        [Tooltip("Optional panel transition view handling animated fade-in.")]
+        [SerializeField] private UIPanelTransitionView _transitionView;
 
         [Tooltip("Button requesting retry/restart under loading screen.")]
         [SerializeField] private Button _tryAgainButton;
@@ -26,11 +30,21 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public bool IsVisible => _overlayRoot != null && _overlayRoot.activeSelf;
         public Button ReviveButton => _reviveButton;
 
+        public UIPanelTransitionView TransitionView
+        {
+            get => _transitionView;
+            set => _transitionView = value;
+        }
+
         private void Awake()
         {
             if (_overlayRoot == null)
             {
                 _overlayRoot = gameObject;
+            }
+            if (_transitionView == null && _overlayRoot != null)
+            {
+                _transitionView = _overlayRoot.GetComponent<UIPanelTransitionView>();
             }
         }
 
@@ -66,17 +80,27 @@ namespace BlockBlast.Features.GameFlow.GameOver
             }
         }
 
-        public void ConfigureForTest(GameObject overlayRoot, Button tryAgainButton, Button homeButton, Button reviveButton = null)
+        public void ConfigureForTest(
+            GameObject overlayRoot,
+            Button tryAgainButton,
+            Button homeButton,
+            Button reviveButton = null,
+            UIPanelTransitionView transitionView = null)
         {
             _overlayRoot = overlayRoot;
             _tryAgainButton = tryAgainButton;
             _homeButton = homeButton;
             _reviveButton = reviveButton;
+            _transitionView = transitionView;
         }
 
         public void Show()
         {
-            if (_overlayRoot != null)
+            if (_transitionView != null)
+            {
+                _transitionView.Show();
+            }
+            else if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(true);
             }
@@ -85,7 +109,11 @@ namespace BlockBlast.Features.GameFlow.GameOver
 
         public void Hide()
         {
-            if (_overlayRoot != null)
+            if (_transitionView != null)
+            {
+                _transitionView.SetImmediate(false);
+            }
+            else if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(false);
             }

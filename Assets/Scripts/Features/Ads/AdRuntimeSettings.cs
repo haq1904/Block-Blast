@@ -27,6 +27,9 @@ namespace BlockBlast.Features.Ads
         [Tooltip("Banner display position.")]
         [SerializeField] private AdBannerPosition _bannerPosition = AdBannerPosition.Top;
 
+        [Tooltip("Whether banner respects device safe area.")]
+        [SerializeField] private bool _respectSafeArea = true;
+
         public string AppKey
         {
             get => _appKey;
@@ -55,6 +58,12 @@ namespace BlockBlast.Features.Ads
         {
             get => _bannerPosition;
             set => _bannerPosition = value;
+        }
+
+        public bool RespectSafeArea
+        {
+            get => _respectSafeArea;
+            set => _respectSafeArea = value;
         }
 
         /// <summary>

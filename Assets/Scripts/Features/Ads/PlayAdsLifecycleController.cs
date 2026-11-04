@@ -12,18 +12,39 @@ namespace BlockBlast.Features.Ads
     {
         private IAdService _adService;
         private bool _isBannerRequested;
+        private bool _hasBegunPlayRun;
 
         public bool IsBannerRequested => _isBannerRequested;
 
         public void Initialize(IAdService adService)
         {
             _adService = adService;
+            if (!_hasBegunPlayRun && _adService != null && isActiveAndEnabled)
+            {
+                _hasBegunPlayRun = true;
+                _adService.BeginPlayRun();
+            }
         }
 
         private void OnEnable()
         {
             EnsureAdService();
+            if (!_hasBegunPlayRun && _adService != null)
+            {
+                _hasBegunPlayRun = true;
+                _adService.BeginPlayRun();
+            }
             RequestBanner(true);
+        }
+
+        private void Start()
+        {
+            EnsureAdService();
+            if (!_hasBegunPlayRun && _adService != null)
+            {
+                _hasBegunPlayRun = true;
+                _adService.BeginPlayRun();
+            }
         }
 
         private void OnDisable()

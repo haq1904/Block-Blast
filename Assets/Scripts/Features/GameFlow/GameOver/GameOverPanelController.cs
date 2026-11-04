@@ -157,8 +157,10 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 case GameFlowStateId.GameOver:
                     if (_panelView != null)
                     {
-                        bool canOfferRevive = _adService != null && _adService.CanOfferRevive;
-                        _panelView.SetReviveAvailable(canOfferRevive);
+                        bool showRevive = _adService != null
+                            && _adService.CanOfferRevive
+                            && _adService.IsRewardedReviveReady;
+                        _panelView.SetReviveAvailable(showRevive);
                         _panelView.Show();
                         _panelView.SetActionsInteractable(!_isActionInFlight);
                     }
@@ -199,8 +201,10 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 // Fallback direct visual display if flow service is absent
                 if (_panelView != null)
                 {
-                    bool canOfferRevive = _adService != null && _adService.CanOfferRevive;
-                    _panelView.SetReviveAvailable(canOfferRevive);
+                    bool showRevive = _adService != null
+                        && _adService.CanOfferRevive
+                        && _adService.IsRewardedReviveReady;
+                    _panelView.SetReviveAvailable(showRevive);
                     _panelView.Show();
                 }
             }
@@ -266,7 +270,11 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 _panelView.SetActionsInteractable(false);
             }
 
-            _finalizationService?.FinalizeCurrentRun();
+            bool wasFirstFinalization = _finalizationService != null && _finalizationService.TryFinalizeCurrentRun();
+            if (wasFirstFinalization && _adService != null)
+            {
+                _adService.RecordFinalizedRun();
+            }
 
             Action proceedToReload = async () =>
             {
@@ -294,7 +302,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
 
             if (_adService != null)
             {
-                _adService.TryShowGameOverInterstitial(proceedToReload);
+                _adService.TryShowEligibleGameOverInterstitial(proceedToReload);
             }
             else
             {
@@ -313,7 +321,11 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 _panelView.SetActionsInteractable(false);
             }
 
-            _finalizationService?.FinalizeCurrentRun();
+            bool wasFirstFinalization = _finalizationService != null && _finalizationService.TryFinalizeCurrentRun();
+            if (wasFirstFinalization && _adService != null)
+            {
+                _adService.RecordFinalizedRun();
+            }
 
             Action proceedToHome = async () =>
             {
@@ -341,7 +353,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
 
             if (_adService != null)
             {
-                _adService.TryShowGameOverInterstitial(proceedToHome);
+                _adService.TryShowEligibleGameOverInterstitial(proceedToHome);
             }
             else
             {
