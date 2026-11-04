@@ -25,6 +25,21 @@ Toàn bộ tiêu chí tạo plan, cấu trúc, cross-plan review, auto-submit, a
 * **Chỉ chạy cho Model / Controller / Core Logic**: NUnit EditMode unit tests (`unityMCP:run_tests`) **CHỈ ĐƯỢC CHẠY** khi thay đổi business logic, thuật toán toán học, data models hoặc controllers (ví dụ: `GridModel`, `GridController`, `BlockSpawnGenerator`).
 * **Bỏ qua cho View / Visual / Game Juice**: Các thay đổi thuần View, shaders, materials, audio, particle VFX hoặc DOTween (`GridView`, `ScoreView`, `PreClearEffectSO`) **KHÔNG ĐƯỢC CHẠY UNIT TESTS**. Xác minh bằng compiler diagnostics (`read_console`) và kiểm thử trực quan trên PlayMode để tối ưu tốc độ.
 
+### 4.1. Ổn định Unity Test Runner & MCP
+* **Không chạy toàn bộ test suite mặc định**: Mỗi task chỉ chạy assembly, namespace, category hoặc danh sách test liên quan trực tiếp đến phần vừa thay đổi. Chỉ chạy full suite khi người dùng yêu cầu tường minh hoặc khi một regression check toàn dự án thực sự cần thiết và đã nêu rõ lý do.
+* **Chia batch nhỏ**: Khi phạm vi liên quan vẫn có nhiều test, chia thành các batch tối đa 50 test và chờ batch hiện tại kết thúc hoàn toàn trước khi chạy batch tiếp theo. Tuyệt đối không khởi tạo nhiều test run đồng thời.
+* **Không làm nghẽn Editor đang test**: Khi Test Runner đang bận, không gửi lặp lại `run_tests`, PlayMode hoặc các MCP command nặng khác. Chỉ được poll trạng thái test job ở tần suất hợp lý.
+* **Async test phải có điểm kết thúc hữu hạn**: Test dùng `TaskCompletionSource`, tween completion, scene transition, event hoặc cancellation phải có timeout/cancellation hữu hạn và cleanup trong teardown/finally. Phải giải phóng event listeners, static/service state, tween và object tạm để không làm ảnh hưởng test kế tiếp.
+* **Điều kiện xác nhận Unity bị treo**: Chỉ coi Editor bị treo khi test hiện tại, test-job progress và `Editor.log` đều không tiến triển liên tục quá 3 phút. Không được kết luận chỉ dựa vào cửa sổ `Hold on` nếu log vẫn đang tiến triển.
+* **Quy trình phục hồi bắt buộc sau 3 phút không tiến triển**:
+  1. Dừng gửi thêm MCP command và ghi lại test/batch cuối cùng cùng dòng log cuối để phục vụ cô lập lỗi.
+  2. Checkpoint các thay đổi file đã lưu; không được chủ động bỏ unsaved scene/prefab changes.
+  3. Nếu Editor còn phản hồi, dừng test và đóng project/Unity theo cách graceful trước.
+  4. Nếu graceful close không hoàn tất, chỉ kết thúc đúng Unity process đang mở project Block Blast; không được đóng các Unity project khác.
+  5. Mở lại đúng project bằng Unity Hub, chờ import/compile hoàn tất, xác nhận không còn compiler error rồi mới tiếp tục.
+  6. Không chạy lại nguyên batch gây treo quá hai lần. Nếu tái diễn, chia nhỏ batch để cô lập test lỗi trước khi tiếp tục.
+* **Quyền điều khiển Editor**: Chỉ chat đang giữ Editor turn theo `AGENTS.md` mới được dừng, đóng hoặc mở lại Unity. Chat khác phải báo người dùng/chat phụ trách thay vì tự can thiệp process.
+
 ---
 
 ## 5. Quy chuẩn Commit Git (Conventional Commits)
