@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b2f7003bd2b5dc4bb3846387d5ff5a5, type: 3}
+  m_Name: Cue_GameOver
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Common.FeedbackCueSO
+  _hapticProfile: {fileID: 11400000, guid: cad796a4950746e4b92a2d17eb1c6fd4, type: 2}
+  _hapticIntensityScale: 0.9
+  _cameraShakeProfile: {fileID: 11400000, guid: 137dba313a2258041999d82dcc46d128, type: 2}
+  _cameraIntensityScale: 0.85
+  _cooldownSeconds: 0.5

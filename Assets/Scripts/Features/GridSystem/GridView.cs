@@ -7,25 +7,9 @@ public class GridView : MonoBehaviour
 {
     private GameObject[,] visualGrid = new GameObject[8, 8];
 
-    private struct RendererMatBackup
-    {
-        public Renderer renderer;
-        public Material originalMaterial;
-    }
-
-    private class ShadowInstance
-    {
-        public GameObject gameObject;
-        public List<RendererMatBackup> materialBackups = new List<RendererMatBackup>();
-    }
-
-    private struct AnimatingCell
-    {
-        public GameObject gameObject;
-        public Vector2Int gridPos;
-        public Quaternion originalRotation;
-    }
-
+    private struct RendererMatBackup { public Renderer renderer; public Material originalMaterial; }
+    private class ShadowInstance { public GameObject gameObject; public List<RendererMatBackup> materialBackups = new List<RendererMatBackup>(); }
+    private struct AnimatingCell { public GameObject gameObject; public Vector2Int gridPos; public Quaternion originalRotation; }
     private struct ClearingBlock
     {
         public GameObject gameObject;
@@ -40,6 +24,11 @@ public class GridView : MonoBehaviour
     private List<ClearingBlock> activeClearingBlocks = new List<ClearingBlock>();
     private PreClearAnimationSO currentActivePreClearAnimation;
     private Vector3 lastPlacedWorldCenter = Vector3.zero;
+    public event Action<int, Vector3> OnLineClearPresentationStarted;
+
+#if UNITY_EDITOR
+    public void TriggerLineClearPresentationForTest(int lines, Vector3 origin) => OnLineClearPresentationStarted?.Invoke(lines, origin);
+#endif
 
     // Cache to prevent restarting animations/shadows when dragging within the same grid cell
     private List<Vector2Int> lastShadowPositions = new List<Vector2Int>();
@@ -80,7 +69,6 @@ public class GridView : MonoBehaviour
     {
         lineClearDelayTween?.Kill();
         lineClearDelayTween = null;
-
         ClearActiveShadows();
         CancelCurrentPreClearEffects();
         ClearActiveClearingBlocks();
@@ -93,7 +81,6 @@ public class GridView : MonoBehaviour
     {
         lineClearDelayTween?.Kill();
         lineClearDelayTween = null;
-
         if (gridService != null)
         {
             gridService.OnPreviewStateChanged -= HandlePreview;
@@ -414,6 +401,9 @@ public class GridView : MonoBehaviour
 
     private void ExecuteLinesCleared(List<int> rows, List<int> cols, List<Vector3> comboPositions)
     {
+        int totalLines = (rows?.Count ?? 0) + (cols?.Count ?? 0);
+        OnLineClearPresentationStarted?.Invoke(totalLines, ResolveClearFeedbackOrigin(comboPositions));
+
         var theme = blockService?.CurrentBlockType;
         ClearAnimationSO clearEffect = null;
         ClearStaggerSO stagger = null;
@@ -573,8 +563,7 @@ public class GridView : MonoBehaviour
     private static bool AreListsEqual(List<int> a, List<int> b)
     {
         if (a == null && b == null) return true;
-        if (a == null || b == null) return false;
-        if (a.Count != b.Count) return false;
+        if (a == null || b == null || a.Count != b.Count) return false;
         for (int i = 0; i < a.Count; i++)
         {
             if (a[i] != b[i]) return false;
@@ -585,12 +574,22 @@ public class GridView : MonoBehaviour
     private static bool ArePositionsEqual(List<Vector2Int> cached, List<CellPlacementData> current)
     {
         if (cached == null && current == null) return true;
-        if (cached == null || current == null) return false;
-        if (cached.Count != current.Count) return false;
+        if (cached == null || current == null || cached.Count != current.Count) return false;
         for (int i = 0; i < cached.Count; i++)
         {
             if (cached[i] != current[i].gridPos) return false;
         }
         return true;
+    }
+
+    private Vector3 ResolveClearFeedbackOrigin(List<Vector3> comboPositions)
+    {
+        if (comboPositions != null && comboPositions.Count > 0)
+        {
+            Vector3 sum = Vector3.zero;
+            for (int i = 0; i < comboPositions.Count; i++) sum += comboPositions[i];
+            return sum / comboPositions.Count;
+        }
+        return lastPlacedWorldCenter != Vector3.zero ? lastPlacedWorldCenter : transform.position;
     }
 }

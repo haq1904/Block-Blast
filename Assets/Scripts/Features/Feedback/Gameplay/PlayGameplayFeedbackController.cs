@@ -1,0 +1,172 @@
+using System.Collections.Generic;
+using BlockBlast.Features.Feedback.Common;
+using UnityEngine;
+
+namespace BlockBlast.Features.Feedback.Gameplay
+{
+    /// <summary>
+    /// Coordinates tactile and screen shake feedback during gameplay sessions
+    /// in response to block placement, line clears, and game-over events.
+    /// </summary>
+    public class PlayGameplayFeedbackController : MonoBehaviour
+    {
+        [Header("Configuration")]
+        [SerializeField] private PlayGameplayFeedbackConfigSO _config;
+
+        [Header("Scene References")]
+        [SerializeField] private GridView _gridView;
+
+        private IGridService _gridService;
+        private ISpawnService _spawnService;
+        private FeedbackCuePlayer _feedbackPlayer;
+        private Vector3 _lastPlacedWorldCenter = Vector3.zero;
+        private bool _hasPlayedGameOverCue;
+        private bool _isInitialized;
+
+        public PlayGameplayFeedbackConfigSO Config => _config;
+        public GridView GridView => _gridView;
+        public bool HasPlayedGameOverCue => _hasPlayedGameOverCue;
+
+        private void Awake()
+        {
+            if (_feedbackPlayer == null)
+            {
+                _feedbackPlayer = new FeedbackCuePlayer();
+            }
+        }
+
+        private void Start()
+        {
+            if (!_isInitialized)
+            {
+                ServiceLocator.TryGet(out _gridService);
+                ServiceLocator.TryGet(out _spawnService);
+
+                if (_gridView == null)
+                {
+                    _gridView = FindFirstObjectByType<GridView>();
+                }
+
+                SubscribeEvents();
+                _isInitialized = true;
+            }
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeEvents();
+        }
+
+        public void InitializeForTest(
+            PlayGameplayFeedbackConfigSO config,
+            FeedbackCuePlayer feedbackPlayer,
+            IGridService gridService,
+            ISpawnService spawnService,
+            GridView gridView = null)
+        {
+            UnsubscribeEvents();
+
+            _config = config;
+            _feedbackPlayer = feedbackPlayer;
+            _gridService = gridService;
+            _spawnService = spawnService;
+            _gridView = gridView;
+
+            SubscribeEvents();
+            _isInitialized = true;
+        }
+
+        private void SubscribeEvents()
+        {
+            if (_gridService != null)
+            {
+                _gridService.OnBlockPlaced += HandleBlockPlaced;
+                _gridService.OnPlacementResolved += HandlePlacementResolved;
+            }
+
+            if (_gridView != null)
+            {
+                _gridView.OnLineClearPresentationStarted += HandleLineClearPresentation;
+            }
+
+            if (_spawnService != null)
+            {
+                _spawnService.OnNoMovesLeft += HandleNoMovesLeft;
+            }
+        }
+
+        private void UnsubscribeEvents()
+        {
+            if (_gridService != null)
+            {
+                _gridService.OnBlockPlaced -= HandleBlockPlaced;
+                _gridService.OnPlacementResolved -= HandlePlacementResolved;
+            }
+
+            if (_gridView != null)
+            {
+                _gridView.OnLineClearPresentationStarted -= HandleLineClearPresentation;
+            }
+
+            if (_spawnService != null)
+            {
+                _spawnService.OnNoMovesLeft -= HandleNoMovesLeft;
+            }
+        }
+
+        private void HandleBlockPlaced(List<CellPlacementData> placedCells)
+        {
+            if (placedCells != null && placedCells.Count > 0 && _gridService != null)
+            {
+                Vector3 sum = Vector3.zero;
+                for (int i = 0; i < placedCells.Count; i++)
+                {
+                    sum += _gridService.GetWorldPositionFromGrid(placedCells[i].gridPos);
+                }
+                _lastPlacedWorldCenter = sum / placedCells.Count;
+            }
+        }
+
+        private void HandlePlacementResolved(int tilesPlaced, int totalLinesCleared, bool isAllClear)
+        {
+            _hasPlayedGameOverCue = false;
+
+            if (_config == null || _feedbackPlayer == null)
+            {
+                return;
+            }
+
+            // Only trigger placement feedback if no lines were cleared (clears provide their own stronger feedback)
+            if (totalLinesCleared == 0)
+            {
+                _feedbackPlayer.TryPlay(_config.BlockPlacedCue, _lastPlacedWorldCenter);
+            }
+        }
+
+        private void HandleLineClearPresentation(int totalLines, Vector3 origin)
+        {
+            if (_config == null || _feedbackPlayer == null)
+            {
+                return;
+            }
+
+            FeedbackCueSO targetCue = totalLines >= _config.MultiLineMinimum
+                ? _config.MultiLineClearCue
+                : _config.SingleLineClearCue;
+
+            _feedbackPlayer.TryPlay(targetCue, origin);
+        }
+
+        private void HandleNoMovesLeft()
+        {
+            if (_hasPlayedGameOverCue || _config == null || _feedbackPlayer == null)
+            {
+                return;
+            }
+
+            _hasPlayedGameOverCue = true;
+            Vector3 cuePosition = _lastPlacedWorldCenter != Vector3.zero ? _lastPlacedWorldCenter : transform.position;
+            _feedbackPlayer.TryPlay(_config.GameOverCue, cuePosition);
+        }
+    }
+}

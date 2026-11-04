@@ -206,6 +206,7 @@ GameObject:
   - component: {fileID: 80569518}
   - component: {fileID: 80569519}
   - component: {fileID: 80569520}
+  - component: {fileID: 80569521}
   m_Layer: 0
   m_Name: PauseOverlay
   m_TagString: Untagged
@@ -259,10 +260,28 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.GameFlow.Pause.PausePanelView
   _overlayRoot: {fileID: 80569517}
+  _transitionView: {fileID: 80569521}
   _continueButton: {fileID: 1611557386}
   _restartButton: {fileID: 1255936386}
   _homeButton: {fileID: 1541729949}
   _closeButton: {fileID: 489421128}
+--- !u!114 &80569521
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80569517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2159f7dd6b199f54f824a566c406d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIPanelTransitionView
+  _canvasGroup: {fileID: 80569519}
+  _panel: {fileID: 80569518}
+  _showDuration: 0.18
+  _hideDuration: 0.14
+  _hiddenScale: 1
 --- !u!1 &141139042
 GameObject:
   m_ObjectHideFlags: 0
@@ -1624,6 +1643,7 @@ GameObject:
   - component: {fileID: 496903196}
   - component: {fileID: 496903197}
   - component: {fileID: 496903198}
+  - component: {fileID: 496903199}
   m_Layer: 0
   m_Name: GameOverOverlay
   m_TagString: Untagged
@@ -1677,9 +1697,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.GameFlow.GameOver.GameOverPanelView
   _overlayRoot: {fileID: 496903195}
+  _transitionView: {fileID: 496903199}
   _tryAgainButton: {fileID: 1222957746}
   _homeButton: {fileID: 665295524}
   _reviveButton: {fileID: 1888000005}
+--- !u!114 &496903199
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496903195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2159f7dd6b199f54f824a566c406d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIPanelTransitionView
+  _canvasGroup: {fileID: 496903197}
+  _panel: {fileID: 496903196}
+  _showDuration: 0.18
+  _hideDuration: 0.14
+  _hiddenScale: 1
 --- !u!1 &538465568
 GameObject:
   m_ObjectHideFlags: 0
@@ -2238,7 +2276,7 @@ RectTransform:
   m_GameObject: {fileID: 648410658}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 496903196}
@@ -3239,6 +3277,7 @@ Transform:
   - {fileID: 1047244956}
   - {fileID: 904713654}
   - {fileID: 198625360}
+  - {fileID: 1366284124}
   m_Father: {fileID: 1104889548}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1007710621
@@ -4016,6 +4055,52 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1276990981}
   m_CullTransparentMesh: 1
+--- !u!1 &1366284123
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1366284124}
+  - component: {fileID: 1366284125}
+  m_Layer: 0
+  m_Name: GameplayFeedbackController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1366284124
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366284123}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1007710620}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1366284125
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1366284123}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6be41b3ff1ab4e348a315ff2a402fcbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Gameplay.PlayGameplayFeedbackController
+  _config: {fileID: 11400000, guid: 07f921f62009e564680234026ebf1236, type: 2}
+  _gridView: {fileID: 918031982385502181}
 --- !u!1 &1541729947
 GameObject:
   m_ObjectHideFlags: 0
