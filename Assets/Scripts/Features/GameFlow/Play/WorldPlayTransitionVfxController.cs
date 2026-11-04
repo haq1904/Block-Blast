@@ -133,6 +133,10 @@ namespace BlockBlast.Features.GameFlow.Play
                 ResetImmediate();
                 throw;
             }
+            finally
+            {
+                _activeCoverTask = null;
+            }
         }
 
         /// <summary>

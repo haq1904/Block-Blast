@@ -27,6 +27,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             if (_controllerObject != null)
             {
+                DG.Tweening.DOTween.Kill(_controllerObject);
                 InvokeLifecycle(_controller, "OnDisable");
                 InvokeLifecycle(_controller, "OnDestroy");
                 Object.DestroyImmediate(_controllerObject);
@@ -119,6 +120,63 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             Assert.IsFalse(_controller.IsCoverRequested);
             Assert.IsFalse(_controller.IsCoverCompleted);
+        }
+
+        [Test]
+        public async Task RevealTableAsync_WithView_CompletesSuccessfully()
+        {
+            var view = _controllerObject.AddComponent<PlayTableFogTransitionView>();
+            view.HoldBeforeReveal = 0f;
+            view.RevealDuration = 0.05f;
+            _controller.View = view;
+
+            Task revealTask = _controller.RevealTableAsync();
+            DG.Tweening.DOTween.Complete(_controllerObject, true);
+
+            Assert.IsTrue(revealTask.IsCompleted, "Reveal task must be terminal before it is observed in EditMode.");
+
+            await revealTask;
+
+            Assert.IsTrue(revealTask.IsCompletedSuccessfully);
+            Assert.IsFalse(_controller.IsCoverRequested);
+            Assert.IsFalse(_controller.IsCoverCompleted);
+        }
+
+        [Test]
+        public void RevealTableAsync_WhileActive_ReturnsSameTaskInstance()
+        {
+            var view = _controllerObject.AddComponent<PlayTableFogTransitionView>();
+            var dummyLeft = new GameObject("DummyLeft").transform;
+            dummyLeft.SetParent(_controllerObject.transform);
+            view.LeftFogRoot = dummyLeft;
+            view.HoldBeforeReveal = 0f;
+            view.RevealDuration = 0.5f;
+            _controller.View = view;
+
+            Task first = _controller.RevealTableAsync();
+            Task second = _controller.RevealTableAsync();
+
+            Assert.AreSame(first, second, "Concurrent calls must return the identical active Task instance.");
+
+            _controller.ResetImmediate();
+        }
+
+        [Test]
+        public void RevealTableAsync_WhenCanceled_ThrowsOperationCanceledException()
+        {
+            var view = _controllerObject.AddComponent<PlayTableFogTransitionView>();
+            var dummyLeft = new GameObject("DummyLeft").transform;
+            dummyLeft.SetParent(_controllerObject.transform);
+            view.LeftFogRoot = dummyLeft;
+            view.HoldBeforeReveal = 0f;
+            view.RevealDuration = 0.5f;
+            _controller.View = view;
+
+            using var cts = new System.Threading.CancellationTokenSource();
+            Task task = _controller.RevealTableAsync(cts.Token);
+            cts.Cancel();
+
+            Assert.ThrowsAsync<System.OperationCanceledException>(async () => await task);
         }
 
         private static void InvokeLifecycle(WorldPlayTransitionVfxController controller, string methodName)

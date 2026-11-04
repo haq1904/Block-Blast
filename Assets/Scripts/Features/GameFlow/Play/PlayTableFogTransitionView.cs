@@ -222,48 +222,87 @@ namespace BlockBlast.Features.GameFlow.Play
                 RestartParticles(_rightParticles);
             }
 
-            _coverTcs = new TaskCompletionSource<bool>();
-            CancellationTokenRegistration registration = default;
-            if (cancellationToken.CanBeCanceled)
+            if (_leftFogRoot == null && _rightFogRoot == null)
             {
-                registration = cancellationToken.Register(() =>
-                {
-                    KillCoverSequence();
-                    ResetImmediate();
-                    _coverTcs?.TrySetCanceled(cancellationToken);
-                });
+                _isCovered = true;
+                return Task.CompletedTask;
             }
 
-            _coverSequence = DOTween.Sequence();
-            _coverSequence.SetTarget(gameObject);
-            _coverSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
+            var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _coverTcs = tcs;
+            bool completed = false;
+
+            Sequence localSeq = DOTween.Sequence();
+            _coverSequence = localSeq;
+            localSeq.SetTarget(gameObject);
+            localSeq.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
             if (_leftFogRoot != null)
             {
-                _coverSequence.Append(_leftFogRoot.DOLocalMove(LeftCoverPosition, _coverDuration).SetEase(_coverEase));
-                _coverSequence.Join(_leftFogRoot.DOScale(Vector3.one, _coverDuration).SetEase(_coverEase));
+                localSeq.Append(_leftFogRoot.DOLocalMove(LeftCoverPosition, _coverDuration).SetEase(_coverEase));
+                localSeq.Join(_leftFogRoot.DOScale(Vector3.one, _coverDuration).SetEase(_coverEase));
             }
 
             if (_rightFogRoot != null)
             {
-                _coverSequence.Join(_rightFogRoot.DOLocalMove(RightCoverPosition, _coverDuration).SetEase(_coverEase));
-                _coverSequence.Join(_rightFogRoot.DOScale(Vector3.one, _coverDuration).SetEase(_coverEase));
+                localSeq.Join(_rightFogRoot.DOLocalMove(RightCoverPosition, _coverDuration).SetEase(_coverEase));
+                localSeq.Join(_rightFogRoot.DOScale(Vector3.one, _coverDuration).SetEase(_coverEase));
             }
 
-            _coverSequence.OnComplete(() =>
+            CancellationTokenRegistration registration = default;
+
+            void Cleanup()
             {
                 registration.Dispose();
+                if (ReferenceEquals(_coverSequence, localSeq))
+                {
+                    _coverSequence = null;
+                }
+
+                if (ReferenceEquals(_coverTcs, tcs))
+                {
+                    _coverTcs = null;
+                }
+            }
+
+            localSeq.OnComplete(() =>
+            {
+                completed = true;
                 _isCovered = true;
-                _coverTcs?.TrySetResult(true);
+                Cleanup();
+                ApplyCanonicalCoveredTransforms();
+                tcs.TrySetResult(true);
             });
 
-            _coverSequence.OnKill(() =>
+            localSeq.OnKill(() =>
             {
-                registration.Dispose();
-                _coverTcs?.TrySetCanceled();
+                if (!completed)
+                {
+                    Cleanup();
+                    RestoreCanonicalVisualState();
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        tcs.TrySetCanceled(cancellationToken);
+                    }
+                    else
+                    {
+                        tcs.TrySetCanceled();
+                    }
+                }
             });
 
-            return _coverTcs.Task;
+            if (cancellationToken.CanBeCanceled)
+            {
+                registration = cancellationToken.Register(() =>
+                {
+                    if (!completed && localSeq != null && localSeq.IsActive())
+                    {
+                        localSeq.Kill();
+                    }
+                });
+            }
+
+            return tcs.Task;
         }
 
         /// <summary>
@@ -281,28 +320,28 @@ namespace BlockBlast.Features.GameFlow.Play
                 return Task.FromCanceled(cancellationToken);
             }
 
-            _revealTcs = new TaskCompletionSource<bool>();
-            CancellationTokenRegistration registration = default;
-            if (cancellationToken.CanBeCanceled)
+            if (_leftFogRoot == null && _rightFogRoot == null && _holdBeforeReveal <= 0f)
             {
-                registration = cancellationToken.Register(() =>
-                {
-                    KillRevealSequence();
-                    ResetImmediate();
-                    _revealTcs?.TrySetCanceled(cancellationToken);
-                });
+                _isCovered = false;
+                StopAndClearParticles();
+                return Task.CompletedTask;
             }
 
-            _revealSequence = DOTween.Sequence();
-            _revealSequence.SetTarget(gameObject);
-            _revealSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
+            var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _revealTcs = tcs;
+            bool completed = false;
+
+            Sequence localSeq = DOTween.Sequence();
+            _revealSequence = localSeq;
+            localSeq.SetTarget(gameObject);
+            localSeq.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
             if (_holdBeforeReveal > 0f)
             {
-                _revealSequence.AppendInterval(_holdBeforeReveal);
+                localSeq.AppendInterval(_holdBeforeReveal);
             }
 
-            _revealSequence.AppendCallback(() =>
+            localSeq.AppendCallback(() =>
             {
                 if (_leftParticles != null)
                 {
@@ -317,30 +356,71 @@ namespace BlockBlast.Features.GameFlow.Play
 
             if (_leftFogRoot != null)
             {
-                _revealSequence.Append(_leftFogRoot.DOLocalMove(LeftStartPosition, _revealDuration).SetEase(_revealEase));
-                _revealSequence.Join(_leftFogRoot.DOScale(InitialScale, _revealDuration).SetEase(_revealEase));
+                localSeq.Append(_leftFogRoot.DOLocalMove(LeftStartPosition, _revealDuration).SetEase(_revealEase));
+                localSeq.Join(_leftFogRoot.DOScale(InitialScale, _revealDuration).SetEase(_revealEase));
             }
 
             if (_rightFogRoot != null)
             {
-                _revealSequence.Join(_rightFogRoot.DOLocalMove(RightStartPosition, _revealDuration).SetEase(_revealEase));
-                _revealSequence.Join(_rightFogRoot.DOScale(InitialScale, _revealDuration).SetEase(_revealEase));
+                localSeq.Join(_rightFogRoot.DOLocalMove(RightStartPosition, _revealDuration).SetEase(_revealEase));
+                localSeq.Join(_rightFogRoot.DOScale(InitialScale, _revealDuration).SetEase(_revealEase));
             }
 
-            _revealSequence.OnComplete(() =>
+            CancellationTokenRegistration registration = default;
+
+            void Cleanup()
             {
                 registration.Dispose();
-                ResetImmediate();
-                _revealTcs?.TrySetResult(true);
-            });
+                if (ReferenceEquals(_revealSequence, localSeq))
+                {
+                    _revealSequence = null;
+                }
 
-            _revealSequence.OnKill(() =>
+                if (ReferenceEquals(_revealTcs, tcs))
+                {
+                    _revealTcs = null;
+                }
+            }
+
+            localSeq.OnComplete(() =>
             {
-                registration.Dispose();
-                _revealTcs?.TrySetCanceled();
+                completed = true;
+                _isCovered = false;
+                Cleanup();
+                StopAndClearParticles();
+                ApplyCanonicalRevealedTransforms();
+                tcs.TrySetResult(true);
             });
 
-            return _revealTcs.Task;
+            localSeq.OnKill(() =>
+            {
+                if (!completed)
+                {
+                    Cleanup();
+                    RestoreCanonicalVisualState();
+                    if (cancellationToken.IsCancellationRequested)
+                    {
+                        tcs.TrySetCanceled(cancellationToken);
+                    }
+                    else
+                    {
+                        tcs.TrySetCanceled();
+                    }
+                }
+            });
+
+            if (cancellationToken.CanBeCanceled)
+            {
+                registration = cancellationToken.Register(() =>
+                {
+                    if (!completed && localSeq != null && localSeq.IsActive())
+                    {
+                        localSeq.Kill();
+                    }
+                });
+            }
+
+            return tcs.Task;
         }
 
         /// <summary>
@@ -358,7 +438,11 @@ namespace BlockBlast.Features.GameFlow.Play
         {
             KillSequences();
             _isCovered = false;
+            RestoreCanonicalVisualState();
+        }
 
+        private void StopAndClearParticles()
+        {
             if (_leftParticles != null)
             {
                 _leftParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -368,33 +452,50 @@ namespace BlockBlast.Features.GameFlow.Play
             {
                 _rightParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
+        }
 
+        private void ApplyCanonicalRevealedTransforms()
+        {
             if (_leftFogRoot != null)
             {
-                try
-                {
-                    _leftFogRoot.DOKill();
-                }
-                catch
-                {
-                    // Ignore during teardown
-                }
-
                 _leftFogRoot.localPosition = LeftStartPosition;
                 _leftFogRoot.localScale = InitialScale;
             }
 
             if (_rightFogRoot != null)
             {
-                try
-                {
-                    _rightFogRoot.DOKill();
-                }
-                catch
-                {
-                    // Ignore during teardown
-                }
+                _rightFogRoot.localPosition = RightStartPosition;
+                _rightFogRoot.localScale = InitialScale;
+            }
+        }
 
+        private void ApplyCanonicalCoveredTransforms()
+        {
+            if (_leftFogRoot != null)
+            {
+                _leftFogRoot.localPosition = LeftCoverPosition;
+                _leftFogRoot.localScale = Vector3.one;
+            }
+
+            if (_rightFogRoot != null)
+            {
+                _rightFogRoot.localPosition = RightCoverPosition;
+                _rightFogRoot.localScale = Vector3.one;
+            }
+        }
+
+        private void RestoreCanonicalVisualState()
+        {
+            StopAndClearParticles();
+
+            if (_leftFogRoot != null)
+            {
+                _leftFogRoot.localPosition = LeftStartPosition;
+                _leftFogRoot.localScale = InitialScale;
+            }
+
+            if (_rightFogRoot != null)
+            {
                 _rightFogRoot.localPosition = RightStartPosition;
                 _rightFogRoot.localScale = InitialScale;
             }
@@ -416,46 +517,54 @@ namespace BlockBlast.Features.GameFlow.Play
         {
             if (_coverSequence != null)
             {
+                Sequence seq = _coverSequence;
+                _coverSequence = null;
                 try
                 {
-                    if (_coverSequence.IsActive())
+                    if (seq.IsActive())
                     {
-                        _coverSequence.Kill();
+                        seq.Kill();
                     }
                 }
                 catch
                 {
                     // Ignore during teardown
                 }
-
-                _coverSequence = null;
             }
 
-            _coverTcs?.TrySetCanceled();
-            _coverTcs = null;
+            if (_coverTcs != null)
+            {
+                var tcs = _coverTcs;
+                _coverTcs = null;
+                tcs.TrySetCanceled();
+            }
         }
 
         private void KillRevealSequence()
         {
             if (_revealSequence != null)
             {
+                Sequence seq = _revealSequence;
+                _revealSequence = null;
                 try
                 {
-                    if (_revealSequence.IsActive())
+                    if (seq.IsActive())
                     {
-                        _revealSequence.Kill();
+                        seq.Kill();
                     }
                 }
                 catch
                 {
                     // Ignore during teardown
                 }
-
-                _revealSequence = null;
             }
 
-            _revealTcs?.TrySetCanceled();
-            _revealTcs = null;
+            if (_revealTcs != null)
+            {
+                var tcs = _revealTcs;
+                _revealTcs = null;
+                tcs.TrySetCanceled();
+            }
         }
     }
 }
