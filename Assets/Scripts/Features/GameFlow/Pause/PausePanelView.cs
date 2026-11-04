@@ -1,4 +1,5 @@
 using System;
+using BlockBlast.Features.UI.Animation;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,6 +10,9 @@ namespace BlockBlast.Features.GameFlow.Pause
     {
         [Tooltip("The root overlay GameObject toggled when pause opens or closes.")]
         [SerializeField] private GameObject _overlayRoot;
+
+        [Tooltip("Optional panel transition view handling animated fade-in and fade-out.")]
+        [SerializeField] private UIPanelTransitionView _transitionView;
 
         [Tooltip("Button requesting overlay close and resume.")]
         [SerializeField] private Button _continueButton;
@@ -28,11 +32,21 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         public bool IsVisible => _overlayRoot != null && _overlayRoot.activeSelf;
 
+        public UIPanelTransitionView TransitionView
+        {
+            get => _transitionView;
+            set => _transitionView = value;
+        }
+
         private void Awake()
         {
             if (_overlayRoot == null)
             {
                 _overlayRoot = gameObject;
+            }
+            if (_transitionView == null && _overlayRoot != null)
+            {
+                _transitionView = _overlayRoot.GetComponent<UIPanelTransitionView>();
             }
         }
 
@@ -57,18 +71,24 @@ namespace BlockBlast.Features.GameFlow.Pause
             Button continueButton,
             Button restartButton,
             Button homeButton,
-            Button closeButton = null)
+            Button closeButton = null,
+            UIPanelTransitionView transitionView = null)
         {
             _overlayRoot = overlayRoot;
             _continueButton = continueButton;
             _restartButton = restartButton;
             _homeButton = homeButton;
             _closeButton = closeButton;
+            _transitionView = transitionView;
         }
 
         public void Show()
         {
-            if (_overlayRoot != null)
+            if (_transitionView != null)
+            {
+                _transitionView.Show();
+            }
+            else if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(true);
             }
@@ -77,7 +97,11 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         public void Hide()
         {
-            if (_overlayRoot != null)
+            if (_transitionView != null)
+            {
+                _transitionView.Hide();
+            }
+            else if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(false);
             }

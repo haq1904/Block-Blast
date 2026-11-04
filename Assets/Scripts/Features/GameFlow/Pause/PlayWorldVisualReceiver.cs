@@ -1,27 +1,30 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace BlockBlast.Features.GameFlow.Pause
 {
     /// <summary>
     /// Passive presentation receiver placed in the world content scene under PlayObjects.
-    /// Connects to IPlayWorldPauseVisualSignalSource via ServiceLocator and dispatches press feedback to PlayWorldPauseFeedbackView.
+    /// Connects to presentation signal sources (currently IPlayWorldPauseVisualSignalSource via ServiceLocator)
+    /// and dispatches feedback to feature-specific presentation views (e.g. PlayWorldPauseFeedbackView).
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlayWorldPauseVisualSignalReceiver : MonoBehaviour, IPlayWorldPauseVisualSignalReceiver
+    public sealed class PlayWorldVisualReceiver : MonoBehaviour, IPlayWorldPauseVisualSignalReceiver
     {
         [Tooltip("Passive feedback view handling DOTween squash/rebound on the pause button prop.")]
-        [SerializeField] private PlayWorldPauseFeedbackView _feedbackView;
+        [FormerlySerializedAs("_feedbackView")]
+        [SerializeField] private PlayWorldPauseFeedbackView _pauseFeedbackView;
 
         private IPlayWorldPauseVisualSignalSource _registeredSource;
 
-        public PlayWorldPauseFeedbackView FeedbackView
+        public PlayWorldPauseFeedbackView PauseFeedbackView
         {
-            get => _feedbackView;
-            set => _feedbackView = value;
+            get => _pauseFeedbackView;
+            set => _pauseFeedbackView = value;
         }
 
         public bool IsRegistered => _registeredSource != null;
-        public bool IsReady => _feedbackView != null && _registeredSource != null;
+        public bool IsReady => _pauseFeedbackView != null && _registeredSource != null;
 
         private void OnEnable()
         {
@@ -94,17 +97,17 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         public void PlayPressFeedback()
         {
-            if (_feedbackView != null)
+            if (_pauseFeedbackView != null)
             {
-                _feedbackView.PlayPressFeedback();
+                _pauseFeedbackView.PlayPressFeedback();
             }
         }
 
         public void ResetImmediate()
         {
-            if (_feedbackView != null)
+            if (_pauseFeedbackView != null)
             {
-                _feedbackView.ResetImmediate();
+                _pauseFeedbackView.ResetImmediate();
             }
         }
     }

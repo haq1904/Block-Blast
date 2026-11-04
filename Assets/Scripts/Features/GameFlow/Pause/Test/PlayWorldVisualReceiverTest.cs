@@ -4,10 +4,10 @@ using UnityEngine;
 namespace BlockBlast.Features.GameFlow.Pause.Test
 {
     [TestFixture]
-    public class PlayWorldPauseVisualSignalReceiverTest
+    public class PlayWorldVisualReceiverTest
     {
         private GameObject _receiverGo;
-        private PlayWorldPauseVisualSignalReceiver _receiver;
+        private PlayWorldVisualReceiver _receiver;
         private GameObject _feedbackGo;
         private PlayWorldPauseFeedbackView _feedbackView;
         private FakeSignalSource _source;
@@ -19,8 +19,8 @@ namespace BlockBlast.Features.GameFlow.Pause.Test
             _feedbackView = _feedbackGo.AddComponent<PlayWorldPauseFeedbackView>();
 
             _receiverGo = new GameObject("TestReceiver") { hideFlags = HideFlags.HideAndDontSave };
-            _receiver = _receiverGo.AddComponent<PlayWorldPauseVisualSignalReceiver>();
-            _receiver.FeedbackView = _feedbackView;
+            _receiver = _receiverGo.AddComponent<PlayWorldVisualReceiver>();
+            _receiver.PauseFeedbackView = _feedbackView;
 
             _source = new FakeSignalSource();
             ServiceLocator.Register<IPlayWorldPauseVisualSignalSource>(_source);

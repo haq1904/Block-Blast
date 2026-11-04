@@ -88,6 +88,7 @@ namespace BlockBlast.Features.GameFlow.Pause
             _pressSequence?.Kill();
 
             _pressSequence = DOTween.Sequence();
+            _pressSequence.SetUpdate(true);
             _pressSequence.SetTarget(_animatedRoot);
             _pressSequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
