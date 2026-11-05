@@ -116,42 +116,42 @@ namespace BlockBlast.Features.WorldCustomization.Test
         public void GameplayForwarding_GameOver_GuardedOncePerSpawnRun()
         {
             var fakeContent = new FakeContentScene("default");
-            var reactor = new FakeReactor();
-            fakeContent.Reactors.Add(reactor);
+            var visualManager = new FakeVisualManager();
+            fakeContent.VisualManager = visualManager;
             _manager.SetActiveContentForTest(fakeContent);
 
             var fakeSpawn = new FakeSpawn();
             _manager.BindSpawnService(fakeSpawn);
 
             fakeSpawn.TriggerGameOver();
-            Assert.AreEqual(1, reactor.GameOverCallCount);
+            Assert.AreEqual(1, visualManager.GameOverCallCount);
 
             // Second trigger guarded
             fakeSpawn.TriggerGameOver();
-            Assert.AreEqual(1, reactor.GameOverCallCount);
+            Assert.AreEqual(1, visualManager.GameOverCallCount);
 
             // Batch spawned resets guard
             fakeSpawn.TriggerBatchSpawned();
             fakeSpawn.TriggerGameOver();
-            Assert.AreEqual(2, reactor.GameOverCallCount);
+            Assert.AreEqual(2, visualManager.GameOverCallCount);
         }
 
         [Test]
         public void GameplayForwarding_TableClear_OnlyWhenAllClearIsTrue()
         {
             var fakeContent = new FakeContentScene("default");
-            var reactor = new FakeReactor();
-            fakeContent.Reactors.Add(reactor);
+            var visualManager = new FakeVisualManager();
+            fakeContent.VisualManager = visualManager;
             _manager.SetActiveContentForTest(fakeContent);
 
             var fakeGrid = new FakeGrid();
             _manager.BindGridService(fakeGrid);
 
             fakeGrid.TriggerPlacementResolved(3, 1, false);
-            Assert.AreEqual(0, reactor.TableClearCallCount);
+            Assert.AreEqual(0, visualManager.TableClearCallCount);
 
             fakeGrid.TriggerPlacementResolved(4, 2, true);
-            Assert.AreEqual(1, reactor.TableClearCallCount);
+            Assert.AreEqual(1, visualManager.TableClearCallCount);
         }
 
         [Test]
@@ -169,26 +169,26 @@ namespace BlockBlast.Features.WorldCustomization.Test
         public void ScoreSignalBinding_InitialBind_PushesCurrentScoreSnapshotOnce()
         {
             var fakeContent = new FakeContentScene("default");
-            var fakeScorePres = new FakeScorePresentation();
-            fakeContent.ScorePresentation = fakeScorePres;
+            var fakeVisual = new FakeVisualManager();
+            fakeContent.VisualManager = fakeVisual;
             _manager.SetActiveContentForTest(fakeContent);
 
             var fakeScore = new FakeScoreService { CurrentScore = 125, RunStartHighScore = 850 };
             _manager.BindScoreService(fakeScore);
 
-            Assert.AreEqual(1, fakeScorePres.ImmediateSetCount);
-            Assert.AreEqual(125, fakeScorePres.LastImmediateScore);
-            Assert.AreEqual(850, fakeScorePres.LastRunStartHighScore);
-            Assert.AreEqual(1, fakeScorePres.RunStartSnapshotCount);
-            Assert.AreEqual(0, fakeScorePres.PlayScoreCount);
+            Assert.AreEqual(1, fakeVisual.ImmediateSetCount);
+            Assert.AreEqual(125, fakeVisual.LastImmediateScore);
+            Assert.AreEqual(850, fakeVisual.LastRunStartHighScore);
+            Assert.AreEqual(1, fakeVisual.RunStartSnapshotCount);
+            Assert.AreEqual(0, fakeVisual.PlayScoreCount);
         }
 
         [Test]
         public void ScoreSignalBinding_ScoreEvent_UpdatesActiveWorldOnce()
         {
             var fakeContent = new FakeContentScene("default");
-            var fakeScorePres = new FakeScorePresentation();
-            fakeContent.ScorePresentation = fakeScorePres;
+            var fakeVisual = new FakeVisualManager();
+            fakeContent.VisualManager = fakeVisual;
             _manager.SetActiveContentForTest(fakeContent);
 
             var fakeScore = new FakeScoreService { CurrentScore = 0 };
@@ -196,70 +196,70 @@ namespace BlockBlast.Features.WorldCustomization.Test
 
             fakeScore.TriggerScoreChanged(50, 50);
 
-            Assert.AreEqual(1, fakeScorePres.PlayScoreCount);
-            Assert.AreEqual(50, fakeScorePres.LastPlayScore);
-            Assert.AreEqual(50, fakeScorePres.LastGainedPoints);
+            Assert.AreEqual(1, fakeVisual.PlayScoreCount);
+            Assert.AreEqual(50, fakeVisual.LastPlayScore);
+            Assert.AreEqual(50, fakeVisual.LastGainedPoints);
         }
 
         [Test]
         public void ScoreSignalBinding_RebindNewService_UnsubscribesOldService()
         {
             var fakeContent = new FakeContentScene("default");
-            var fakeScorePres = new FakeScorePresentation();
-            fakeContent.ScorePresentation = fakeScorePres;
+            var fakeVisual = new FakeVisualManager();
+            fakeContent.VisualManager = fakeVisual;
             _manager.SetActiveContentForTest(fakeContent);
 
             var oldScore = new FakeScoreService { CurrentScore = 10 };
             _manager.BindScoreService(oldScore);
-            Assert.AreEqual(10, fakeScorePres.LastImmediateScore);
+            Assert.AreEqual(10, fakeVisual.LastImmediateScore);
 
             var newScore = new FakeScoreService { CurrentScore = 500 };
             _manager.BindScoreService(newScore);
-            Assert.AreEqual(500, fakeScorePres.LastImmediateScore);
+            Assert.AreEqual(500, fakeVisual.LastImmediateScore);
 
             oldScore.TriggerScoreChanged(999, 100);
-            Assert.AreEqual(0, fakeScorePres.PlayScoreCount, "Events from old score service must not affect presentation.");
+            Assert.AreEqual(0, fakeVisual.PlayScoreCount, "Events from old score service must not affect presentation.");
 
             newScore.TriggerScoreChanged(550, 50);
-            Assert.AreEqual(1, fakeScorePres.PlayScoreCount);
-            Assert.AreEqual(550, fakeScorePres.LastPlayScore);
+            Assert.AreEqual(1, fakeVisual.PlayScoreCount);
+            Assert.AreEqual(550, fakeVisual.LastPlayScore);
         }
 
         [Test]
         public void ScoreSignalBinding_BindSameOwner_IsIdempotent()
         {
             var fakeContent = new FakeContentScene("default");
-            var fakeScorePres = new FakeScorePresentation();
-            fakeContent.ScorePresentation = fakeScorePres;
+            var fakeVisual = new FakeVisualManager();
+            fakeContent.VisualManager = fakeVisual;
             _manager.SetActiveContentForTest(fakeContent);
 
             var fakeScore = new FakeScoreService { CurrentScore = 75 };
             _manager.BindScoreService(fakeScore);
-            int initialCount = fakeScorePres.ImmediateSetCount;
+            int initialCount = fakeVisual.ImmediateSetCount;
 
             _manager.BindScoreService(fakeScore);
-            Assert.AreEqual(initialCount, fakeScorePres.ImmediateSetCount, "Rebinding the exact same owner instance must be idempotent.");
+            Assert.AreEqual(initialCount, fakeVisual.ImmediateSetCount, "Rebinding the exact same owner instance must be idempotent.");
         }
 
         [Test]
         public void ScoreSignalBinding_WorldSwapDuringPlay_ReceivesCurrentSnapshotWithoutScoreReset()
         {
             var initialContent = new FakeContentScene("default");
-            var initialPres = new FakeScorePresentation();
-            initialContent.ScorePresentation = initialPres;
+            var initialVisual = new FakeVisualManager();
+            initialContent.VisualManager = initialVisual;
             _manager.SetActiveContentForTest(initialContent);
 
             var fakeScore = new FakeScoreService { CurrentScore = 350 };
             _manager.BindScoreService(fakeScore);
-            Assert.AreEqual(350, initialPres.LastImmediateScore);
+            Assert.AreEqual(350, initialVisual.LastImmediateScore);
 
             var swapContent = new FakeContentScene("world_forest");
-            var swapPres = new FakeScorePresentation();
-            swapContent.ScorePresentation = swapPres;
+            var swapVisual = new FakeVisualManager();
+            swapContent.VisualManager = swapVisual;
             _manager.SetActiveContentForTest(swapContent);
-            _manager.SynchronizeActiveScorePresentation();
+            _manager.SynchronizeActiveWorldVisuals();
 
-            Assert.AreEqual(350, swapPres.LastImmediateScore);
+            Assert.AreEqual(350, swapVisual.LastImmediateScore);
             Assert.AreEqual(350, fakeScore.CurrentScore, "Domain score must not be reset during visual world swap.");
         }
 
@@ -539,7 +539,9 @@ namespace BlockBlast.Features.WorldCustomization.Test
                 var bestTmp = bestScoreTextGo.AddComponent<TMPro.TextMeshPro>();
                 scoreView.BestScoreText = bestTmp;
 
-                root.ConfigureForTest(worldId, wg, lg, pg, receiver, fogController, scoreView);
+                var visualMgr = go.AddComponent<WorldVisualManager>();
+                visualMgr.ConfigureForTest(receiver, fogController, scoreView);
+                root.ConfigureForTest(worldId, wg, lg, pg, visualMgr);
                 _createdObjects.Add(go);
                 return root;
             }
@@ -593,11 +595,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
         {
             public string WorldId { get; }
             public WorldContentPresentation CurrentPresentation { get; private set; } = WorldContentPresentation.None;
-            public List<IWorldGameplayReactor> Reactors { get; } = new List<IWorldGameplayReactor>();
-            public ILobbyWorldVisualSignalReceiver LobbyVisualReceiver { get; set; }
-            public IWorldScorePresentation ScorePresentation { get; set; }
-
-            public IReadOnlyList<IWorldGameplayReactor> PlayReactors => Reactors;
+            public IWorldVisualManager VisualManager { get; set; }
 
             public FakeContentScene(string worldId)
             {
@@ -612,9 +610,8 @@ namespace BlockBlast.Features.WorldCustomization.Test
             }
         }
 
-        private sealed class FakeScorePresentation : IWorldScorePresentation
+        private sealed class FakeVisualManager : IWorldVisualManager
         {
-            public bool IsReady => true;
             public int LastImmediateScore { get; private set; } = -1;
             public int LastRunStartHighScore { get; private set; } = -1;
             public int ImmediateSetCount { get; private set; }
@@ -624,31 +621,37 @@ namespace BlockBlast.Features.WorldCustomization.Test
             public int PlayScoreCount { get; private set; }
             public int ResetCount { get; private set; }
 
-            public void SetRunStartSnapshot(int currentScore, int runStartHighScore)
+            public bool IsReadyFor(WorldContentPresentation presentation) => true;
+            public bool TrySetPresentation(WorldContentPresentation presentation, out string error)
             {
-                LastImmediateScore = currentScore;
-                LastRunStartHighScore = runStartHighScore;
+                error = null;
+                return true;
+            }
+
+            public void ApplyScoreSnapshot(in WorldScoreSnapshot snapshot)
+            {
+                LastImmediateScore = snapshot.CurrentScore;
+                LastRunStartHighScore = snapshot.RunStartHighScore;
                 ImmediateSetCount++;
                 RunStartSnapshotCount++;
             }
 
-            public void SetScoreImmediate(int currentScore)
+            public void PlayScoreChanged(in WorldScoreChangedContext context)
             {
-                LastImmediateScore = currentScore;
-                ImmediateSetCount++;
-            }
-
-            public void PlayScoreChanged(int currentScore, int gainedPoints)
-            {
-                LastPlayScore = currentScore;
-                LastGainedPoints = gainedPoints;
+                LastPlayScore = context.CurrentScore;
+                LastGainedPoints = context.GainedPoints;
                 PlayScoreCount++;
             }
 
-            public void ResetVisualState()
-            {
-                ResetCount++;
-            }
+            public int GameOverCallCount { get; private set; }
+            public int TableClearCallCount { get; private set; }
+
+            public void PlayLineClear(in WorldLineClearContext context) { }
+            public void PlayTableClear(in WorldTableClearContext context) => TableClearCallCount++;
+            public void PlayComboChanged(in WorldComboContext context) { }
+            public void PlayStressStateChanged(in WorldStressContext context) { }
+            public void PlayGameOver() => GameOverCallCount++;
+            public void ResetPresentation() => ResetCount++;
         }
 
         private sealed class FakeScoreService : IScoreService

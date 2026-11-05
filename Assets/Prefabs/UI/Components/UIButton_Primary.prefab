@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5735288844360691362}
   - component: {fileID: 408514255540891068}
   - component: {fileID: 1038530834254852703}
+  - component: {fileID: 7257407013080519144}
   m_Layer: 0
   m_Name: UIButton_Primary
   m_TagString: Untagged
@@ -137,6 +138,19 @@ MonoBehaviour:
   _target: {fileID: 0}
   _pressedScale: 0.96
   _duration: 0.08
+--- !u!114 &7257407013080519144
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3959548120524513255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 408514255540891068}
 --- !u!1 &9143103108985120405
 GameObject:
   m_ObjectHideFlags: 0

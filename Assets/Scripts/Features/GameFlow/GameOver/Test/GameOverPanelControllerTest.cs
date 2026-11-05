@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Features.Ads;
@@ -33,6 +34,8 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         [SetUp]
         public void SetUp()
         {
+            ServiceLocator.ClearAll();
+
             _holderGo = new GameObject("GameOverHolder");
             _view = _holderGo.AddComponent<GameOverPanelView>();
             _controller = _holderGo.AddComponent<GameOverPanelController>();
@@ -62,6 +65,8 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         [TearDown]
         public void TearDown()
         {
+            ServiceLocator.ClearAll();
+
             if (_holderGo != null) UnityEngine.Object.DestroyImmediate(_holderGo);
             if (_overlayGo != null) UnityEngine.Object.DestroyImmediate(_overlayGo);
             if (_tryAgainGo != null) UnityEngine.Object.DestroyImmediate(_tryAgainGo);
@@ -203,6 +208,131 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
 
             _controller.Synchronize(GameFlowStateId.Playing);
             Assert.IsFalse(_view.IsVisible);
+        }
+
+        [Test]
+        public void LateRegisteredSpawnService_IsBoundOnUpdate_AndTriggersGameOverOnce()
+        {
+            ServiceLocator.ClearAll();
+
+            var lateGo = new GameObject("LateJoinGameOverHolder");
+            GameObject lateOverlay = null;
+            GameObject lateTryAgainGo = null;
+            GameObject lateHomeGo = null;
+            GameObject lateReviveGo = null;
+
+            try
+            {
+                var lateView = lateGo.AddComponent<GameOverPanelView>();
+                lateOverlay = new GameObject("LateOverlay");
+                lateOverlay.SetActive(false);
+                lateTryAgainGo = new GameObject("LateBtn_TryAgain", typeof(Button));
+                lateHomeGo = new GameObject("LateBtn_Home", typeof(Button));
+                lateReviveGo = new GameObject("LateBtn_Revive", typeof(Button));
+
+                var lateTryAgain = lateTryAgainGo.GetComponent<Button>();
+                var lateHome = lateHomeGo.GetComponent<Button>();
+                var lateRevive = lateReviveGo.GetComponent<Button>();
+                lateView.ConfigureForTest(lateOverlay, lateTryAgain, lateHome, lateRevive);
+
+                var lateController = lateGo.AddComponent<GameOverPanelController>();
+                var lateFlow = new FakeGameFlowStateService { CurrentState = GameFlowStateId.Playing };
+                lateController.InitializeForTest(lateView, null, lateFlow, _adService, _finalizationService);
+
+                var lateSpawn = new FakeSpawnService();
+
+                // Trigger before registration & update: controller should not receive the event
+                lateSpawn.TriggerGameOver();
+                Assert.IsFalse(lateView.IsVisible);
+                Assert.AreEqual(0, lateFlow.ReceivedIntents.Count);
+
+                // Register spawn service into ServiceLocator (late registration)
+                ServiceLocator.Register<ISpawnService>(lateSpawn);
+
+                var updateMethod = typeof(GameOverPanelController).GetMethod("Update", BindingFlags.Instance | BindingFlags.NonPublic);
+                Assert.IsNotNull(updateMethod, "Update method must exist on GameOverPanelController");
+
+                // First tick: binds late
+                updateMethod.Invoke(lateController, null);
+
+                // Second tick: idempotent check, must not duplicate subscription
+                updateMethod.Invoke(lateController, null);
+
+                // Trigger game over now
+                lateSpawn.TriggerGameOver();
+
+                // Assert exactly one ReportGameOver intent and overlay visible
+                Assert.IsTrue(lateView.IsVisible);
+                Assert.AreEqual(1, lateFlow.ReceivedIntents.Count);
+                Assert.AreEqual(GameFlowIntent.ReportGameOver, lateFlow.ReceivedIntents[0]);
+            }
+            finally
+            {
+                ServiceLocator.ClearAll();
+                if (lateOverlay != null) UnityEngine.Object.DestroyImmediate(lateOverlay);
+                if (lateTryAgainGo != null) UnityEngine.Object.DestroyImmediate(lateTryAgainGo);
+                if (lateHomeGo != null) UnityEngine.Object.DestroyImmediate(lateHomeGo);
+                if (lateReviveGo != null) UnityEngine.Object.DestroyImmediate(lateReviveGo);
+                if (lateGo != null) UnityEngine.Object.DestroyImmediate(lateGo);
+            }
+        }
+
+        [Test]
+        public void GameOverPanelView_Show_ImmediatelyActivatesOverlayAndSetsDimmerAlpha_AndBlocksRaycasts()
+        {
+            var testOverlayGo = new GameObject("TestOverlay");
+            var testOverlayCg = testOverlayGo.AddComponent<CanvasGroup>();
+            var testDimmerGo = new GameObject("Dimmer_FullBleed");
+            testDimmerGo.transform.SetParent(testOverlayGo.transform);
+            var testDimmerImg = testDimmerGo.AddComponent<Image>();
+            testDimmerImg.color = new Color(0f, 0f, 0f, 0f);
+
+            var testCardGo = new GameObject("GameOverCard");
+            testCardGo.transform.SetParent(testOverlayGo.transform);
+            var testCardCg = testCardGo.AddComponent<CanvasGroup>();
+            var testCardTransition = testCardGo.AddComponent<BlockBlast.Features.UI.Animation.UIPanelTransitionView>();
+            testCardTransition.CanvasGroup = testCardCg;
+            testCardTransition.Panel = testCardGo.AddComponent<RectTransform>();
+            testCardTransition.ShowDelay = 1.0f;
+
+            var testViewGo = new GameObject("TestViewHolder");
+            var testView = testViewGo.AddComponent<GameOverPanelView>();
+            testView.ConfigureForTest(
+                testOverlayGo,
+                null,
+                null,
+                null,
+                testCardTransition,
+                testOverlayCg,
+                testDimmerImg);
+
+            try
+            {
+                testOverlayGo.SetActive(false);
+                testView.Show();
+
+                // Immediate overlay activation & dimmer shield
+                Assert.IsTrue(testOverlayGo.activeSelf, "Overlay root must be active immediately on Show");
+                Assert.AreEqual(1f, testOverlayCg.alpha, "Root CanvasGroup alpha must be 1 immediately");
+                Assert.IsTrue(testOverlayCg.blocksRaycasts, "Root CanvasGroup must block raycasts immediately");
+                Assert.AreEqual(0.45f, testDimmerImg.color.a, 0.001f, "Dimmer alpha must become visible immediately");
+
+                // Card transition initiated with non-interactable gate during delay
+                Assert.IsTrue(testCardGo.activeSelf, "Card GameObject must be active");
+                Assert.IsFalse(testCardCg.interactable, "Card CanvasGroup must be non-interactable during show delay");
+
+                // Hide resets dimmer and deactivates overlay
+                testView.Hide();
+                Assert.IsFalse(testOverlayGo.activeSelf, "Overlay root must be inactive on Hide");
+                Assert.AreEqual(0f, testDimmerImg.color.a, 0.001f, "Dimmer alpha must be 0 on Hide");
+                Assert.IsFalse(testOverlayCg.blocksRaycasts, "Root CanvasGroup must not block raycasts when hidden");
+            }
+            finally
+            {
+                testCardTransition.KillSequence();
+                UnityEngine.Object.DestroyImmediate(testViewGo);
+                UnityEngine.Object.DestroyImmediate(testOverlayGo);
+            }
         }
 
         private sealed class FakeSpawnService : ISpawnService

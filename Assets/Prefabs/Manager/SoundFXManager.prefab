@@ -145,11 +145,7 @@ MonoBehaviour:
   soundList:
   - name: Click
     sounds:
-    - {fileID: 8300000, guid: bd28e4ad56a80304f8e06a938e0f6b5e, type: 3}
-    - {fileID: 8300000, guid: 4b628b954352a044c8053dbc4ae52d26, type: 3}
-    - {fileID: 8300000, guid: 50cf2282d217cd844a6efdca11afac89, type: 3}
-    - {fileID: 8300000, guid: a790c930ce1084f478ac1a6e7585c2b0, type: 3}
-    - {fileID: 8300000, guid: 6c7c2b1ec7d03b5409bcca655a479f9d, type: 3}
+    - {fileID: 8300000, guid: 930238607d8ebd14480962e68841a9f6, type: 3}
   - name: BlockSpawn
     sounds: []
   - name: BlockPlace

@@ -38,6 +38,26 @@ namespace BlockBlast.Features.GameFlow.GameOver
             }
         }
 
+        private void Update()
+        {
+            if (_spawnService == null)
+            {
+                TryLateJoinSpawnService();
+            }
+        }
+
+        private void TryLateJoinSpawnService()
+        {
+            if (_spawnService != null || !ServiceLocator.TryGet<ISpawnService>(out var spawnService))
+            {
+                return;
+            }
+
+            _spawnService = spawnService;
+            _spawnService.OnNoMovesLeft -= HandleNoMovesLeft;
+            _spawnService.OnNoMovesLeft += HandleNoMovesLeft;
+        }
+
         public void InitializeForTest(
             GameOverPanelView panelView,
             ISpawnService spawnService,

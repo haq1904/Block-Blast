@@ -16,6 +16,9 @@ namespace BlockBlast.Features.UI.Animation
         [Tooltip("Optional animated RectTransform for scale transition. Defaults to this transform.")]
         [SerializeField] private RectTransform _panel;
 
+        [Tooltip("Optional delay in seconds before the show transition begins.")]
+        [SerializeField, Min(0f)] private float _showDelay;
+
         [Tooltip("Duration in seconds for the show (fade-in) transition.")]
         [SerializeField, Min(0.01f)] private float _showDuration = 0.18f;
 
@@ -40,6 +43,12 @@ namespace BlockBlast.Features.UI.Animation
         {
             get => _panel;
             set => _panel = value;
+        }
+
+        public float ShowDelay
+        {
+            get => _showDelay;
+            set => _showDelay = Mathf.Max(0f, value);
         }
 
         public float ShowDuration
@@ -137,14 +146,35 @@ namespace BlockBlast.Features.UI.Animation
             _sequence.SetTarget(gameObject);
             _sequence.SetLink(gameObject, LinkBehaviour.KillOnDisable);
 
+            if (_showDelay > 0f)
+            {
+                _sequence.AppendInterval(_showDelay);
+            }
+
             if (_canvasGroup != null)
             {
-                _sequence.Join(_canvasGroup.DOFade(1f, _showDuration).SetEase(Ease.OutQuad));
+                var fadeTween = _canvasGroup.DOFade(1f, _showDuration).SetEase(Ease.OutQuad);
+                if (_showDelay > 0f)
+                {
+                    _sequence.Append(fadeTween);
+                }
+                else
+                {
+                    _sequence.Join(fadeTween);
+                }
             }
 
             if (animateScale)
             {
-                _sequence.Join(_panel.DOScale(_initialScale, _showDuration).SetEase(Ease.OutBack));
+                var scaleTween = _panel.DOScale(_initialScale, _showDuration).SetEase(Ease.OutBack);
+                if (_canvasGroup == null && _showDelay > 0f)
+                {
+                    _sequence.Append(scaleTween);
+                }
+                else
+                {
+                    _sequence.Join(scaleTween);
+                }
             }
 
             _sequence.OnComplete(() =>

@@ -102,6 +102,11 @@ namespace BlockBlast.Features.GameFlow.Pause
                 return;
             }
 
+            if (ServiceLocator.TryGet<ISoundFXService>(out var sfx) && sfx != null)
+            {
+                sfx.PlaySound(SoundFXType.Click);
+            }
+
             Clicked?.Invoke();
         }
     }

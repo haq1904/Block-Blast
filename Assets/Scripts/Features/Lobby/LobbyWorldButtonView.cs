@@ -96,6 +96,11 @@ namespace BlockBlast.Features.Lobby
                 return;
             }
 
+            if (ServiceLocator.TryGet<ISoundFXService>(out var sfx) && sfx != null)
+            {
+                sfx.PlaySound(SoundFXType.Click);
+            }
+
             Clicked?.Invoke(_action);
         }
     }

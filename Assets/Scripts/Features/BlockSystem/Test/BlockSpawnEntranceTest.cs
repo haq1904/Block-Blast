@@ -73,6 +73,33 @@ public sealed class BlockSpawnEntranceTest
     }
 
     [Test]
+    public void Setup_MultipleBatchesWithSpawnEntrance_ConsistentlyLocksAndUnlocksInput()
+    {
+        int requestCount = 0;
+        Action lastCompletion = null;
+
+        controller.OnSpawnEntranceRequested += (_, _, onComplete) =>
+        {
+            requestCount++;
+            lastCompletion = onComplete;
+        };
+
+        // First batch
+        controller.Setup(CreateBlockModel(), Vector3.zero, 0, playSpawnEntrance: true);
+        Assert.AreEqual(1, requestCount);
+        Assert.IsFalse(controller.IsInteractionEnabled);
+        lastCompletion?.Invoke();
+        Assert.IsTrue(controller.IsInteractionEnabled);
+
+        // Subsequent batch (e.g. after clearing tray or revive)
+        controller.Setup(CreateBlockModel(), Vector3.right, 1, playSpawnEntrance: true);
+        Assert.AreEqual(2, requestCount);
+        Assert.IsFalse(controller.IsInteractionEnabled);
+        lastCompletion?.Invoke();
+        Assert.IsTrue(controller.IsInteractionEnabled);
+    }
+
+    [Test]
     public void SpawnEntranceOrder_UsesCenterThenLeftThenRight()
     {
         MethodInfo orderMethod = typeof(BlockView).GetMethod(

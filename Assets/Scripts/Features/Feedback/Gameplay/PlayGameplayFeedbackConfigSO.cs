@@ -24,24 +24,30 @@ namespace BlockBlast.Features.Feedback.Gameplay
         [Tooltip("Feedback cue when no moves remain (game over).")]
         [SerializeField] private FeedbackCueSO _gameOverCue;
 
+        [Tooltip("Feedback cue when the board is completely cleared (all clear).")]
+        [SerializeField] private FeedbackCueSO _allClearCue;
+
         public FeedbackCueSO BlockPlacedCue => _blockPlacedCue;
         public FeedbackCueSO SingleLineClearCue => _singleLineClearCue;
         public FeedbackCueSO MultiLineClearCue => _multiLineClearCue;
         public int MultiLineMinimum => _multiLineMinimum;
         public FeedbackCueSO GameOverCue => _gameOverCue;
+        public FeedbackCueSO AllClearCue => _allClearCue;
 
         public void ConfigureForTest(
             FeedbackCueSO blockPlacedCue,
             FeedbackCueSO singleLineClearCue,
             FeedbackCueSO multiLineClearCue,
             int multiLineMinimum,
-            FeedbackCueSO gameOverCue)
+            FeedbackCueSO gameOverCue,
+            FeedbackCueSO allClearCue = null)
         {
             _blockPlacedCue = blockPlacedCue;
             _singleLineClearCue = singleLineClearCue;
             _multiLineClearCue = multiLineClearCue;
             _multiLineMinimum = Mathf.Max(2, multiLineMinimum);
             _gameOverCue = gameOverCue;
+            _allClearCue = allClearCue;
         }
     }
 }

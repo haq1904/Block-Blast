@@ -1,4 +1,3 @@
-using BlockBlast.Features.ScoreSystem;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -12,6 +11,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
         private GameObject _worldGroup;
         private GameObject _lobbyGroup;
         private GameObject _playGroup;
+        private WorldVisualManager _visualManager;
 
         [SetUp]
         public void SetUp()
@@ -28,7 +28,9 @@ namespace BlockBlast.Features.WorldCustomization.Test
             _playGroup = new GameObject("PlayObjects");
             _playGroup.transform.SetParent(_rootGo.transform);
 
-            _root.ConfigureForTest("test_world", _worldGroup, _lobbyGroup, _playGroup);
+            _visualManager = _rootGo.AddComponent<WorldVisualManager>();
+
+            _root.ConfigureForTest("test_world", _worldGroup, _lobbyGroup, _playGroup, _visualManager);
         }
 
         [TearDown]
@@ -74,7 +76,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
         [Test]
         public void TrySetPresentation_WithNullGroup_ReturnsFalse()
         {
-            _root.ConfigureForTest("test_world", null, _lobbyGroup, _playGroup);
+            _root.ConfigureForTest("test_world", null, _lobbyGroup, _playGroup, _visualManager);
 
             bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndLobby, out var error);
 
@@ -96,48 +98,36 @@ namespace BlockBlast.Features.WorldCustomization.Test
         }
 
         [Test]
-        public void TrySetPresentation_WorldAndPlay_WithoutScoreView_ReturnsFalse()
+        public void TrySetPresentation_WithoutVisualManager_ReturnsFalse()
         {
-            bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndPlay, out var error);
-
-            Assert.IsFalse(success);
-            Assert.IsNotNull(error);
-            StringAssert.Contains("missing WorldScoreView", error);
-        }
-
-        [Test]
-        public void TrySetPresentation_WorldAndPlay_WithScoreViewNotUnderPlayObjects_ReturnsFalse()
-        {
-            var scoreView = CreateValidScoreView(_worldGroup);
-            _root.ScoreView = scoreView;
+            if (_visualManager != null)
+            {
+                Object.DestroyImmediate(_visualManager);
+            }
+            _root.ConfigureForTest("test_world", _worldGroup, _lobbyGroup, _playGroup, null);
 
             bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndPlay, out var error);
 
             Assert.IsFalse(success);
             Assert.IsNotNull(error);
-            StringAssert.Contains("must be a child of PlayObjects", error);
+            StringAssert.Contains("missing IWorldVisualManager", error);
         }
 
         [Test]
-        public void TrySetPresentation_WorldAndPlay_WithUnassignedScoreView_ReturnsFalse()
+        public void TrySetPresentation_WorldAndPlay_WhenNotReady_ReturnsFalse()
         {
-            var viewGo = new GameObject("ScorePanel");
-            viewGo.transform.SetParent(_playGroup.transform);
-            var view = viewGo.AddComponent<WorldScoreView>();
-            _root.ScoreView = view;
-
+            // _visualManager has no score view configured yet, so not ready
             bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndPlay, out var error);
 
             Assert.IsFalse(success);
             Assert.IsNotNull(error);
-            StringAssert.Contains("readiness", error);
         }
 
         [Test]
-        public void TrySetPresentation_WorldAndPlay_WithValidScoreView_Succeeds()
+        public void TrySetPresentation_WorldAndPlay_WhenReady_Succeeds()
         {
             var scoreView = CreateValidScoreView(_playGroup);
-            _root.ScoreView = scoreView;
+            _visualManager.ConfigureForTest(scoreView: scoreView);
 
             bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndPlay, out var error);
 
@@ -148,11 +138,42 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.IsTrue(_playGroup.activeSelf);
         }
 
-        private WorldScoreView CreateValidScoreView(GameObject parent)
+        [Test]
+        public void TrySetPresentation_WorldAndLobby_WhenReady_Succeeds()
+        {
+            var receiver = CreateConfiguredReceiver(_lobbyGroup);
+            var fogGo = new GameObject("TransitionVFX");
+            fogGo.transform.SetParent(_worldGroup.transform);
+            var fogView = fogGo.AddComponent<BlockBlast.Features.GameFlow.Play.PlayTableFogTransitionView>();
+            var fogController = fogGo.AddComponent<BlockBlast.Features.GameFlow.Play.WorldPlayTransitionVfxController>();
+            fogController.View = fogView;
+
+            _visualManager.ConfigureForTest(visualReceiver: receiver, fogController: fogController);
+
+            bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndLobby, out var error);
+
+            Assert.IsTrue(success);
+            Assert.IsNull(error);
+            Assert.IsTrue(_worldGroup.activeSelf);
+            Assert.IsTrue(_lobbyGroup.activeSelf);
+            Assert.IsFalse(_playGroup.activeSelf);
+        }
+
+        [Test]
+        public void SetPresentation_WhenDestroyed_DoesNotThrow()
+        {
+            var targetRoot = _root;
+            Object.DestroyImmediate(_rootGo);
+            _rootGo = null;
+
+            Assert.DoesNotThrow(() => targetRoot.SetPresentation(WorldContentPresentation.WorldAndLobby));
+        }
+
+        private BlockBlast.Features.ScoreSystem.WorldScoreView CreateValidScoreView(GameObject parent)
         {
             var viewGo = new GameObject("ScorePanel") { hideFlags = HideFlags.HideAndDontSave };
             viewGo.transform.SetParent(parent.transform);
-            var view = viewGo.AddComponent<WorldScoreView>();
+            var view = viewGo.AddComponent<BlockBlast.Features.ScoreSystem.WorldScoreView>();
 
             var textGo = new GameObject("ScoreText") { hideFlags = HideFlags.HideAndDontSave };
             textGo.transform.SetParent(viewGo.transform);
@@ -164,51 +185,6 @@ namespace BlockBlast.Features.WorldCustomization.Test
             var bestTmp = bestTextGo.AddComponent<TMPro.TextMeshPro>();
             view.BestScoreText = bestTmp;
             return view;
-        }
-
-        [Test]
-        public void TrySetPresentation_WorldAndLobby_WithoutReceiver_ReturnsFalse()
-        {
-            bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndLobby, out var error);
-
-            Assert.IsFalse(success);
-            Assert.IsNotNull(error);
-            StringAssert.Contains("missing LobbyWorldVisualSignalReceiver", error);
-        }
-
-        [Test]
-        public void TrySetPresentation_WorldAndLobby_WithoutFog_ReturnsFalse()
-        {
-            var receiver = CreateConfiguredReceiver(_lobbyGroup);
-            _root.VisualReceiver = receiver;
-
-            bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndLobby, out var error);
-
-            Assert.IsFalse(success);
-            Assert.IsNotNull(error);
-            StringAssert.Contains("missing WorldPlayTransitionVfxController", error);
-        }
-
-        [Test]
-        public void TrySetPresentation_WorldAndLobby_WithReceiverAndFog_Succeeds()
-        {
-            var receiver = CreateConfiguredReceiver(_lobbyGroup);
-            _root.VisualReceiver = receiver;
-
-            var fogGo = new GameObject("TransitionVFX");
-            fogGo.transform.SetParent(_worldGroup.transform);
-            var fogView = fogGo.AddComponent<BlockBlast.Features.GameFlow.Play.PlayTableFogTransitionView>();
-            var fogController = fogGo.AddComponent<BlockBlast.Features.GameFlow.Play.WorldPlayTransitionVfxController>();
-            fogController.View = fogView;
-            _root.FogController = fogController;
-
-            bool success = _root.TrySetPresentation(WorldContentPresentation.WorldAndLobby, out var error);
-
-            Assert.IsTrue(success);
-            Assert.IsNull(error);
-            Assert.IsTrue(_worldGroup.activeSelf);
-            Assert.IsTrue(_lobbyGroup.activeSelf);
-            Assert.IsFalse(_playGroup.activeSelf);
         }
 
         private BlockBlast.Features.Lobby.LobbyWorldVisualSignalReceiver CreateConfiguredReceiver(GameObject parent)
@@ -250,16 +226,6 @@ namespace BlockBlast.Features.WorldCustomization.Test
         {
             public bool TryRegisterVisualReceiver(BlockBlast.Features.Lobby.ILobbyWorldVisualSignalReceiver receiver) => true;
             public void UnregisterVisualReceiver(BlockBlast.Features.Lobby.ILobbyWorldVisualSignalReceiver receiver) { }
-        }
-
-        [Test]
-        public void SetPresentation_WhenDestroyed_DoesNotThrow()
-        {
-            var targetRoot = _root;
-            Object.DestroyImmediate(_rootGo);
-            _rootGo = null;
-
-            Assert.DoesNotThrow(() => targetRoot.SetPresentation(WorldContentPresentation.WorldAndLobby));
         }
     }
 }

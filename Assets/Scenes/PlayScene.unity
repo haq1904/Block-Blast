@@ -279,6 +279,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIPanelTransitionView
   _canvasGroup: {fileID: 80569519}
   _panel: {fileID: 80569518}
+  _showDelay: 0
   _showDuration: 0.18
   _hideDuration: 0.14
   _hiddenScale: 1
@@ -1524,6 +1525,7 @@ GameObject:
   - component: {fileID: 489421130}
   - component: {fileID: 489421129}
   - component: {fileID: 489421128}
+  - component: {fileID: 489421131}
   m_Layer: 0
   m_Name: Button_Close
   m_TagString: Untagged
@@ -1632,6 +1634,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 489421126}
   m_CullTransparentMesh: 1
+--- !u!114 &489421131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489421126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 489421128}
 --- !u!1 &496903195
 GameObject:
   m_ObjectHideFlags: 0
@@ -1643,7 +1658,6 @@ GameObject:
   - component: {fileID: 496903196}
   - component: {fileID: 496903197}
   - component: {fileID: 496903198}
-  - component: {fileID: 496903199}
   m_Layer: 0
   m_Name: GameOverOverlay
   m_TagString: Untagged
@@ -1697,27 +1711,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.GameFlow.GameOver.GameOverPanelView
   _overlayRoot: {fileID: 496903195}
-  _transitionView: {fileID: 496903199}
+  _overlayCanvasGroup: {fileID: 496903197}
+  _dimmerImage: {fileID: 826672385}
+  _dimmerVisibleAlpha: 0.45
+  _transitionView: {fileID: 1552793412}
   _tryAgainButton: {fileID: 1222957746}
   _homeButton: {fileID: 665295524}
   _reviveButton: {fileID: 1888000005}
---- !u!114 &496903199
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 496903195}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2159f7dd6b199f54f824a566c406d012, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIPanelTransitionView
-  _canvasGroup: {fileID: 496903197}
-  _panel: {fileID: 496903196}
-  _showDuration: 0.18
-  _hideDuration: 0.14
-  _hiddenScale: 1
 --- !u!1 &538465568
 GameObject:
   m_ObjectHideFlags: 0
@@ -2276,7 +2276,7 @@ RectTransform:
   m_GameObject: {fileID: 648410658}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 496903196}
@@ -2327,6 +2327,7 @@ GameObject:
   - component: {fileID: 665295526}
   - component: {fileID: 665295525}
   - component: {fileID: 665295524}
+  - component: {fileID: 665295527}
   m_Layer: 0
   m_Name: Button_Home
   m_TagString: Untagged
@@ -2437,6 +2438,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 665295522}
   m_CullTransparentMesh: 1
+--- !u!114 &665295527
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665295522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 665295524}
 --- !u!1 &680521956
 GameObject:
   m_ObjectHideFlags: 0
@@ -3049,7 +3063,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.45}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3687,6 +3701,7 @@ GameObject:
   - component: {fileID: 1222957748}
   - component: {fileID: 1222957747}
   - component: {fileID: 1222957746}
+  - component: {fileID: 1222957749}
   m_Layer: 0
   m_Name: Button_TryAgain
   m_TagString: Untagged
@@ -3797,6 +3812,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1222957744}
   m_CullTransparentMesh: 1
+--- !u!114 &1222957749
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222957744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 1222957746}
 --- !u!1 &1255936384
 GameObject:
   m_ObjectHideFlags: 0
@@ -3809,6 +3837,7 @@ GameObject:
   - component: {fileID: 1255936388}
   - component: {fileID: 1255936387}
   - component: {fileID: 1255936386}
+  - component: {fileID: 1255936389}
   m_Layer: 0
   m_Name: Button_Restart
   m_TagString: Untagged
@@ -3918,6 +3947,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1255936384}
   m_CullTransparentMesh: 1
+--- !u!114 &1255936389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255936384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 1255936386}
 --- !u!1 &1276990981
 GameObject:
   m_ObjectHideFlags: 0
@@ -4113,6 +4155,7 @@ GameObject:
   - component: {fileID: 1541729951}
   - component: {fileID: 1541729950}
   - component: {fileID: 1541729949}
+  - component: {fileID: 1541729952}
   m_Layer: 0
   m_Name: Button_Home
   m_TagString: Untagged
@@ -4224,6 +4267,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1541729947}
   m_CullTransparentMesh: 1
+--- !u!114 &1541729952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541729947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 1541729949}
 --- !u!1 &1552793407
 GameObject:
   m_ObjectHideFlags: 0
@@ -4235,6 +4291,8 @@ GameObject:
   - component: {fileID: 1552793408}
   - component: {fileID: 1552793410}
   - component: {fileID: 1552793409}
+  - component: {fileID: 1552793411}
+  - component: {fileID: 1552793412}
   m_Layer: 0
   m_Name: GameOverCard
   m_TagString: Untagged
@@ -4307,6 +4365,36 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1552793407}
   m_CullTransparentMesh: 1
+--- !u!225 &1552793411
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552793407}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
+--- !u!114 &1552793412
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1552793407}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2159f7dd6b199f54f824a566c406d012, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIPanelTransitionView
+  _canvasGroup: {fileID: 1552793411}
+  _panel: {fileID: 1552793408}
+  _showDelay: 1
+  _showDuration: 0.18
+  _hideDuration: 0.14
+  _hiddenScale: 1
 --- !u!1 &1561149585
 GameObject:
   m_ObjectHideFlags: 0
@@ -4443,6 +4531,7 @@ GameObject:
   - component: {fileID: 1611557388}
   - component: {fileID: 1611557387}
   - component: {fileID: 1611557386}
+  - component: {fileID: 1611557389}
   m_Layer: 0
   m_Name: Button_Continue
   m_TagString: Untagged
@@ -4552,6 +4641,19 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1611557384}
   m_CullTransparentMesh: 1
+--- !u!114 &1611557389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611557384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 1611557386}
 --- !u!1 &1616436779
 GameObject:
   m_ObjectHideFlags: 0
@@ -4984,6 +5086,7 @@ GameObject:
   - component: {fileID: 1888000003}
   - component: {fileID: 1888000004}
   - component: {fileID: 1888000005}
+  - component: {fileID: 1888000010}
   m_Layer: 0
   m_Name: Button_Revive
   m_TagString: Untagged
@@ -5230,6 +5333,19 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &1888000010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4272429af50899042afcb6703e6170d7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
+  _button: {fileID: 1888000005}
 --- !u!1 &1967691571
 GameObject:
   m_ObjectHideFlags: 0

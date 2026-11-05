@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 
 namespace BlockBlast.Features.UI.Animation
 {
-    public sealed class UIButtonFeedbackView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler, IPointerClickHandler
+    public sealed class UIButtonFeedbackView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
         [SerializeField] private RectTransform _target;
         [SerializeField, Range(.8f, 1f)] private float _pressedScale = .96f;
@@ -21,14 +21,6 @@ namespace BlockBlast.Features.UI.Animation
         public void OnPointerDown(PointerEventData eventData) => TweenTo(_initialScale * _pressedScale);
         public void OnPointerUp(PointerEventData eventData) => TweenTo(_initialScale);
         public void OnPointerExit(PointerEventData eventData) => TweenTo(_initialScale);
-
-        public void OnPointerClick(PointerEventData eventData)
-        {
-            if (ServiceLocator.TryGet<ISoundFXService>(out var soundFXService) && soundFXService != null)
-            {
-                soundFXService.PlaySound(SoundFXType.Click);
-            }
-        }
 
         private void OnDisable()
         {

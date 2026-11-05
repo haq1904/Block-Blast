@@ -11,7 +11,16 @@ namespace BlockBlast.Features.GameFlow.GameOver
         [Tooltip("The root overlay GameObject toggled when game over opens or closes.")]
         [SerializeField] private GameObject _overlayRoot;
 
-        [Tooltip("Optional panel transition view handling animated fade-in.")]
+        [Tooltip("Root CanvasGroup managing full-bleed blocking and raycasts.")]
+        [SerializeField] private CanvasGroup _overlayCanvasGroup;
+
+        [Tooltip("Full-bleed dimmer image covering the screen.")]
+        [SerializeField] private Image _dimmerImage;
+
+        [Tooltip("Visible alpha for the full-bleed dimmer when game over is shown.")]
+        [SerializeField, Range(0f, 1f)] private float _dimmerVisibleAlpha = 0.45f;
+
+        [Tooltip("Panel transition view on GameOverCard handling delayed animated fade-in.")]
         [SerializeField] private UIPanelTransitionView _transitionView;
 
         [Tooltip("Button requesting retry/restart under loading screen.")]
@@ -29,6 +38,9 @@ namespace BlockBlast.Features.GameFlow.GameOver
 
         public bool IsVisible => _overlayRoot != null && _overlayRoot.activeSelf;
         public Button ReviveButton => _reviveButton;
+        public CanvasGroup OverlayCanvasGroup => _overlayCanvasGroup;
+        public Image DimmerImage => _dimmerImage;
+        public float DimmerVisibleAlpha => _dimmerVisibleAlpha;
 
         public UIPanelTransitionView TransitionView
         {
@@ -42,9 +54,29 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 _overlayRoot = gameObject;
             }
+            if (_overlayCanvasGroup == null && _overlayRoot != null)
+            {
+                _overlayCanvasGroup = _overlayRoot.GetComponent<CanvasGroup>();
+            }
+            if (_dimmerImage == null && _overlayRoot != null)
+            {
+                var dimmerTransform = _overlayRoot.transform.Find("Dimmer_FullBleed");
+                if (dimmerTransform != null)
+                {
+                    _dimmerImage = dimmerTransform.GetComponent<Image>();
+                }
+            }
             if (_transitionView == null && _overlayRoot != null)
             {
-                _transitionView = _overlayRoot.GetComponent<UIPanelTransitionView>();
+                var card = _overlayRoot.transform.Find("SafeArea_GameOver/GameOverCard");
+                if (card == null)
+                {
+                    card = _overlayRoot.transform.Find("GameOverCard");
+                }
+                if (card != null)
+                {
+                    _transitionView = card.GetComponent<UIPanelTransitionView>();
+                }
             }
         }
 
@@ -85,25 +117,40 @@ namespace BlockBlast.Features.GameFlow.GameOver
             Button tryAgainButton,
             Button homeButton,
             Button reviveButton = null,
-            UIPanelTransitionView transitionView = null)
+            UIPanelTransitionView transitionView = null,
+            CanvasGroup overlayCanvasGroup = null,
+            Image dimmerImage = null)
         {
             _overlayRoot = overlayRoot;
             _tryAgainButton = tryAgainButton;
             _homeButton = homeButton;
             _reviveButton = reviveButton;
             _transitionView = transitionView;
+            _overlayCanvasGroup = overlayCanvasGroup;
+            _dimmerImage = dimmerImage;
         }
 
         public void Show()
         {
+            if (_overlayRoot != null)
+            {
+                _overlayRoot.SetActive(true);
+            }
+
+            if (_overlayCanvasGroup != null)
+            {
+                _overlayCanvasGroup.alpha = 1f;
+                _overlayCanvasGroup.interactable = true;
+                _overlayCanvasGroup.blocksRaycasts = true;
+            }
+
+            SetDimmerAlpha(_dimmerVisibleAlpha);
+
             if (_transitionView != null)
             {
                 _transitionView.Show();
             }
-            else if (_overlayRoot != null)
-            {
-                _overlayRoot.SetActive(true);
-            }
+
             SetActionsInteractable(true);
         }
 
@@ -113,9 +160,28 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 _transitionView.SetImmediate(false);
             }
-            else if (_overlayRoot != null)
+
+            SetDimmerAlpha(0f);
+
+            if (_overlayCanvasGroup != null)
+            {
+                _overlayCanvasGroup.interactable = false;
+                _overlayCanvasGroup.blocksRaycasts = false;
+            }
+
+            if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(false);
+            }
+        }
+
+        private void SetDimmerAlpha(float alpha)
+        {
+            if (_dimmerImage != null)
+            {
+                Color c = _dimmerImage.color;
+                c.a = alpha;
+                _dimmerImage.color = c;
             }
         }
 

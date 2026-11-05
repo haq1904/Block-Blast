@@ -1,8 +1,4 @@
 using System;
-using System.Collections.Generic;
-using BlockBlast.Features.GameFlow.Play;
-using BlockBlast.Features.Lobby;
-using BlockBlast.Features.ScoreSystem;
 using UnityEngine;
 
 namespace BlockBlast.Features.WorldCustomization
@@ -14,11 +10,7 @@ namespace BlockBlast.Features.WorldCustomization
         [SerializeField] private GameObject _worldObjects;
         [SerializeField] private GameObject _lobbyObjects;
         [SerializeField] private GameObject _playObjects;
-        [SerializeField] private LobbyWorldVisualSignalReceiver _visualReceiver;
-        [SerializeField] private WorldPlayTransitionVfxController _fogController;
-        [SerializeField] private WorldScoreView _scoreView;
-
-        private readonly List<IWorldGameplayReactor> _playReactors = new List<IWorldGameplayReactor>();
+        [SerializeField] private WorldVisualManager _visualManager;
 
         public string WorldId => _worldId;
         public WorldContentPresentation CurrentPresentation { get; private set; } = WorldContentPresentation.None;
@@ -26,64 +18,17 @@ namespace BlockBlast.Features.WorldCustomization
         public GameObject LobbyObjects => _lobbyObjects;
         public GameObject PlayObjects => _playObjects;
 
-        public LobbyWorldVisualSignalReceiver VisualReceiver
-        {
-            get => _visualReceiver;
-            set => _visualReceiver = value;
-        }
-
-        public WorldPlayTransitionVfxController FogController
+        public IWorldVisualManager VisualManager
         {
             get
             {
-                if (_fogController == null) RefreshCachedComponents();
-                return _fogController;
+                if (_visualManager == null)
+                {
+                    _visualManager = GetComponentInChildren<WorldVisualManager>(true);
+                }
+                return _visualManager;
             }
-            set => _fogController = value;
-        }
-
-        public ILobbyWorldVisualSignalReceiver LobbyVisualReceiver
-        {
-            get
-            {
-                if (_visualReceiver == null) RefreshCachedComponents();
-                return _visualReceiver;
-            }
-        }
-
-        public IWorldScorePresentation ScorePresentation
-        {
-            get
-            {
-                if (_scoreView == null) RefreshCachedComponents();
-                return _scoreView;
-            }
-        }
-
-        public WorldScoreView ScoreView
-        {
-            get => _scoreView;
-            set => _scoreView = value;
-        }
-
-        public IReadOnlyList<IWorldGameplayReactor> PlayReactors
-        {
-            get
-            {
-                if (_playReactors.Count == 0) RefreshCachedComponents();
-                return _playReactors;
-            }
-        }
-
-        private void Awake()
-        {
-            SetPresentation(WorldContentPresentation.None);
-            RefreshCachedComponents();
-        }
-
-        private void OnEnable()
-        {
-            RefreshCachedComponents();
+            set => _visualManager = value as WorldVisualManager;
         }
 
         public void ConfigureForTest(
@@ -91,59 +36,18 @@ namespace BlockBlast.Features.WorldCustomization
             GameObject worldObjects,
             GameObject lobbyObjects,
             GameObject playObjects,
-            LobbyWorldVisualSignalReceiver visualReceiver = null,
-            WorldPlayTransitionVfxController fogController = null,
-            WorldScoreView scoreView = null)
+            WorldVisualManager visualManager = null)
         {
             _worldId = worldId;
             _worldObjects = worldObjects;
             _lobbyObjects = lobbyObjects;
             _playObjects = playObjects;
-            _visualReceiver = visualReceiver;
-            _fogController = fogController;
-            _scoreView = scoreView;
-            RefreshCachedComponents();
+            _visualManager = visualManager;
         }
 
-        public void RefreshCachedComponents()
+        private void Awake()
         {
-            if (this == null)
-            {
-                return;
-            }
-
-            _playReactors.Clear();
-            if (_playObjects != null)
-            {
-                var reactors = _playObjects.GetComponentsInChildren<IWorldGameplayReactor>(true);
-                if (reactors != null)
-                {
-                    _playReactors.AddRange(reactors);
-                }
-            }
-            if (_worldObjects != null)
-            {
-                var reactors = _worldObjects.GetComponentsInChildren<IWorldGameplayReactor>(true);
-                if (reactors != null)
-                {
-                    _playReactors.AddRange(reactors);
-                }
-            }
-
-            if (_visualReceiver == null && _lobbyObjects != null)
-            {
-                _visualReceiver = _lobbyObjects.GetComponentInChildren<LobbyWorldVisualSignalReceiver>(true);
-            }
-
-            if (_fogController == null && _worldObjects != null)
-            {
-                _fogController = _worldObjects.GetComponentInChildren<WorldPlayTransitionVfxController>(true);
-            }
-
-            if (_scoreView == null && _playObjects != null)
-            {
-                _scoreView = _playObjects.GetComponentInChildren<WorldScoreView>(true);
-            }
+            SetPresentation(WorldContentPresentation.None);
         }
 
         public bool TrySetPresentation(WorldContentPresentation presentation, out string error)
@@ -160,91 +64,30 @@ namespace BlockBlast.Features.WorldCustomization
                 return false;
             }
 
-            if (presentation == WorldContentPresentation.WorldAndLobby)
+            var vm = VisualManager;
+            if (vm == null)
             {
-                if (_visualReceiver == null || _fogController == null)
-                {
-                    RefreshCachedComponents();
-                }
-
-                if (_visualReceiver == null)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldContentSceneRoot missing LobbyWorldVisualSignalReceiver for WorldAndLobby presentation.";
-                    return false;
-                }
-
-                if (_fogController == null)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldContentSceneRoot missing WorldPlayTransitionVfxController under WorldObjects.";
-                    return false;
-                }
-
-                SetPresentation(presentation);
-
-                if (!_visualReceiver.IsReady)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "LobbyWorldVisualSignalReceiver failed to become ready for WorldAndLobby presentation.";
-                    return false;
-                }
-
-                if (!_fogController.IsReady)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldPlayTransitionVfxController failed to become ready for WorldAndLobby presentation.";
-                    return false;
-                }
-
-                error = null;
-                return true;
+                SetPresentation(WorldContentPresentation.None);
+                error = "WorldContentSceneRoot missing IWorldVisualManager.";
+                return false;
             }
 
-            if (presentation == WorldContentPresentation.WorldAndPlay)
-            {
-                if (_scoreView == null)
-                {
-                    RefreshCachedComponents();
-                }
-
-                if (_scoreView == null)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldContentSceneRoot missing WorldScoreView for WorldAndPlay presentation.";
-                    return false;
-                }
-
-                if (_playObjects != null && !_scoreView.transform.IsChildOf(_playObjects.transform))
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldContentSceneRoot WorldScoreView must be a child of PlayObjects.";
-                    return false;
-                }
-
-                if (!_scoreView.IsReady)
-                {
-                    SetPresentation(WorldContentPresentation.None);
-                    error = "WorldContentSceneRoot WorldScoreView failed readiness check.";
-                    return false;
-                }
-
-                SetPresentation(presentation);
-                error = null;
-                return true;
-            }
-
+            // Activate presentation game objects first so child components become active and register/enable
             SetPresentation(presentation);
+
+            if (!vm.TrySetPresentation(presentation, out error))
+            {
+                SetPresentation(WorldContentPresentation.None);
+                return false;
+            }
+
             error = null;
             return true;
         }
 
         public void SetPresentation(WorldContentPresentation presentation)
         {
-            if (this == null)
-            {
-                return;
-            }
+            if (this == null) return;
 
             CurrentPresentation = presentation;
 
@@ -264,6 +107,7 @@ namespace BlockBlast.Features.WorldCustomization
 
                 case WorldContentPresentation.None:
                 default:
+                    VisualManager?.ResetPresentation();
                     if (_worldObjects != null) _worldObjects.SetActive(false);
                     if (_lobbyObjects != null) _lobbyObjects.SetActive(false);
                     if (_playObjects != null) _playObjects.SetActive(false);

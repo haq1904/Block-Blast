@@ -40,17 +40,17 @@ public class BlockView : MonoBehaviour
     [Tooltip("Duration of the decisive slam down animation when placing a block on the grid.")]
     [SerializeField] private float placeDuration = 0.08f;
 
-    [Header("Initial Spawn Entrance")]
-    [Tooltip("Delay before the first tray batch starts rising after PlayScene becomes active.")]
+    [Header("Spawn Entrance")]
+    [Tooltip("Delay before each newly spawned tray batch starts rising into the tray.")]
     [SerializeField, Min(0f)] private float spawnEntranceDelay = 0.45f;
 
     [Tooltip("Additional delay between the center, left, and right tray shapes.")]
     [SerializeField, Min(0f)] private float spawnEntranceStagger = 0.08f;
 
-    [Tooltip("World-space distance below the tray from which each initial shape rises.")]
+    [Tooltip("World-space distance below the tray from which each spawned shape rises.")]
     [SerializeField, Min(0f)] private float spawnEntranceRiseDistance = 1.25f;
 
-    [Tooltip("Duration of the upward motion for each initial shape.")]
+    [Tooltip("Duration of the upward motion for each spawned shape.")]
     [SerializeField, Min(0.01f)] private float spawnEntranceRiseDuration = 0.38f;
 
     [Tooltip("Duration of the final scale settle after each shape reaches the tray.")]

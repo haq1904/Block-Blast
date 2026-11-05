@@ -15,9 +15,7 @@ namespace BlockBlast.Features.WorldCustomization
     {
         string WorldId { get; }
         WorldContentPresentation CurrentPresentation { get; }
-        IReadOnlyList<IWorldGameplayReactor> PlayReactors { get; }
-        ILobbyWorldVisualSignalReceiver LobbyVisualReceiver { get; }
-        IWorldScorePresentation ScorePresentation { get; }
+        IWorldVisualManager VisualManager { get; }
         bool TrySetPresentation(WorldContentPresentation presentation, out string error);
     }
 }

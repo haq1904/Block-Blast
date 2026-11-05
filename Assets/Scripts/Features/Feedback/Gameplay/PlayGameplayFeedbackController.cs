@@ -16,6 +16,33 @@ namespace BlockBlast.Features.Feedback.Gameplay
         [Header("Scene References")]
         [SerializeField] private GridView _gridView;
 
+        private readonly struct ClearPresentation
+        {
+            public readonly int TotalLines;
+            public readonly Vector3 Origin;
+
+            public ClearPresentation(int totalLines, Vector3 origin)
+            {
+                TotalLines = totalLines;
+                Origin = origin;
+            }
+        }
+
+        private readonly struct ClearResolution
+        {
+            public readonly int TotalLinesCleared;
+            public readonly bool IsAllClear;
+
+            public ClearResolution(int totalLinesCleared, bool isAllClear)
+            {
+                TotalLinesCleared = totalLinesCleared;
+                IsAllClear = isAllClear;
+            }
+        }
+
+        private readonly Queue<ClearPresentation> _pendingClearPresentations = new Queue<ClearPresentation>();
+        private readonly Queue<ClearResolution> _pendingClearResolutions = new Queue<ClearResolution>();
+
         private IGridService _gridService;
         private ISpawnService _spawnService;
         private FeedbackCuePlayer _feedbackPlayer;
@@ -44,7 +71,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
 
                 if (_gridView == null)
                 {
-                    _gridView = FindFirstObjectByType<GridView>();
+                    _gridView = FindAnyObjectByType<GridView>();
                 }
 
                 SubscribeEvents();
@@ -55,6 +82,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
         private void OnDestroy()
         {
             UnsubscribeEvents();
+            ClearPendingClearFeedback();
         }
 
         public void InitializeForTest(
@@ -65,6 +93,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
             GridView gridView = null)
         {
             UnsubscribeEvents();
+            ClearPendingClearFeedback();
 
             _config = config;
             _feedbackPlayer = feedbackPlayer;
@@ -140,7 +169,11 @@ namespace BlockBlast.Features.Feedback.Gameplay
             if (totalLinesCleared == 0)
             {
                 _feedbackPlayer.TryPlay(_config.BlockPlacedCue, _lastPlacedWorldCenter);
+                return;
             }
+
+            _pendingClearResolutions.Enqueue(new ClearResolution(totalLinesCleared, isAllClear));
+            DispatchReadyClearFeedback();
         }
 
         private void HandleLineClearPresentation(int totalLines, Vector3 origin)
@@ -150,11 +183,36 @@ namespace BlockBlast.Features.Feedback.Gameplay
                 return;
             }
 
-            FeedbackCueSO targetCue = totalLines >= _config.MultiLineMinimum
-                ? _config.MultiLineClearCue
-                : _config.SingleLineClearCue;
+            _pendingClearPresentations.Enqueue(new ClearPresentation(totalLines, origin));
+            DispatchReadyClearFeedback();
+        }
 
-            _feedbackPlayer.TryPlay(targetCue, origin);
+        private void DispatchReadyClearFeedback()
+        {
+            if (_config == null || _feedbackPlayer == null)
+            {
+                return;
+            }
+
+            while (_pendingClearPresentations.Count > 0 && _pendingClearResolutions.Count > 0)
+            {
+                ClearPresentation presentation = _pendingClearPresentations.Dequeue();
+                ClearResolution resolution = _pendingClearResolutions.Dequeue();
+
+                FeedbackCueSO targetCue = resolution.IsAllClear
+                    ? _config.AllClearCue
+                    : resolution.TotalLinesCleared >= _config.MultiLineMinimum
+                        ? _config.MultiLineClearCue
+                        : _config.SingleLineClearCue;
+
+                _feedbackPlayer.TryPlay(targetCue, presentation.Origin);
+            }
+        }
+
+        private void ClearPendingClearFeedback()
+        {
+            _pendingClearPresentations.Clear();
+            _pendingClearResolutions.Clear();
         }
 
         private void HandleNoMovesLeft()

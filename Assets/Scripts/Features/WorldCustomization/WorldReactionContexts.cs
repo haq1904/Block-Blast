@@ -56,4 +56,28 @@ namespace BlockBlast.Features.WorldCustomization
             OccupancyRatio = occupancyRatio;
         }
     }
+
+    public readonly struct WorldScoreSnapshot
+    {
+        public int CurrentScore { get; }
+        public int RunStartHighScore { get; }
+
+        public WorldScoreSnapshot(int currentScore, int runStartHighScore)
+        {
+            CurrentScore = currentScore;
+            RunStartHighScore = runStartHighScore;
+        }
+    }
+
+    public readonly struct WorldScoreChangedContext
+    {
+        public int CurrentScore { get; }
+        public int GainedPoints { get; }
+
+        public WorldScoreChangedContext(int currentScore, int gainedPoints)
+        {
+            CurrentScore = currentScore;
+            GainedPoints = gainedPoints;
+        }
+    }
 }

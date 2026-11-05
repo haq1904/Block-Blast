@@ -17,3 +17,4 @@ MonoBehaviour:
   _multiLineClearCue: {fileID: 11400000, guid: 8109728fa85de1245ad5dcdd4fc21202, type: 2}
   _multiLineMinimum: 2
   _gameOverCue: {fileID: 11400000, guid: 7720c63e1644c5d4d8efc41cc0e211c4, type: 2}
+  _allClearCue: {fileID: 11400000, guid: d9f2304427088c14e895aa052a005e9c, type: 2}
