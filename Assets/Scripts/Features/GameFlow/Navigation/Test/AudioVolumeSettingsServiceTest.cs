@@ -215,6 +215,8 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var service = new AudioVolumeSettingsService(null, _fakeStore);
 
             Assert.DoesNotThrow(() => service.LoadAndApply());
+            Assert.AreEqual(AudioVolumeSettingsService.DefaultNormalizedVolume, service.MusicVolume, 0.001f);
+            Assert.AreEqual(AudioVolumeSettingsService.DefaultNormalizedVolume, service.SfxVolume, 0.001f);
             Assert.DoesNotThrow(() => service.SetMusicVolume(0.65f));
             Assert.AreEqual(650, _fakeStore.GetInt(AudioVolumeSettingsService.MusicVolumeKey));
             Assert.IsTrue(service.IsDirty);

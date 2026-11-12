@@ -12,6 +12,7 @@ namespace BlockBlast.Features.Feedback.Audio
         public const string MusicVolumeKey = "Settings.Audio.MusicVolumeMilli.v1";
         public const string SfxVolumeKey = "Settings.Audio.SfxVolumeMilli.v1";
         public const int VolumeScale = 1000;
+        public const float DefaultNormalizedVolume = 0.7943282f;
 
         private readonly IAudioMixerService _mixerService;
         private readonly IKeyValueStore _store;
@@ -25,10 +26,10 @@ namespace BlockBlast.Features.Feedback.Audio
         public bool IsDirty => _isDirty;
 
         public float MusicVolume =>
-            _mixerService != null ? _mixerService.GetChannelVolume(AudioChannels.BGMusicVolume) : 1f;
+            _mixerService != null ? _mixerService.GetChannelVolume(AudioChannels.BGMusicVolume) : DefaultNormalizedVolume;
 
         public float SfxVolume =>
-            _mixerService != null ? _mixerService.GetChannelVolume(AudioChannels.SoundFXVolume) : 1f;
+            _mixerService != null ? _mixerService.GetChannelVolume(AudioChannels.SoundFXVolume) : DefaultNormalizedVolume;
 
         public AudioVolumeSettingsService(IAudioMixerService mixerService, IKeyValueStore store)
         {
