@@ -40,14 +40,16 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             public bool Enabled { get; set; } = true;
             public HapticCapabilities Capabilities => HapticCapabilities.BasicPulse;
-            public bool TryPlay(HapticProfileSO profile, float runtimeIntensityScale = 1f) => Enabled;
+            public bool TryPlay(HapticFeedbackConfig config) => Enabled;
         }
 
         private class FakeCameraShakeService : ICameraShakeService
         {
             public bool Enabled { get; set; } = true;
             public bool IsSupported => true;
+            public bool IsShaking => false;
             public bool TryPlay(in CameraShakeRequest request) => Enabled;
+            public void StopActiveShake() { }
         }
 
         [Test]

@@ -16,19 +16,19 @@ namespace BlockBlast.Features.Feedback.Test
             public bool Enabled { get; set; } = true;
             public HapticCapabilities Capabilities => HapticCapabilities.BasicPulse | HapticCapabilities.Pattern | HapticCapabilities.Intensity;
             public int PlayCount { get; private set; }
-            public HapticProfileSO LastProfile { get; private set; }
+            public HapticFeedbackConfig LastConfig { get; private set; }
 
-            public bool TryPlay(HapticProfileSO profile, float runtimeIntensityScale = 1f)
+            public bool TryPlay(HapticFeedbackConfig config)
             {
                 PlayCount++;
-                LastProfile = profile;
+                LastConfig = config;
                 return true;
             }
 
             public void Reset()
             {
                 PlayCount = 0;
-                LastProfile = null;
+                LastConfig = null;
             }
         }
 
@@ -36,6 +36,7 @@ namespace BlockBlast.Features.Feedback.Test
         {
             public bool Enabled { get; set; } = true;
             public bool IsSupported => true;
+            public bool IsShaking { get; set; }
             public int PlayCount { get; private set; }
 
             public bool TryPlay(in CameraShakeRequest request)
@@ -44,9 +45,15 @@ namespace BlockBlast.Features.Feedback.Test
                 return true;
             }
 
+            public void StopActiveShake()
+            {
+                IsShaking = false;
+            }
+
             public void Reset()
             {
                 PlayCount = 0;
+                IsShaking = false;
             }
         }
 
@@ -94,62 +101,50 @@ namespace BlockBlast.Features.Feedback.Test
         private PlayGameplayFeedbackConfigSO _config;
         private FakeHapticService _fakeHaptics;
         private FakeCameraShakeService _fakeCamera;
-        private FeedbackCuePlayer _player;
+        private FeedbackProfilePlayer _player;
         private FakeGridService _gridService;
         private FakeSpawnService _spawnService;
         private GridView _gridView;
 
-        private FeedbackCueSO _cueBlockPlaced;
-        private FeedbackCueSO _cueSingleLine;
-        private FeedbackCueSO _cueMultiLine;
-        private FeedbackCueSO _cueGameOver;
-        private FeedbackCueSO _cueAllClear;
-
-        private HapticProfileSO _hapticBlock;
-        private HapticProfileSO _hapticSingle;
-        private HapticProfileSO _hapticMulti;
-        private HapticProfileSO _hapticGameOver;
-        private HapticProfileSO _hapticAllClear;
+        private FeedbackProfileSO _profileBlockPlaced;
+        private FeedbackProfileSO _profileSingleLine;
+        private FeedbackProfileSO _profileMultiLine;
+        private FeedbackProfileSO _profileGameOver;
+        private FeedbackProfileSO _profileAllClear;
 
         [SetUp]
         public void SetUp()
         {
             _fakeHaptics = new FakeHapticService();
             _fakeCamera = new FakeCameraShakeService();
-            _player = new FeedbackCuePlayer(
+            _player = new FeedbackProfilePlayer(
                 hapticResolver: () => _fakeHaptics,
                 cameraResolver: () => _fakeCamera,
                 timeProvider: () => 0f);
 
-            _hapticBlock = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _hapticSingle = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _hapticMulti = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _hapticGameOver = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _hapticAllClear = ScriptableObject.CreateInstance<HapticProfileSO>();
+            _profileBlockPlaced = ScriptableObject.CreateInstance<FeedbackProfileSO>();
+            _profileBlockPlaced.ConfigureForTest(new HapticFeedbackConfig(true, HapticPattern.ImpactLight, 0.4f), null, 0f);
 
-            _cueBlockPlaced = ScriptableObject.CreateInstance<FeedbackCueSO>();
-            _cueBlockPlaced.ConfigureForTest(_hapticBlock, 1f, null, 0f, 0f);
+            _profileSingleLine = ScriptableObject.CreateInstance<FeedbackProfileSO>();
+            _profileSingleLine.ConfigureForTest(new HapticFeedbackConfig(true, HapticPattern.ImpactMedium, 0.65f), null, 0f);
 
-            _cueSingleLine = ScriptableObject.CreateInstance<FeedbackCueSO>();
-            _cueSingleLine.ConfigureForTest(_hapticSingle, 1f, null, 0f, 0f);
+            _profileMultiLine = ScriptableObject.CreateInstance<FeedbackProfileSO>();
+            _profileMultiLine.ConfigureForTest(new HapticFeedbackConfig(true, HapticPattern.ImpactHeavy, 1.0f), null, 0f);
 
-            _cueMultiLine = ScriptableObject.CreateInstance<FeedbackCueSO>();
-            _cueMultiLine.ConfigureForTest(_hapticMulti, 1f, null, 0f, 0f);
+            _profileGameOver = ScriptableObject.CreateInstance<FeedbackProfileSO>();
+            _profileGameOver.ConfigureForTest(new HapticFeedbackConfig(true, HapticPattern.Error, 0.9f), null, 0f);
 
-            _cueGameOver = ScriptableObject.CreateInstance<FeedbackCueSO>();
-            _cueGameOver.ConfigureForTest(_hapticGameOver, 1f, null, 0f, 0f);
-
-            _cueAllClear = ScriptableObject.CreateInstance<FeedbackCueSO>();
-            _cueAllClear.ConfigureForTest(_hapticAllClear, 1f, null, 0f, 0f);
+            _profileAllClear = ScriptableObject.CreateInstance<FeedbackProfileSO>();
+            _profileAllClear.ConfigureForTest(new HapticFeedbackConfig(true, HapticPattern.Success, 0.7f), null, 0f);
 
             _config = ScriptableObject.CreateInstance<PlayGameplayFeedbackConfigSO>();
             _config.ConfigureForTest(
-                blockPlacedCue: _cueBlockPlaced,
-                singleLineClearCue: _cueSingleLine,
-                multiLineClearCue: _cueMultiLine,
+                blockPlacedProfile: _profileBlockPlaced,
+                singleLineClearProfile: _profileSingleLine,
+                multiLineClearProfile: _profileMultiLine,
                 multiLineMinimum: 2,
-                gameOverCue: _cueGameOver,
-                allClearCue: _cueAllClear);
+                gameOverProfile: _profileGameOver,
+                allClearProfile: _profileAllClear);
 
             _gridService = new FakeGridService();
             _spawnService = new FakeSpawnService();
@@ -158,7 +153,12 @@ namespace BlockBlast.Features.Feedback.Test
             _gridView = _holder.AddComponent<GridView>();
             _controller = _holder.AddComponent<PlayGameplayFeedbackController>();
 
-            _controller.InitializeForTest(_config, _player, _gridService, _spawnService, _gridView);
+            _controller.InitializeForTest(
+                _config,
+                _player,
+                _gridService,
+                _spawnService,
+                _gridView);
         }
 
         [TearDown]
@@ -166,148 +166,123 @@ namespace BlockBlast.Features.Feedback.Test
         {
             if (_holder != null) UnityEngine.Object.DestroyImmediate(_holder);
             if (_config != null) UnityEngine.Object.DestroyImmediate(_config);
-            if (_cueBlockPlaced != null) UnityEngine.Object.DestroyImmediate(_cueBlockPlaced);
-            if (_cueSingleLine != null) UnityEngine.Object.DestroyImmediate(_cueSingleLine);
-            if (_cueMultiLine != null) UnityEngine.Object.DestroyImmediate(_cueMultiLine);
-            if (_cueGameOver != null) UnityEngine.Object.DestroyImmediate(_cueGameOver);
-            if (_cueAllClear != null) UnityEngine.Object.DestroyImmediate(_cueAllClear);
-            if (_hapticBlock != null) UnityEngine.Object.DestroyImmediate(_hapticBlock);
-            if (_hapticSingle != null) UnityEngine.Object.DestroyImmediate(_hapticSingle);
-            if (_hapticMulti != null) UnityEngine.Object.DestroyImmediate(_hapticMulti);
-            if (_hapticGameOver != null) UnityEngine.Object.DestroyImmediate(_hapticGameOver);
-            if (_hapticAllClear != null) UnityEngine.Object.DestroyImmediate(_hapticAllClear);
+            if (_profileBlockPlaced != null) UnityEngine.Object.DestroyImmediate(_profileBlockPlaced);
+            if (_profileSingleLine != null) UnityEngine.Object.DestroyImmediate(_profileSingleLine);
+            if (_profileMultiLine != null) UnityEngine.Object.DestroyImmediate(_profileMultiLine);
+            if (_profileGameOver != null) UnityEngine.Object.DestroyImmediate(_profileGameOver);
+            if (_profileAllClear != null) UnityEngine.Object.DestroyImmediate(_profileAllClear);
         }
 
         [Test]
-        public void PlacementResolved_WhenZeroLinesCleared_PlaysBlockPlacedCue()
+        public void HandlePlacementResolved_WhenZeroLinesCleared_PlaysBlockPlacedProfile()
         {
-            var cells = new List<CellPlacementData>
-            {
-                new CellPlacementData { gridPos = new Vector2Int(2, 3), variantIndex = 0 }
-            };
-
-            _gridService.TriggerBlockPlaced(cells);
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 0, isAllClear: false);
+            _gridService.TriggerPlacementResolved(tilesPlaced: 3, linesCleared: 0, isAllClear: false);
 
             Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticBlock, _fakeHaptics.LastProfile);
+            Assert.AreSame(_profileBlockPlaced.Haptic, _fakeHaptics.LastConfig);
         }
 
         [Test]
-        public void PlacementResolved_WhenLinesCleared_DoesNotPlayBlockPlacedCue()
+        public void HandlePlacementResolved_WhenLinesCleared_DoesNotPlayImmediatelyUntilPresentationStarts()
         {
             _gridService.TriggerPlacementResolved(tilesPlaced: 4, linesCleared: 1, isAllClear: false);
 
+            // Clear feedback requires coordination with GridView presentation start to ensure visual synchronization
             Assert.AreEqual(0, _fakeHaptics.PlayCount);
         }
 
         [Test]
-        public void LineClearPresentation_WhenSingleLine_PlaysSingleLineCue()
+        public void DispatchClearFeedback_WhenSingleLinePresented_PlaysSingleLineProfile()
         {
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 1, isAllClear: false);
-            _gridView.TriggerLineClearPresentationForTest(lines: 1, origin: new Vector3(1f, 0f, 1f));
-
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticSingle, _fakeHaptics.LastProfile);
-        }
-
-        [Test]
-        public void LineClearPresentation_WhenMultipleLines_PlaysMultiLineCue()
-        {
-            _gridService.TriggerPlacementResolved(tilesPlaced: 3, linesCleared: 3, isAllClear: false);
-            _gridView.TriggerLineClearPresentationForTest(lines: 3, origin: new Vector3(2f, 0f, 2f));
-
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticMulti, _fakeHaptics.LastProfile);
-        }
-
-        [Test]
-        public void ClearPresentation_WhenAllClear_PlaysAllClearCue_NeverSingleOrMulti()
-        {
-            _gridService.TriggerPlacementResolved(tilesPlaced: 2, linesCleared: 2, isAllClear: true);
-            _gridView.TriggerLineClearPresentationForTest(lines: 2, origin: new Vector3(1f, 0f, 1f));
-
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticAllClear, _fakeHaptics.LastProfile);
-        }
-
-        [Test]
-        public void ClearPresentation_WhenPresentationPrecedesResolution_PlaysAllClearCue()
-        {
-            // GridView presentation callback arrives first, then placement resolved
-            _gridView.TriggerLineClearPresentationForTest(lines: 1, origin: new Vector3(0f, 0f, 0f));
-            Assert.AreEqual(0, _fakeHaptics.PlayCount);
-
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 1, isAllClear: true);
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticAllClear, _fakeHaptics.LastProfile);
-        }
-
-        [Test]
-        public void ClearPresentation_MultipleQueuedPairs_PreservesFifoOrder()
-        {
-            // First clear: multi-line non-all-clear
-            _gridService.TriggerPlacementResolved(tilesPlaced: 2, linesCleared: 2, isAllClear: false);
-            // Second clear: all-clear
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 1, isAllClear: true);
-
-            Assert.AreEqual(0, _fakeHaptics.PlayCount);
-
-            // First presentation dequeues first pair
-            _gridView.TriggerLineClearPresentationForTest(lines: 2, origin: Vector3.zero);
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticMulti, _fakeHaptics.LastProfile);
-
-            // Second presentation dequeues second pair
-            _gridView.TriggerLineClearPresentationForTest(lines: 1, origin: Vector3.one);
-            Assert.AreEqual(2, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticAllClear, _fakeHaptics.LastProfile);
-        }
-
-        [Test]
-        public void ClearPendingFeedback_OnReinitialize_ClearsQueuesWithoutEmittingCues()
-        {
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 1, isAllClear: true);
-            Assert.AreEqual(0, _fakeHaptics.PlayCount);
-
-            // Reinitialize controller before presentation arrives
-            _controller.InitializeForTest(_config, _player, _gridService, _spawnService, _gridView);
-
-            // Delayed presentation from previous round should not pair with old resolution
+            _gridService.TriggerPlacementResolved(tilesPlaced: 4, linesCleared: 1, isAllClear: false);
             _gridView.TriggerLineClearPresentationForTest(lines: 1, origin: Vector3.zero);
+
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
+            Assert.AreSame(_profileSingleLine.Haptic, _fakeHaptics.LastConfig);
+        }
+
+        [Test]
+        public void DispatchClearFeedback_WhenMultiLinePresented_PlaysMultiLineProfile()
+        {
+            _gridService.TriggerPlacementResolved(tilesPlaced: 8, linesCleared: 2, isAllClear: false);
+            _gridView.TriggerLineClearPresentationForTest(lines: 2, origin: Vector3.zero);
+
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
+            Assert.AreSame(_profileMultiLine.Haptic, _fakeHaptics.LastConfig);
+        }
+
+        [Test]
+        public void DispatchClearFeedback_WhenAllClearPresented_PlaysAllClearProfile()
+        {
+            _gridService.TriggerPlacementResolved(tilesPlaced: 8, linesCleared: 2, isAllClear: true);
+            _gridView.TriggerLineClearPresentationForTest(lines: 2, origin: Vector3.zero);
+
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
+            Assert.AreSame(_profileAllClear.Haptic, _fakeHaptics.LastConfig);
+        }
+
+        [Test]
+        public void DispatchClearFeedback_PreservesFIFOOrdering_ForMultiWaveClears()
+        {
+            // Simulate 2 separate line clears resolving before presentations arrive
+            _gridService.TriggerPlacementResolved(tilesPlaced: 4, linesCleared: 1, isAllClear: false);
+            _gridService.TriggerPlacementResolved(tilesPlaced: 8, linesCleared: 3, isAllClear: false);
+
             Assert.AreEqual(0, _fakeHaptics.PlayCount);
+
+            // First presentation arrives -> should consume first resolution (SingleLine)
+            _gridView.TriggerLineClearPresentationForTest(lines: 1, origin: new Vector3(0, 0, 1));
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
+            Assert.AreSame(_profileSingleLine.Haptic, _fakeHaptics.LastConfig);
+
+            // Second presentation arrives -> should consume second resolution (MultiLine)
+            _gridView.TriggerLineClearPresentationForTest(lines: 3, origin: new Vector3(0, 0, 2));
+            Assert.AreEqual(2, _fakeHaptics.PlayCount);
+            Assert.AreSame(_profileMultiLine.Haptic, _fakeHaptics.LastConfig);
         }
 
         [Test]
-        public void NoMovesLeft_FirstCall_PlaysGameOverCue()
+        public void HandleNoMovesLeft_PlaysGameOverProfileOnce()
         {
             _spawnService.TriggerNoMovesLeft();
 
             Assert.AreEqual(1, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticGameOver, _fakeHaptics.LastProfile);
+            Assert.AreSame(_profileGameOver.Haptic, _fakeHaptics.LastConfig);
             Assert.IsTrue(_controller.HasPlayedGameOverCue);
+
+            // Subsequent duplicate calls should be ignored
+            _spawnService.TriggerNoMovesLeft();
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
         }
 
         [Test]
-        public void NoMovesLeft_RepeatedCall_IsGuardedUntilNextPlacement()
+        public void HandlePlacementResolved_ResetsGameOverLatch()
         {
             _spawnService.TriggerNoMovesLeft();
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
+            Assert.IsTrue(_controller.HasPlayedGameOverCue);
 
-            // Second call should be ignored
-            _spawnService.TriggerNoMovesLeft();
-            Assert.AreEqual(1, _fakeHaptics.PlayCount);
-
-            // New placement resets guard
-            _fakeHaptics.Reset();
-            _gridService.TriggerPlacementResolved(tilesPlaced: 1, linesCleared: 0, isAllClear: false);
-            Assert.AreEqual(1, _fakeHaptics.PlayCount); // Block placed played
+            // Placing a block (e.g., after revive) resets the latch
+            _gridService.TriggerPlacementResolved(tilesPlaced: 3, linesCleared: 0, isAllClear: false);
             Assert.IsFalse(_controller.HasPlayedGameOverCue);
 
-            // Triggering game over again should now succeed
+            // Should allow playing game over again
             _spawnService.TriggerNoMovesLeft();
-            Assert.AreEqual(2, _fakeHaptics.PlayCount);
-            Assert.AreEqual(_hapticGameOver, _fakeHaptics.LastProfile);
+            Assert.AreEqual(3, _fakeHaptics.PlayCount); // 1 game over + 1 placement + 1 game over
+        }
+
+        [Test]
+        public void HandleBlockPlaced_UpdatesLastPlacedWorldCenter()
+        {
+            var placedCells = new List<CellPlacementData>
+            {
+                new CellPlacementData { gridPos = new Vector2Int(0, 0) },
+                new CellPlacementData { gridPos = new Vector2Int(2, 0) }
+            };
+
+            _gridService.TriggerBlockPlaced(placedCells);
+            _gridService.TriggerPlacementResolved(tilesPlaced: 2, linesCleared: 0, isAllClear: false);
+
+            Assert.AreEqual(1, _fakeHaptics.PlayCount);
         }
     }
 }

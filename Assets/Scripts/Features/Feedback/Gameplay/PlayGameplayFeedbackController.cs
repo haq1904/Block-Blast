@@ -45,7 +45,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
 
         private IGridService _gridService;
         private ISpawnService _spawnService;
-        private FeedbackCuePlayer _feedbackPlayer;
+        private FeedbackProfilePlayer _feedbackPlayer;
         private Vector3 _lastPlacedWorldCenter = Vector3.zero;
         private bool _hasPlayedGameOverCue;
         private bool _isInitialized;
@@ -58,7 +58,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
         {
             if (_feedbackPlayer == null)
             {
-                _feedbackPlayer = new FeedbackCuePlayer();
+                _feedbackPlayer = new FeedbackProfilePlayer();
             }
         }
 
@@ -87,7 +87,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
 
         public void InitializeForTest(
             PlayGameplayFeedbackConfigSO config,
-            FeedbackCuePlayer feedbackPlayer,
+            FeedbackProfilePlayer feedbackPlayer,
             IGridService gridService,
             ISpawnService spawnService,
             GridView gridView = null)
@@ -168,7 +168,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
             // Only trigger placement feedback if no lines were cleared (clears provide their own stronger feedback)
             if (totalLinesCleared == 0)
             {
-                _feedbackPlayer.TryPlay(_config.BlockPlacedCue, _lastPlacedWorldCenter);
+                _feedbackPlayer.TryPlay(_config.BlockPlacedProfile, _lastPlacedWorldCenter);
                 return;
             }
 
@@ -199,13 +199,13 @@ namespace BlockBlast.Features.Feedback.Gameplay
                 ClearPresentation presentation = _pendingClearPresentations.Dequeue();
                 ClearResolution resolution = _pendingClearResolutions.Dequeue();
 
-                FeedbackCueSO targetCue = resolution.IsAllClear
-                    ? _config.AllClearCue
+                FeedbackProfileSO targetProfile = resolution.IsAllClear
+                    ? _config.AllClearProfile
                     : resolution.TotalLinesCleared >= _config.MultiLineMinimum
-                        ? _config.MultiLineClearCue
-                        : _config.SingleLineClearCue;
+                        ? _config.MultiLineClearProfile
+                        : _config.SingleLineClearProfile;
 
-                _feedbackPlayer.TryPlay(targetCue, presentation.Origin);
+                _feedbackPlayer.TryPlay(targetProfile, presentation.Origin);
             }
         }
 
@@ -224,7 +224,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
 
             _hasPlayedGameOverCue = true;
             Vector3 cuePosition = _lastPlacedWorldCenter != Vector3.zero ? _lastPlacedWorldCenter : transform.position;
-            _feedbackPlayer.TryPlay(_config.GameOverCue, cuePosition);
+            _feedbackPlayer.TryPlay(_config.GameOverProfile, cuePosition);
         }
     }
 }

@@ -6,17 +6,17 @@ using UnityEngine;
 namespace BlockBlast.Features.Feedback.Common
 {
     /// <summary>
-    /// Pure C# playback engine for FeedbackCueSO assets.
-    /// Manages per-cue cooldown timestamps and dispatches independently to haptics and camera shake.
+    /// Pure C# playback engine for FeedbackProfileSO assets.
+    /// Manages per-profile cooldown timestamps and dispatches independently to haptics and camera shake.
     /// </summary>
-    public sealed class FeedbackCuePlayer
+    public sealed class FeedbackProfilePlayer
     {
         private readonly Func<IHapticService> _hapticResolver;
         private readonly Func<ICameraShakeService> _cameraResolver;
         private readonly Func<float> _timeProvider;
-        private readonly Dictionary<FeedbackCueSO, float> _lastPlayedTimes = new Dictionary<FeedbackCueSO, float>();
+        private readonly Dictionary<FeedbackProfileSO, float> _lastPlayedTimes = new Dictionary<FeedbackProfileSO, float>();
 
-        public FeedbackCuePlayer(
+        public FeedbackProfilePlayer(
             Func<IHapticService> hapticResolver = null,
             Func<ICameraShakeService> cameraResolver = null,
             Func<float> timeProvider = null)
@@ -26,64 +26,63 @@ namespace BlockBlast.Features.Feedback.Common
             _timeProvider = timeProvider ?? (() => Time.unscaledTime);
         }
 
-        public bool IsCueCoolingDown(FeedbackCueSO cue)
+        public bool IsProfileCoolingDown(FeedbackProfileSO profile)
         {
-            if (cue == null || cue.CooldownSeconds <= 0f)
+            if (profile == null || profile.CooldownSeconds <= 0f)
             {
                 return false;
             }
 
-            if (_lastPlayedTimes.TryGetValue(cue, out float lastTime))
+            if (_lastPlayedTimes.TryGetValue(profile, out float lastTime))
             {
                 float now = _timeProvider();
-                return (now - lastTime) < cue.CooldownSeconds;
+                return (now - lastTime) < profile.CooldownSeconds;
             }
 
             return false;
         }
 
-        public bool TryPlay(FeedbackCueSO cue, Vector3? position = null)
+        public bool TryPlay(FeedbackProfileSO profile, Vector3? position = null)
         {
-            if (cue == null)
+            if (profile == null)
             {
                 return false;
             }
 
-            if (IsCueCoolingDown(cue))
+            if (IsProfileCoolingDown(profile))
             {
                 return false;
             }
 
             bool playedAny = false;
 
-            // Trigger haptics if configured
-            if (cue.HapticProfile != null)
+            // Trigger haptics if configured and enabled
+            if (profile.Haptic != null && profile.Haptic.Enabled)
             {
                 var haptics = _hapticResolver();
                 if (haptics != null && haptics.Enabled)
                 {
-                    playedAny |= haptics.TryPlay(cue.HapticProfile, cue.HapticIntensityScale);
+                    playedAny |= haptics.TryPlay(profile.Haptic);
                 }
             }
 
-            // Trigger camera shake if configured
-            if (cue.CameraShakeProfile != null)
+            // Trigger camera shake if configured and enabled
+            if (profile.CameraShake != null && profile.CameraShake.Enabled)
             {
                 var camera = _cameraResolver();
                 if (camera != null && camera.Enabled && camera.IsSupported)
                 {
                     var request = new CameraShakeRequest(
-                        profile: cue.CameraShakeProfile,
-                        runtimeIntensityScale: cue.CameraIntensityScale,
+                        config: profile.CameraShake,
                         explicitPosition: position);
 
-                    playedAny |= camera.TryPlay(request);
+                    playedAny |= camera.TryPlay(in request);
                 }
             }
 
             if (playedAny)
             {
-                _lastPlayedTimes[cue] = _timeProvider();
+                _lastPlayedTimes[profile] = _timeProvider();
             }
 
             return playedAny;

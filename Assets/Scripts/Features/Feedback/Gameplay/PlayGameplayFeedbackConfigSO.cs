@@ -1,53 +1,59 @@
 using BlockBlast.Features.Feedback.Common;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace BlockBlast.Features.Feedback.Gameplay
 {
     /// <summary>
-    /// Configuration asset mapping Block Blast gameplay semantic moments to reusable FeedbackCueSO assets.
+    /// Configuration asset mapping Block Blast gameplay semantic moments to reusable FeedbackProfileSO assets.
     /// </summary>
     [CreateAssetMenu(fileName = "PlayGameplayFeedbackConfig", menuName = "BlockBlast/Feedback/Play Gameplay Feedback Config")]
     public class PlayGameplayFeedbackConfigSO : ScriptableObject
     {
-        [Tooltip("Feedback cue when a block is placed without clearing lines.")]
-        [SerializeField] private FeedbackCueSO _blockPlacedCue;
+        [Tooltip("Feedback profile when a block is placed without clearing lines.")]
+        [FormerlySerializedAs("_blockPlacedCue")]
+        [SerializeField] private FeedbackProfileSO _blockPlacedProfile;
 
-        [Tooltip("Feedback cue when exactly one line is cleared.")]
-        [SerializeField] private FeedbackCueSO _singleLineClearCue;
+        [Tooltip("Feedback profile when exactly one line is cleared.")]
+        [FormerlySerializedAs("_singleLineClearCue")]
+        [SerializeField] private FeedbackProfileSO _singleLineClearProfile;
 
-        [Tooltip("Feedback cue when multiple lines are cleared simultaneously.")]
-        [SerializeField] private FeedbackCueSO _multiLineClearCue;
+        [Tooltip("Feedback profile when multiple lines are cleared simultaneously.")]
+        [FormerlySerializedAs("_multiLineClearCue")]
+        [SerializeField] private FeedbackProfileSO _multiLineClearProfile;
 
-        [Tooltip("Minimum number of lines to qualify for the multi-line clear cue.")]
+        [Tooltip("Minimum number of lines to qualify for the multi-line clear profile.")]
         [SerializeField, Min(2)] private int _multiLineMinimum = 2;
 
-        [Tooltip("Feedback cue when no moves remain (game over).")]
-        [SerializeField] private FeedbackCueSO _gameOverCue;
+        [Tooltip("Feedback profile when no moves remain (game over).")]
+        [FormerlySerializedAs("_gameOverCue")]
+        [SerializeField] private FeedbackProfileSO _gameOverProfile;
 
-        [Tooltip("Feedback cue when the board is completely cleared (all clear).")]
-        [SerializeField] private FeedbackCueSO _allClearCue;
+        [Tooltip("Feedback profile when the board is completely cleared (all clear).")]
+        [FormerlySerializedAs("_allClearCue")]
+        [SerializeField] private FeedbackProfileSO _allClearProfile;
 
-        public FeedbackCueSO BlockPlacedCue => _blockPlacedCue;
-        public FeedbackCueSO SingleLineClearCue => _singleLineClearCue;
-        public FeedbackCueSO MultiLineClearCue => _multiLineClearCue;
+        public FeedbackProfileSO BlockPlacedProfile => _blockPlacedProfile;
+        public FeedbackProfileSO SingleLineClearProfile => _singleLineClearProfile;
+        public FeedbackProfileSO MultiLineClearProfile => _multiLineClearProfile;
         public int MultiLineMinimum => _multiLineMinimum;
-        public FeedbackCueSO GameOverCue => _gameOverCue;
-        public FeedbackCueSO AllClearCue => _allClearCue;
+        public FeedbackProfileSO GameOverProfile => _gameOverProfile;
+        public FeedbackProfileSO AllClearProfile => _allClearProfile;
 
         public void ConfigureForTest(
-            FeedbackCueSO blockPlacedCue,
-            FeedbackCueSO singleLineClearCue,
-            FeedbackCueSO multiLineClearCue,
+            FeedbackProfileSO blockPlacedProfile,
+            FeedbackProfileSO singleLineClearProfile,
+            FeedbackProfileSO multiLineClearProfile,
             int multiLineMinimum,
-            FeedbackCueSO gameOverCue,
-            FeedbackCueSO allClearCue = null)
+            FeedbackProfileSO gameOverProfile,
+            FeedbackProfileSO allClearProfile = null)
         {
-            _blockPlacedCue = blockPlacedCue;
-            _singleLineClearCue = singleLineClearCue;
-            _multiLineClearCue = multiLineClearCue;
+            _blockPlacedProfile = blockPlacedProfile;
+            _singleLineClearProfile = singleLineClearProfile;
+            _multiLineClearProfile = multiLineClearProfile;
             _multiLineMinimum = Mathf.Max(2, multiLineMinimum);
-            _gameOverCue = gameOverCue;
-            _allClearCue = allClearCue;
+            _gameOverProfile = gameOverProfile;
+            _allClearProfile = allClearProfile;
         }
     }
 }

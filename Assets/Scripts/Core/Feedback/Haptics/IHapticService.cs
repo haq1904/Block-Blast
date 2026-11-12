@@ -7,6 +7,6 @@ namespace BlockBlast.Core.Feedback
     {
         bool Enabled { get; set; }
         HapticCapabilities Capabilities { get; }
-        bool TryPlay(HapticProfileSO profile, float runtimeIntensityScale = 1f);
+        bool TryPlay(HapticFeedbackConfig config);
     }
 }

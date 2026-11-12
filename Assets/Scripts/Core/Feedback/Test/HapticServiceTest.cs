@@ -37,9 +37,10 @@ namespace BlockBlast.Core.Feedback.Test
         private FakeClock _clock;
         private FakeHapticBackend _backend;
         private HapticSystemSettingsSO _settings;
-        private HapticProfileSO _profileLight;
-        private HapticProfileSO _profileHeavy;
-        private HapticProfileSO _profileNone;
+        private HapticFeedbackConfig _configLight;
+        private HapticFeedbackConfig _configHeavy;
+        private HapticFeedbackConfig _configNone;
+        private HapticFeedbackConfig _configDisabled;
 
         [SetUp]
         public void SetUp()
@@ -50,23 +51,16 @@ namespace BlockBlast.Core.Feedback.Test
             _settings = ScriptableObject.CreateInstance<HapticSystemSettingsSO>();
             _settings.InitializeForTesting(enabledByDefault: true, globalIntensity: 1f, minimumIntervalSeconds: 0.05f);
 
-            _profileLight = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _profileLight.InitializeForTesting(HapticPattern.ImpactLight, 0.4f);
-
-            _profileHeavy = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _profileHeavy.InitializeForTesting(HapticPattern.ImpactHeavy, 1.0f);
-
-            _profileNone = ScriptableObject.CreateInstance<HapticProfileSO>();
-            _profileNone.InitializeForTesting(HapticPattern.None, 0.5f);
+            _configLight = new HapticFeedbackConfig(enabled: true, pattern: HapticPattern.ImpactLight, intensity: 0.4f);
+            _configHeavy = new HapticFeedbackConfig(enabled: true, pattern: HapticPattern.ImpactHeavy, intensity: 1.0f);
+            _configNone = new HapticFeedbackConfig(enabled: true, pattern: HapticPattern.None, intensity: 0.5f);
+            _configDisabled = new HapticFeedbackConfig(enabled: false, pattern: HapticPattern.ImpactLight, intensity: 0.5f);
         }
 
         [TearDown]
         public void TearDown()
         {
             if (_settings != null) Object.DestroyImmediate(_settings);
-            if (_profileLight != null) Object.DestroyImmediate(_profileLight);
-            if (_profileHeavy != null) Object.DestroyImmediate(_profileHeavy);
-            if (_profileNone != null) Object.DestroyImmediate(_profileNone);
         }
 
         [Test]
@@ -87,7 +81,7 @@ namespace BlockBlast.Core.Feedback.Test
                 Enabled = false
             };
 
-            bool result = service.TryPlay(_profileLight);
+            bool result = service.TryPlay(_configLight);
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, _backend.PlayCount);
@@ -99,29 +93,30 @@ namespace BlockBlast.Core.Feedback.Test
             _backend.Capabilities = HapticCapabilities.None;
             var service = new HapticService(_backend, _clock, _settings);
 
-            bool result = service.TryPlay(_profileLight);
+            bool result = service.TryPlay(_configLight);
 
             Assert.IsFalse(result);
             Assert.AreEqual(0, _backend.PlayCount);
         }
 
         [Test]
-        public void TryPlay_WhenProfileNullOrPatternNone_ReturnsFalse()
+        public void TryPlay_WhenConfigNullOrPatternNoneOrDisabled_ReturnsFalse()
         {
             var service = new HapticService(_backend, _clock, _settings);
 
             Assert.IsFalse(service.TryPlay(null));
-            Assert.IsFalse(service.TryPlay(_profileNone));
+            Assert.IsFalse(service.TryPlay(_configNone));
+            Assert.IsFalse(service.TryPlay(_configDisabled));
             Assert.AreEqual(0, _backend.PlayCount);
         }
 
         [Test]
-        public void TryPlay_WhenRuntimeIntensityZeroOrNegative_ReturnsFalse()
+        public void TryPlay_WhenConfigIntensityZero_ReturnsFalse()
         {
             var service = new HapticService(_backend, _clock, _settings);
+            var zeroConfig = new HapticFeedbackConfig(enabled: true, pattern: HapticPattern.ImpactLight, intensity: 0f);
 
-            Assert.IsFalse(service.TryPlay(_profileLight, 0f));
-            Assert.IsFalse(service.TryPlay(_profileLight, -0.5f));
+            Assert.IsFalse(service.TryPlay(zeroConfig));
             Assert.AreEqual(0, _backend.PlayCount);
         }
 
@@ -131,13 +126,13 @@ namespace BlockBlast.Core.Feedback.Test
             _settings.InitializeForTesting(enabledByDefault: true, globalIntensity: 0.5f, minimumIntervalSeconds: 0.05f);
             var service = new HapticService(_backend, _clock, _settings);
 
-            bool result = service.TryPlay(_profileLight, runtimeIntensityScale: 0.5f);
+            bool result = service.TryPlay(_configLight);
 
             Assert.IsTrue(result);
             Assert.AreEqual(1, _backend.PlayCount);
             Assert.AreEqual(HapticPattern.ImpactLight, _backend.LastRequest.Pattern);
-            // 0.5 (global) * 0.4 (profile) * 0.5 (runtime) = 0.1
-            Assert.AreEqual(0.1f, _backend.LastRequest.Intensity, 0.001f);
+            // 0.5 (global) * 0.4 (config) = 0.2
+            Assert.AreEqual(0.2f, _backend.LastRequest.Intensity, 0.001f);
         }
 
         [Test]
@@ -147,19 +142,19 @@ namespace BlockBlast.Core.Feedback.Test
             var service = new HapticService(_backend, _clock, _settings);
 
             _clock.CurrentTime = 10.0;
-            bool first = service.TryPlay(_profileLight);
+            bool first = service.TryPlay(_configLight);
             Assert.IsTrue(first);
             Assert.AreEqual(1, _backend.PlayCount);
 
             // Attempt during cooldown (t = 10.02 < 10.05)
             _clock.CurrentTime = 10.02;
-            bool second = service.TryPlay(_profileLight);
+            bool second = service.TryPlay(_configLight);
             Assert.IsFalse(second);
             Assert.AreEqual(1, _backend.PlayCount);
 
             // Attempt after cooldown elapsed (t = 10.051 >= 10.05)
             _clock.CurrentTime = 10.051;
-            bool third = service.TryPlay(_profileLight);
+            bool third = service.TryPlay(_configLight);
             Assert.IsTrue(third);
             Assert.AreEqual(2, _backend.PlayCount);
         }
@@ -173,7 +168,7 @@ namespace BlockBlast.Core.Feedback.Test
             _backend.ReturnValue = false;
             _clock.CurrentTime = 5.0;
 
-            bool first = service.TryPlay(_profileLight);
+            bool first = service.TryPlay(_configLight);
             Assert.IsFalse(first);
             Assert.AreEqual(1, _backend.PlayCount);
 
@@ -181,7 +176,7 @@ namespace BlockBlast.Core.Feedback.Test
             _backend.ReturnValue = true;
             _clock.CurrentTime = 5.01;
 
-            bool second = service.TryPlay(_profileLight);
+            bool second = service.TryPlay(_configLight);
             Assert.IsTrue(second);
             Assert.AreEqual(2, _backend.PlayCount);
         }

@@ -30,24 +30,19 @@ namespace BlockBlast.Core.Feedback
             Enabled = _settings.EnabledByDefault;
         }
 
-        public bool TryPlay(HapticProfileSO profile, float runtimeIntensityScale = 1f)
+        public bool TryPlay(HapticFeedbackConfig config)
         {
             if (!Enabled || _backend.Capabilities == HapticCapabilities.None)
             {
                 return false;
             }
 
-            if (profile == null || profile.Pattern == HapticPattern.None)
+            if (config == null || !config.Enabled || config.Pattern == HapticPattern.None)
             {
                 return false;
             }
 
-            if (runtimeIntensityScale <= 0f)
-            {
-                return false;
-            }
-
-            float effectiveIntensity = Mathf.Clamp01(_settings.GlobalIntensity * profile.Intensity * runtimeIntensityScale);
+            float effectiveIntensity = Mathf.Clamp01(_settings.GlobalIntensity * config.Intensity);
             if (effectiveIntensity <= 0f)
             {
                 return false;
@@ -60,7 +55,7 @@ namespace BlockBlast.Core.Feedback
                 return false;
             }
 
-            HapticRequest request = new HapticRequest(profile.Pattern, effectiveIntensity);
+            HapticRequest request = new HapticRequest(config.Pattern, effectiveIntensity);
             bool played = _backend.TryPlay(in request);
             if (played)
             {

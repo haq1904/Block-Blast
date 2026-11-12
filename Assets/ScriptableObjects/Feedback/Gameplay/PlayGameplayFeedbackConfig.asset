@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c75495fdf21f9004ba0d009f0cd1be12, type: 3}
   m_Name: PlayGameplayFeedbackConfig
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Gameplay.PlayGameplayFeedbackConfigSO
-  _blockPlacedCue: {fileID: 11400000, guid: 5455e119b072183478ff620ff1a906a2, type: 2}
-  _singleLineClearCue: {fileID: 11400000, guid: 4325a751632549e46bc920118863e580, type: 2}
-  _multiLineClearCue: {fileID: 11400000, guid: 8109728fa85de1245ad5dcdd4fc21202, type: 2}
+  _blockPlacedProfile: {fileID: 11400000, guid: 5455e119b072183478ff620ff1a906a2, type: 2}
+  _singleLineClearProfile: {fileID: 11400000, guid: 4325a751632549e46bc920118863e580, type: 2}
+  _multiLineClearProfile: {fileID: 11400000, guid: 8109728fa85de1245ad5dcdd4fc21202, type: 2}
   _multiLineMinimum: 2
-  _gameOverCue: {fileID: 11400000, guid: 7720c63e1644c5d4d8efc41cc0e211c4, type: 2}
-  _allClearCue: {fileID: 11400000, guid: d9f2304427088c14e895aa052a005e9c, type: 2}
+  _gameOverProfile: {fileID: 11400000, guid: 7720c63e1644c5d4d8efc41cc0e211c4, type: 2}
+  _allClearProfile: {fileID: 11400000, guid: d9f2304427088c14e895aa052a005e9c, type: 2}

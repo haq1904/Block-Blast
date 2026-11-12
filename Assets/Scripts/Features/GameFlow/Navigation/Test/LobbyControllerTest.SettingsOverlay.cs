@@ -39,7 +39,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public bool Enabled { get; set; } = true;
             public int TryPlayCount { get; private set; }
             public HapticCapabilities Capabilities => HapticCapabilities.BasicPulse;
-            public bool TryPlay(HapticProfileSO profile, float runtimeIntensityScale = 1f)
+            public bool TryPlay(HapticFeedbackConfig config)
             {
                 TryPlayCount++;
                 return Enabled;
@@ -51,11 +51,13 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public bool Enabled { get; set; } = true;
             public int TryPlayCount { get; private set; }
             public bool IsSupported => true;
+            public bool IsShaking => false;
             public bool TryPlay(in CameraShakeRequest request)
             {
                 TryPlayCount++;
                 return Enabled;
             }
+            public void StopActiveShake() { }
         }
 
         private class FakeAudioVolumeSettingsService : IAudioVolumeSettingsService
