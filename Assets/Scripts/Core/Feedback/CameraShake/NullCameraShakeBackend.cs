@@ -17,5 +17,9 @@ namespace BlockBlast.Core.Feedback
         {
             return false;
         }
+
+        public void StopActiveShake()
+        {
+        }
     }
 }

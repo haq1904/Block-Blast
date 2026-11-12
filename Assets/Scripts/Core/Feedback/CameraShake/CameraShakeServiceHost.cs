@@ -52,6 +52,7 @@ namespace BlockBlast.Core.Feedback
         {
             if (_ownsRegistration && _service != null)
             {
+                _service.StopActiveShake();
                 ServiceLocator.Unregister<ICameraShakeService>(_service);
                 _ownsRegistration = false;
                 _service = null;

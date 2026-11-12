@@ -7,21 +7,18 @@ namespace BlockBlast.Core.Feedback
     /// </summary>
     public readonly struct CameraShakeRequest
     {
-        public CameraShakeProfileSO Profile { get; }
-        public float RuntimeIntensityScale { get; }
+        public CameraShakeFeedbackConfig Config { get; }
         public Vector3? ExplicitPosition { get; }
         public Vector3 ExplicitDirection { get; }
         public float EffectiveAmplitude { get; }
 
         public CameraShakeRequest(
-            CameraShakeProfileSO profile,
-            float runtimeIntensityScale = 1f,
+            CameraShakeFeedbackConfig config,
             Vector3? explicitPosition = null,
             Vector3 explicitDirection = default,
             float effectiveAmplitude = 0f)
         {
-            Profile = profile;
-            RuntimeIntensityScale = runtimeIntensityScale;
+            Config = config;
             ExplicitPosition = explicitPosition;
             ExplicitDirection = explicitDirection;
             EffectiveAmplitude = effectiveAmplitude;

@@ -7,5 +7,6 @@ namespace BlockBlast.Core.Feedback
     {
         bool IsSupported { get; }
         bool TryPlay(in CameraShakeRequest request);
+        void StopActiveShake();
     }
 }

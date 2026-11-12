@@ -7,6 +7,8 @@ namespace BlockBlast.Core.Feedback
     {
         bool Enabled { get; set; }
         bool IsSupported { get; }
+        bool IsShaking { get; }
         bool TryPlay(in CameraShakeRequest request);
+        void StopActiveShake();
     }
 }
