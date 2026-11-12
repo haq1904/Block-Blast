@@ -285,6 +285,7 @@ GameObject:
   - component: {fileID: 522181257}
   - component: {fileID: 522181259}
   - component: {fileID: 522181258}
+  - component: {fileID: 522181260}
   m_Layer: 0
   m_Name: best_score_text
   m_TagString: Untagged
@@ -300,7 +301,7 @@ RectTransform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 522181256}
   m_LocalRotation: {x: 0, y: -0.5075384, z: -0.8616291, w: 0}
-  m_LocalPosition: {x: 0, y: 0, z: 0.044}
+  m_LocalPosition: {x: 0, y: 0, z: 0.1}
   m_LocalScale: {x: 1, y: 4.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -308,7 +309,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 241, y: 180, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.4352, y: -2}
+  m_AnchoredPosition: {x: -0.4352, y: 0.49}
   m_SizeDelta: {x: 1.5552, y: 0.398}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &522181258
@@ -334,10 +335,12 @@ MonoBehaviour:
   m_text: 9999999
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e15454faaf5f29c40930b404e20664de, type: 2}
-  m_sharedMaterial: {fileID: 9003995812812342678, guid: e15454faaf5f29c40930b404e20664de, type: 2}
-  m_fontSharedMaterials: []
-  m_fontMaterial: {fileID: 0}
-  m_fontMaterials: []
+  m_sharedMaterial: {fileID: 632920842}
+  m_fontSharedMaterials:
+  - {fileID: 632920842}
+  m_fontMaterial: {fileID: 632920842}
+  m_fontMaterials:
+  - {fileID: 632920842}
   m_fontColor32:
     serializedVersion: 2
     rgba: 4281749182
@@ -431,7 +434,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 9003995812812342678, guid: e15454faaf5f29c40930b404e20664de, type: 2}
+  - {fileID: 632920842}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -455,6 +458,57 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &522181260
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 522181256}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0331854a72c0beb44aca573a4b487612, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Lobby.TMPWorldCharacterEffectsView
+  _playOnEnable: 1
+  _useUnscaledTime: 1
+  _loop: 1
+  _initialDelay: 0
+  _enableBounce: 0
+  _enableBreeze: 0
+  _enableTurnShake: 1
+  _enableWave: 0
+  _bounceHeight: 0.1
+  _bounceUpDuration: 0.15
+  _bounceDownDuration: 0.2
+  _bounceEaseUp: 6
+  _bounceEaseDown: 5
+  _bounceStaggerDelay: 0.08
+  _bounceCycleInterval: 2.5
+  _breezeDriftX: 0.08
+  _breezeLiftY: 0.05
+  _breezeTiltZ: 4
+  _breezeCharacterDuration: 0.6
+  _breezeStaggerDelay: 0.06
+  _breezeInterval: 4
+  _breezeEase: 4
+  _breezeShimmerEnabled: 1
+  _breezeShimmerColor: {r: 1.3, g: 1.25, b: 0.9, a: 1}
+  _breezeShimmerStrength: 0.8
+  _turnShakeRotationZ: 15
+  _turnShakeDuration: 0.5
+  _turnShakeReturnDuration: 0.4
+  _turnShakeEase: 3
+  _turnShakeStaggerDelay: 0.2
+  _turnShakeInterval: 1
+  _turnShakeReturnEase: 27
+  _waveAmplitudeX: 0
+  _waveAmplitudeY: 0.06
+  _waveTiltZ: 2.5
+  _wavePeriod: 1
+  _waveStaggerDelay: 0.1
+  _waveInterval: 3
+  _waveEase: 1
 --- !u!1001 &589133211
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -619,6 +673,115 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 628826033}
   m_Mesh: {fileID: 2372580926417636411, guid: 826851a424fb06e48bd325bb927e7361, type: 3}
+--- !u!21 &632920842
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Kaph-Regular SDF Material (Instance)
+  m_Shader: {fileID: 4800000, guid: 68e6db2ebdc24f95958faec2be5558d6, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _Cube:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FaceTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 8182573826384294322, guid: e15454faaf5f29c40930b404e20664de, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OutlineTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Ambient: 0.5
+    - _Bevel: 0.5
+    - _BevelClamp: 0
+    - _BevelOffset: 0
+    - _BevelRoundness: 0
+    - _BevelWidth: 0
+    - _BumpFace: 0
+    - _BumpOutline: 0
+    - _ColorMask: 15
+    - _CullMode: 0
+    - _Diffuse: 0.5
+    - _FaceDilate: 0
+    - _FaceUVSpeedX: 0
+    - _FaceUVSpeedY: 0
+    - _GlowInner: 0.05
+    - _GlowOffset: 0
+    - _GlowOuter: 0.05
+    - _GlowPower: 0.75
+    - _GradientScale: 5
+    - _LightAngle: 3.1416
+    - _MaskSoftnessX: 0
+    - _MaskSoftnessY: 0
+    - _OutlineSoftness: 0
+    - _OutlineUVSpeedX: 0
+    - _OutlineUVSpeedY: 0
+    - _OutlineWidth: 0
+    - _PerspectiveFilter: 0.875
+    - _Reflectivity: 10
+    - _ScaleRatioA: 0.8
+    - _ScaleRatioB: 0.65
+    - _ScaleRatioC: 0.65
+    - _ScaleX: 1
+    - _ScaleY: 1
+    - _ShaderFlags: 0
+    - _Sharpness: 0
+    - _SpecularPower: 2
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _TextureHeight: 512
+    - _TextureWidth: 512
+    - _UnderlayDilate: 0
+    - _UnderlayOffsetX: 0
+    - _UnderlayOffsetY: 0
+    - _UnderlaySoftness: 0
+    - _VertexOffsetX: 0
+    - _VertexOffsetY: 0
+    - _WeightBold: 0.75
+    - _WeightNormal: 0
+    m_Colors:
+    - _ClipRect: {r: -32767, g: -32767, b: 32767, a: 32767}
+    - _EnvMatrixRotation: {r: 0, g: 0, b: 0, a: 0}
+    - _FaceColor: {r: 1, g: 1, b: 1, a: 1}
+    - _GlowColor: {r: 0, g: 1, b: 0, a: 0.5}
+    - _MaskCoord: {r: 0, g: 0, b: 32767, a: 32767}
+    - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _ReflectFaceColor: {r: 0, g: 0, b: 0, a: 1}
+    - _ReflectOutlineColor: {r: 0, g: 0, b: 0, a: 1}
+    - _SpecularColor: {r: 1, g: 1, b: 1, a: 1}
+    - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1 &786556618
 GameObject:
   m_ObjectHideFlags: 0
@@ -6921,6 +7084,7 @@ GameObject:
   - component: {fileID: 845552659549685605}
   - component: {fileID: 4329043621041375424}
   - component: {fileID: 2015129340337421322}
+  - component: {fileID: 4329043621041375425}
   m_Layer: 0
   m_Name: rock_2
   m_TagString: Untagged
@@ -12036,6 +12200,7 @@ GameObject:
   - component: {fileID: 1143662396434570419}
   - component: {fileID: 4066963178825405206}
   - component: {fileID: 2275503357255460828}
+  - component: {fileID: 4066963178825405207}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -12103,6 +12268,7 @@ GameObject:
   - component: {fileID: 1020454255907613283}
   - component: {fileID: 4145205190131688902}
   - component: {fileID: 2189397450361884940}
+  - component: {fileID: 4145205190131688903}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -12325,6 +12491,7 @@ GameObject:
   - component: {fileID: 981366175816689143}
   - component: {fileID: 4193230323240938066}
   - component: {fileID: 2149817407806168728}
+  - component: {fileID: 4193230323240938067}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -12440,6 +12607,7 @@ GameObject:
   - component: {fileID: 225340728170435612}
   - component: {fileID: 3787326795633253305}
   - component: {fileID: 1399422040319537011}
+  - component: {fileID: 3787326795633253306}
   m_Layer: 0
   m_Name: tree_1
   m_TagString: Untagged
@@ -17641,6 +17809,7 @@ GameObject:
   - component: {fileID: 548713214530760583}
   - component: {fileID: 3473032153277931554}
   - component: {fileID: 1717638503266047208}
+  - component: {fileID: 3473032153277931555}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -42746,6 +42915,7 @@ GameObject:
   - component: {fileID: 2081583767443753460}
   - component: {fileID: 3120043451907524177}
   - component: {fileID: 912095149724250779}
+  - component: {fileID: 3120043451907524178}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -43034,6 +43204,7 @@ GameObject:
   - component: {fileID: 1160747006557096194}
   - component: {fileID: 2860936771160508071}
   - component: {fileID: 22766058468340333}
+  - component: {fileID: 2860936771160508072}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -43156,6 +43327,7 @@ GameObject:
   - component: {fileID: 1190625358851458486}
   - component: {fileID: 2822113067107011091}
   - component: {fileID: 58229758033805017}
+  - component: {fileID: 2822113067107011092}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -43223,6 +43395,7 @@ GameObject:
   - component: {fileID: 1678996405131669416}
   - component: {fileID: 2369779339601960973}
   - component: {fileID: 506604969476494535}
+  - component: {fileID: 2369779339601960974}
   m_Layer: 0
   m_Name: rock_2
   m_TagString: Untagged
@@ -43410,6 +43583,7 @@ GameObject:
   - component: {fileID: 1620646342063635696}
   - component: {fileID: 2437127823017784149}
   - component: {fileID: 447718516395788191}
+  - component: {fileID: 2437127823017784150}
   m_Layer: 0
   m_Name: rock_2
   m_TagString: Untagged
@@ -43652,6 +43826,7 @@ GameObject:
   - component: {fileID: 1504146383581986892}
   - component: {fileID: 2553566002165633001}
   - component: {fileID: 330137119643679523}
+  - component: {fileID: 2553566002165633002}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -43834,6 +44009,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2019634605580596498}
   m_Mesh: {fileID: 5244915625381210605, guid: 4687b83df5a0ffb43aeacb66941599bd, type: 3}
+--- !u!114 &2369779339601960974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2019634605580596498}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &2385517720424499522
 GameObject:
   m_ObjectHideFlags: 0
@@ -43922,6 +44129,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2104977552543934026}
   m_Mesh: {fileID: 5244915625381210605, guid: 4687b83df5a0ffb43aeacb66941599bd, type: 3}
+--- !u!114 &2437127823017784150
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2104977552543934026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &2455131168693785800
 GameObject:
   m_ObjectHideFlags: 0
@@ -44021,6 +44260,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2275476174050663158}
   m_Mesh: {fileID: 1529260590574202774, guid: c34257379898ca04e893b9be67cb934e, type: 3}
+--- !u!114 &2553566002165633002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2275476174050663158}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &2560638347501622575
 GameObject:
   m_ObjectHideFlags: 0
@@ -44050,6 +44321,7 @@ GameObject:
   - component: {fileID: 2948967968964085889}
   - component: {fileID: 2252658717253371684}
   - component: {fileID: 4082506890209391598}
+  - component: {fileID: 4082506890209391599}
   m_Layer: 0
   m_Name: rock_1
   m_TagString: Untagged
@@ -44110,6 +44382,7 @@ GameObject:
   - component: {fileID: 3386327399930645369}
   - component: {fileID: 1824377043799164124}
   - component: {fileID: 4518669570417242134}
+  - component: {fileID: 4518669570417242135}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -53968,6 +54241,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2003578295858863884}
   m_Mesh: {fileID: -5700080643567655694, guid: 83fc5ebf59c68044e8ceba08084ebfcd, type: 3}
+--- !u!114 &2822113067107011092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2003578295858863884}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &2842248346957028028
 GameObject:
   m_ObjectHideFlags: 0
@@ -53979,6 +54284,7 @@ GameObject:
   - component: {fileID: 3186966873960923142}
   - component: {fileID: 1987700324058517411}
   - component: {fileID: 4355347665265834857}
+  - component: {fileID: 4355347665265834858}
   m_Layer: 0
   m_Name: rock_2
   m_TagString: Untagged
@@ -53994,6 +54300,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1968105937640051640}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &2860936771160508072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1968105937640051640}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &2870829272015843623
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -54112,6 +54450,7 @@ GameObject:
   - component: {fileID: 2455136379613783254}
   - component: {fileID: 1566617233135479667}
   - component: {fileID: 3628011630720933817}
+  - component: {fileID: 3628011630720933818}
   m_Layer: 0
   m_Name: rock_1
   m_TagString: Untagged
@@ -59289,6 +59628,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1704777132267541326}
   m_Mesh: {fileID: 1529260590574202774, guid: c34257379898ca04e893b9be67cb934e, type: 3}
+--- !u!114 &3120043451907524178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1704777132267541326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!199 &3129158043713829567
 ParticleSystemRenderer:
   serializedVersion: 7
@@ -59887,7 +60258,7 @@ Transform:
   m_GameObject: {fileID: 2717208211122393539}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.53272074, z: 0, w: 0.84629107}
-  m_LocalPosition: {x: -6.07, y: -1, z: 1.67}
+  m_LocalPosition: {x: -6.0699997, y: -1.000001, z: 1.6700006}
   m_LocalScale: {x: 1.0375398, y: 1.0375398, z: 1.0375398}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -59975,6 +60346,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 925132856489637181}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &3473032153277931555
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 925132856489637181}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &3479049650303245131
 GameObject:
   m_ObjectHideFlags: 0
@@ -69820,6 +70223,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3628011630720933818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2979611825252138604}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &3651807163841151447
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -70089,6 +70524,7 @@ GameObject:
   - component: {fileID: 4541648995442353709}
   - component: {fileID: 624019198403078536}
   - component: {fileID: 3408100591980125506}
+  - component: {fileID: 4541648995442353710}
   m_Layer: 0
   m_Name: grass_blades_1
   m_TagString: Untagged
@@ -70104,6 +70540,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 606651822571425446}
   m_Mesh: {fileID: -3142649664740890969, guid: dc765b3149fee244781f05446fb89e64, type: 3}
+--- !u!114 &3787326795633253306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 606651822571425446}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &3854694689722280351
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -70408,6 +70876,7 @@ GameObject:
   - component: {fileID: 4369378036949512814}
   - component: {fileID: 796290209238744523}
   - component: {fileID: 3235848358607915265}
+  - component: {fileID: 4369378036949512815}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -70465,6 +70934,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 330111115382228489}
   m_Mesh: {fileID: 1529260590574202774, guid: c34257379898ca04e893b9be67cb934e, type: 3}
+--- !u!114 &4066963178825405207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330111115382228489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &4082506890209391598
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -70514,6 +71015,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4082506890209391599
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2569028790284735035}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &4110022297711852598
 Transform:
   m_ObjectHideFlags: 0
@@ -70556,6 +71089,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 388067207203582169}
   m_Mesh: {fileID: -5700080643567655694, guid: 83fc5ebf59c68044e8ceba08084ebfcd, type: 3}
+--- !u!114 &4145205190131688903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 388067207203582169}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &4187533084597190563
 Transform:
   m_ObjectHideFlags: 0
@@ -70579,6 +71144,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 492392071677837133}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &4193230323240938067
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 492392071677837133}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &4199556434120951877
 GameObject:
   m_ObjectHideFlags: 0
@@ -70829,6 +71426,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 69754140496551391}
   m_Mesh: {fileID: 5244915625381210605, guid: 4687b83df5a0ffb43aeacb66941599bd, type: 3}
+--- !u!114 &4329043621041375425
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 69754140496551391}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &4355347665265834857
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -70878,6 +71507,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4355347665265834858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2842248346957028028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &4369378036949512814
 Transform:
   m_ObjectHideFlags: 0
@@ -70893,6 +71554,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4369378036949512815
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4028740897095330004}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &4398013634263793813
 Transform:
   m_ObjectHideFlags: 0
@@ -75860,6 +76553,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &4518669570417242135
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2717208211122393539}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &4541648995442353709
 Transform:
   m_ObjectHideFlags: 0
@@ -75875,6 +76600,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4541648995442353710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3768665294590557335}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!198 &4552596839180264672
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -85583,6 +86340,7 @@ GameObject:
   - component: {fileID: 5408690719603176998}
   - component: {fileID: 8980278918748125571}
   - component: {fileID: 6576569721288248649}
+  - component: {fileID: 8980278918748125572}
   m_Layer: 0
   m_Name: flower
   m_TagString: Untagged
@@ -85706,6 +86464,7 @@ GameObject:
   - component: {fileID: 5394494216072942699}
   - component: {fileID: 9039512242648931278}
   - component: {fileID: 6527469805248884484}
+  - component: {fileID: 9039512242648931279}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -95725,6 +96484,7 @@ GameObject:
   - component: {fileID: 5686061836940360189}
   - component: {fileID: 8738998167048238680}
   - component: {fileID: 6819540284911895186}
+  - component: {fileID: 8738998167048238681}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -101312,6 +102072,7 @@ GameObject:
   - component: {fileID: 5165614961635312830}
   - component: {fileID: 8070495496876608283}
   - component: {fileID: 6333432909284294609}
+  - component: {fileID: 8070495496876608284}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -102210,6 +102971,7 @@ GameObject:
   - component: {fileID: 6794080515389663650}
   - component: {fileID: 7630988577269818887}
   - component: {fileID: 5621126649067852493}
+  - component: {fileID: 7630988577269818888}
   m_Layer: 0
   m_Name: tree_1
   m_TagString: Untagged
@@ -107199,6 +107961,7 @@ GameObject:
   - component: {fileID: 6673066693138183033}
   - component: {fileID: 7724981058373090524}
   - component: {fileID: 5535014178812725270}
+  - component: {fileID: 7724981058373090525}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -121789,6 +122552,7 @@ GameObject:
   - component: {fileID: 5765801387689147363}
   - component: {fileID: 7470317590962074694}
   - component: {fileID: 4633941288762572940}
+  - component: {fileID: 7470317590962074695}
   m_Layer: 0
   m_Name: mushroom
   m_TagString: Untagged
@@ -121991,7 +122755,7 @@ Transform:
   m_GameObject: {fileID: 6125665804022477592}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.99709517, z: 0, w: 0.076165825}
-  m_LocalPosition: {x: -6.51, y: -1, z: 5.62}
+  m_LocalPosition: {x: -6.51, y: -1.0000014, z: 5.620001}
   m_LocalScale: {x: 0.98434156, y: 0.98434156, z: 0.98434156}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -122124,6 +122888,7 @@ GameObject:
   - component: {fileID: 6111618009850979418}
   - component: {fileID: 7169466338610719743}
   - component: {fileID: 4943818724237106997}
+  - component: {fileID: 7169466338610719744}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -126972,6 +127737,7 @@ GameObject:
   - component: {fileID: 7774911530284447030}
   - component: {fileID: 6650078608242932371}
   - component: {fileID: 8911818868887817817}
+  - component: {fileID: 8911818868887817818}
   m_Layer: 0
   m_Name: rock_1
   m_TagString: Untagged
@@ -127095,6 +127861,7 @@ GameObject:
   - component: {fileID: 7649945026685504876}
   - component: {fileID: 6739016637218030281}
   - component: {fileID: 8818396224043677187}
+  - component: {fileID: 8818396224043677188}
   m_Layer: 0
   m_Name: rock_1
   m_TagString: Untagged
@@ -131917,6 +132684,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6889105138535661280}
   m_Mesh: {fileID: 1529260590574202774, guid: c34257379898ca04e893b9be67cb934e, type: 3}
+--- !u!114 &7169466338610719744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6889105138535661280}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &7220733817957891563
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -132044,6 +132843,7 @@ GameObject:
   - component: {fileID: 8037815259615277224}
   - component: {fileID: 6351155131418558221}
   - component: {fileID: 9207366140534901703}
+  - component: {fileID: 9207366140534901704}
   m_Layer: 0
   m_Name: tree_1
   m_TagString: Untagged
@@ -132161,6 +132961,7 @@ GameObject:
   - component: {fileID: 7991795042521162297}
   - component: {fileID: 6433203685957610908}
   - component: {fileID: 9125317465858660694}
+  - component: {fileID: 9125317465858660695}
   m_Layer: 0
   m_Name: grass_blades_1
   m_TagString: Untagged
@@ -132457,6 +133258,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6579738701136011609}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &7470317590962074695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6579738701136011609}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &7498015500343462667
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -146973,6 +147806,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6125665804022477592}
   m_Mesh: {fileID: -3142649664740890969, guid: dc765b3149fee244781f05446fb89e64, type: 3}
+--- !u!114 &7630988577269818888
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6125665804022477592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &7649945026685504876
 Transform:
   m_ObjectHideFlags: 0
@@ -147113,6 +147978,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6327749211652467139}
   m_Mesh: {fileID: -5700080643567655694, guid: 83fc5ebf59c68044e8ceba08084ebfcd, type: 3}
+--- !u!114 &7724981058373090525
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6327749211652467139}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &7734817707022845853
 GameObject:
   m_ObjectHideFlags: 0
@@ -147124,6 +148021,7 @@ GameObject:
   - component: {fileID: 6925488486263807271}
   - component: {fileID: 6319566778280235650}
   - component: {fileID: 8095057368197375560}
+  - component: {fileID: 8095057368197375561}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -147760,6 +148658,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5540592873533545988}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &8070495496876608284
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5540592873533545988}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &8077408170063850513
 GameObject:
   m_ObjectHideFlags: 0
@@ -147771,6 +148701,7 @@ GameObject:
   - component: {fileID: 8886560030695765675}
   - component: {fileID: 5547516470851877134}
   - component: {fileID: 7717001109865352644}
+  - component: {fileID: 8886560030695765676}
   m_Layer: 0
   m_Name: grass_blades_2
   m_TagString: Untagged
@@ -147827,6 +148758,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8095057368197375561
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7734817707022845853}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &8119525129995255883
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -152693,6 +153656,7 @@ GameObject:
   - component: {fileID: 8754359150863811711}
   - component: {fileID: 5679708554880256986}
   - component: {fileID: 7581413733817286416}
+  - component: {fileID: 8754359150863811712}
   m_Layer: 0
   m_Name: grass_blades_1
   m_TagString: Untagged
@@ -152745,6 +153709,7 @@ GameObject:
   - component: {fileID: 9181219540909307302}
   - component: {fileID: 5243849208674990595}
   - component: {fileID: 8007701796922969801}
+  - component: {fileID: 9181219540909307303}
   m_Layer: 0
   m_Name: flower
   m_TagString: Untagged
@@ -152793,6 +153758,7 @@ GameObject:
   - component: {fileID: 9217299324004477064}
   - component: {fileID: 5207770249171248941}
   - component: {fileID: 8043781031467406311}
+  - component: {fileID: 9217299324004477065}
   m_Layer: 0
   m_Name: rock_2
   m_TagString: Untagged
@@ -152934,6 +153900,7 @@ GameObject:
   - component: {fileID: 9081823778654413096}
   - component: {fileID: 5307145877665312397}
   - component: {fileID: 7944967974291216967}
+  - component: {fileID: 9081823778654413097}
   m_Layer: 0
   m_Name: rock_1
   m_TagString: Untagged
@@ -153072,6 +154039,7 @@ GameObject:
   - component: {fileID: 9030679950580707522}
   - component: {fileID: 5403387187395166055}
   - component: {fileID: 7861111546326617005}
+  - component: {fileID: 9030679950580707523}
   m_Layer: 0
   m_Name: flower
   m_TagString: Untagged
@@ -153098,6 +154066,7 @@ GameObject:
   - component: {fileID: 9042901092458627806}
   - component: {fileID: 5391104748561763707}
   - component: {fileID: 7869471340672252337}
+  - component: {fileID: 9042901092458627807}
   m_Layer: 0
   m_Name: tree_2
   m_TagString: Untagged
@@ -153364,6 +154333,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5017893656209417031}
   m_Mesh: {fileID: 1529260590574202774, guid: c34257379898ca04e893b9be67cb934e, type: 3}
+--- !u!114 &8738998167048238681
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5017893656209417031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &8754359150863811711
 Transform:
   m_ObjectHideFlags: 0
@@ -153379,6 +154380,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8754359150863811712
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8229884044479684293}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &8812124886262290145
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -153436,6 +154469,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8818396224043677188
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7017101714950674390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &8867593838439370916
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -153500,6 +154565,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8886560030695765676
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8077408170063850513}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &8911818868887817817
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -153549,6 +154646,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &8911818868887817818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6966462223149510540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!23 &8913772225502247316
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -158484,6 +159613,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4630922116279463068}
   m_Mesh: {fileID: 5691666353457927829, guid: 36c5c27154b8aac40b59cd75e8524142, type: 3}
+--- !u!114 &8980278918748125572
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4630922116279463068}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!198 &8996124720035107000
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -163546,6 +164707,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9030679950580707523
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8509757367056509560}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!33 &9039512242648931278
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -163554,6 +164747,38 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4726183954269146833}
   m_Mesh: {fileID: 7682724294687611154, guid: a32e6dc0d934db045993cac175de0d21, type: 3}
+--- !u!114 &9039512242648931279
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4726183954269146833}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &9042901092458627806
 Transform:
   m_ObjectHideFlags: 0
@@ -163563,12 +164788,44 @@ Transform:
   m_GameObject: {fileID: 8517720924224313444}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0.9993381, z: 0, w: -0.03637886}
-  m_LocalPosition: {x: -6.62, y: -1, z: 11.71}
+  m_LocalPosition: {x: -6.62, y: -1.0000024, z: 11.710002}
   m_LocalScale: {x: 1.6397998, y: 1.6397998, z: 1.6397998}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9042901092458627807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8517720924224313444}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &9049542389938162384
 GameObject:
   m_ObjectHideFlags: 0
@@ -168409,6 +169666,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9081823778654413097
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8449542588495838098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &9122770692001251064
 Transform:
   m_ObjectHideFlags: 0
@@ -168473,6 +169762,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &9125317465858660695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7323802504695904387}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &9150226236675182504
 GameObject:
   m_ObjectHideFlags: 0
@@ -168518,6 +169839,7 @@ GameObject:
   - component: {fileID: 8394181917575497348}
   - component: {fileID: 4886903054228998433}
   - component: {fileID: 7220733817957891563}
+  - component: {fileID: 9166460586125958207}
   m_Layer: 0
   m_Name: flower
   m_TagString: Untagged
@@ -168525,6 +169847,38 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9166460586125958207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9166460586125958206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &9167245529829259448
 GameObject:
   m_ObjectHideFlags: 0
@@ -168592,6 +169946,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9181219540909307303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8368231453874876188}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &9183430231518992510
 GameObject:
   m_ObjectHideFlags: 0
@@ -168750,6 +170136,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &9207366140534901704
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7262017878711691794}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 15
+  _maxInterval: 20
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 0
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!1 &9212260356872381265
 GameObject:
   m_ObjectHideFlags: 0
@@ -168784,6 +170202,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2304941358718077273}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9217299324004477065
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8404205408902476338}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
+  _initialDelayMin: 0.2
+  _initialDelayMax: 3
+  _minInterval: 3.5
+  _maxInterval: 10
+  _selectionMode: 1
+  _enableScaleMotion: 1
+  _scaleMode: 0
+  _scaleUpMultiplier: 1.15
+  _scaleDownMultiplier: 0.85
+  _scaleDuration: 0.65
+  _scalePeakEase: 6
+  _scaleSettleEase: 27
+  _enableYSpinMotion: 1
+  _spinAngle: 360
+  _spinDuration: 1.25
+  _spinEase: 12
+  _randomizeSpinDirection: 1
+  _enableYSwayMotion: 1
+  _swayAngle: 14
+  _swayDuration: 0.85
 --- !u!4 &9219397482960855579
 Transform:
   m_ObjectHideFlags: 0
