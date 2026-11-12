@@ -1526,6 +1526,7 @@ GameObject:
   - component: {fileID: 489421129}
   - component: {fileID: 489421128}
   - component: {fileID: 489421131}
+  - component: {fileID: 489421132}
   m_Layer: 0
   m_Name: Button_Close
   m_TagString: Untagged
@@ -1647,6 +1648,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 489421128}
+--- !u!114 &489421132
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489421126}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &496903195
 GameObject:
   m_ObjectHideFlags: 0
@@ -1664,7 +1683,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &496903196
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2328,6 +2347,7 @@ GameObject:
   - component: {fileID: 665295525}
   - component: {fileID: 665295524}
   - component: {fileID: 665295527}
+  - component: {fileID: 665295528}
   m_Layer: 0
   m_Name: Button_Home
   m_TagString: Untagged
@@ -2375,7 +2395,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -2451,6 +2471,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 665295524}
+--- !u!114 &665295528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 665295522}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &680521956
 GameObject:
   m_ObjectHideFlags: 0
@@ -3063,7 +3101,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.45}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3702,6 +3740,7 @@ GameObject:
   - component: {fileID: 1222957747}
   - component: {fileID: 1222957746}
   - component: {fileID: 1222957749}
+  - component: {fileID: 1222957750}
   m_Layer: 0
   m_Name: Button_TryAgain
   m_TagString: Untagged
@@ -3749,7 +3788,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -3825,6 +3864,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 1222957746}
+--- !u!114 &1222957750
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222957744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &1255936384
 GameObject:
   m_ObjectHideFlags: 0
@@ -3838,6 +3895,7 @@ GameObject:
   - component: {fileID: 1255936387}
   - component: {fileID: 1255936386}
   - component: {fileID: 1255936389}
+  - component: {fileID: 1255936390}
   m_Layer: 0
   m_Name: Button_Restart
   m_TagString: Untagged
@@ -3960,6 +4018,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 1255936386}
+--- !u!114 &1255936390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1255936384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &1276990981
 GameObject:
   m_ObjectHideFlags: 0
@@ -4156,6 +4232,7 @@ GameObject:
   - component: {fileID: 1541729950}
   - component: {fileID: 1541729949}
   - component: {fileID: 1541729952}
+  - component: {fileID: 1541729953}
   m_Layer: 0
   m_Name: Button_Home
   m_TagString: Untagged
@@ -4280,6 +4357,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 1541729949}
+--- !u!114 &1541729953
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1541729947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &1552793407
 GameObject:
   m_ObjectHideFlags: 0
@@ -4429,8 +4524,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 268, y: -267}
-  m_SizeDelta: {x: 120.6892, y: 134.6726}
+  m_AnchoredPosition: {x: 267.9159, y: -267}
+  m_SizeDelta: {x: 120.8574, y: 134.6726}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1561149587
 MonoBehaviour:
@@ -4532,6 +4627,7 @@ GameObject:
   - component: {fileID: 1611557387}
   - component: {fileID: 1611557386}
   - component: {fileID: 1611557389}
+  - component: {fileID: 1611557390}
   m_Layer: 0
   m_Name: Button_Continue
   m_TagString: Untagged
@@ -4654,6 +4750,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 1611557386}
+--- !u!114 &1611557390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1611557384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &1616436779
 GameObject:
   m_ObjectHideFlags: 0
@@ -5087,6 +5201,7 @@ GameObject:
   - component: {fileID: 1888000004}
   - component: {fileID: 1888000005}
   - component: {fileID: 1888000010}
+  - component: {fileID: 1888000011}
   m_Layer: 0
   m_Name: Button_Revive
   m_TagString: Untagged
@@ -5171,7 +5286,7 @@ MonoBehaviour:
     m_SelectOnDown: {fileID: 0}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
-  m_Transition: 2
+  m_Transition: 0
   m_Colors:
     m_NormalColor: {r: 1, g: 1, b: 1, a: 1}
     m_HighlightedColor: {r: 0.9607843, g: 0.9607843, b: 0.9607843, a: 1}
@@ -5346,6 +5461,24 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Audio.UIButtonClickSfxView
   _button: {fileID: 1888000005}
+--- !u!114 &1888000011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1888000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0ef38b79a60a45d4895f082e4ff76df6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.UI.Animation.UIButtonFeedbackView
+  _target: {fileID: 0}
+  _punchMagnitude: 0.12
+  _duration: 0.2
+  _vibrato: 6
+  _elasticity: 0.5
+  _ignoreTimeScale: 1
 --- !u!1 &1967691571
 GameObject:
   m_ObjectHideFlags: 0

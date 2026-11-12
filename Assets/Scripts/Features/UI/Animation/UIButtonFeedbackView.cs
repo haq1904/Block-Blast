@@ -4,36 +4,86 @@ using UnityEngine.EventSystems;
 
 namespace BlockBlast.Features.UI.Animation
 {
-    public sealed class UIButtonFeedbackView : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    /// <summary>
+    /// Provides punch scale (Style A) elastic feedback when a UI button is pressed.
+    /// Operates on unscaled time and cleans up tweens safely.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class UIButtonFeedbackView : MonoBehaviour, IPointerDownHandler
     {
         [SerializeField] private RectTransform _target;
-        [SerializeField, Range(.8f, 1f)] private float _pressedScale = .96f;
-        [SerializeField, Min(.01f)] private float _duration = .08f;
+        [SerializeField, Range(0.02f, 0.3f)] private float _punchMagnitude = 0.12f;
+        [SerializeField, Range(0.05f, 0.5f)] private float _duration = 0.2f;
+        [SerializeField, Range(1, 15)] private int _vibrato = 6;
+        [SerializeField, Range(0f, 1f)] private float _elasticity = 0.5f;
+        [SerializeField] private bool _ignoreTimeScale = true;
 
-        private Vector3 _initialScale;
+        private Vector3 _initialScale = Vector3.one;
+        private bool _isInitialized;
+
+        public RectTransform Target => _target;
+        public float PunchMagnitude => _punchMagnitude;
+        public float Duration => _duration;
+        public Vector3 InitialScale => _initialScale;
 
         private void Awake()
         {
-            if (_target == null) _target = transform as RectTransform;
-            _initialScale = _target != null ? _target.localScale : Vector3.one;
+            InitializeTarget();
         }
 
-        public void OnPointerDown(PointerEventData eventData) => TweenTo(_initialScale * _pressedScale);
-        public void OnPointerUp(PointerEventData eventData) => TweenTo(_initialScale);
-        public void OnPointerExit(PointerEventData eventData) => TweenTo(_initialScale);
+        private void OnEnable()
+        {
+            if (!_isInitialized)
+            {
+                InitializeTarget();
+            }
+        }
+
+        public void InitializeTarget()
+        {
+            if (_target == null)
+            {
+                _target = transform as RectTransform;
+            }
+
+            if (_target != null)
+            {
+                _initialScale = _target.localScale;
+                _isInitialized = true;
+            }
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            PlayPunchFeedback();
+        }
+
+        public void PlayPunchFeedback()
+        {
+            if (_target == null)
+            {
+                InitializeTarget();
+                if (_target == null) return;
+            }
+
+            _target.DOKill();
+            _target.localScale = _initialScale;
+
+            Vector3 punch = Vector3.Scale(_initialScale, Vector3.one * _punchMagnitude);
+            _target.DOPunchScale(punch, _duration, _vibrato, _elasticity)
+                   .SetUpdate(_ignoreTimeScale)
+                   .SetTarget(_target)
+                   .SetLink(gameObject, LinkBehaviour.KillOnDisable);
+        }
 
         private void OnDisable()
         {
             if (_target == null) return;
             _target.DOKill();
-            _target.localScale = _initialScale;
-        }
-
-        private void TweenTo(Vector3 scale)
-        {
-            if (_target == null) return;
-            _target.DOKill();
-            _target.DOScale(scale, _duration).SetEase(Ease.OutQuad).SetTarget(_target).SetLink(gameObject, LinkBehaviour.KillOnDisable);
+            if (_isInitialized)
+            {
+                _target.localScale = _initialScale;
+            }
         }
     }
 }
