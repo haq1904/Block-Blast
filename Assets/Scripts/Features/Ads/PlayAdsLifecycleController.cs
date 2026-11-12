@@ -8,11 +8,12 @@ namespace BlockBlast.Features.Ads
     /// Requests persistent banner on enable/activation; releases on disable/teardown.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class PlayAdsLifecycleController : MonoBehaviour
+    public sealed class PlayAdsLifecycleController : MonoBehaviour, IPlayRouteBannerVisibilityService
     {
         private IAdService _adService;
         private bool _isBannerRequested;
         private bool _hasBegunPlayRun;
+        private bool _isRegisteredAsVisibilityService;
 
         public bool IsBannerRequested => _isBannerRequested;
 
@@ -29,6 +30,8 @@ namespace BlockBlast.Features.Ads
         private void OnEnable()
         {
             EnsureAdService();
+            RegisterVisibilityService();
+
             if (!_hasBegunPlayRun && _adService != null)
             {
                 _hasBegunPlayRun = true;
@@ -40,6 +43,8 @@ namespace BlockBlast.Features.Ads
         private void Start()
         {
             EnsureAdService();
+            RegisterVisibilityService();
+
             if (!_hasBegunPlayRun && _adService != null)
             {
                 _hasBegunPlayRun = true;
@@ -50,11 +55,13 @@ namespace BlockBlast.Features.Ads
         private void OnDisable()
         {
             RequestBanner(false);
+            UnregisterVisibilityService();
         }
 
         private void OnDestroy()
         {
             RequestBanner(false);
+            UnregisterVisibilityService();
         }
 
         public void RequestBanner(bool requested)
@@ -64,6 +71,37 @@ namespace BlockBlast.Features.Ads
             {
                 _isBannerRequested = requested;
                 _adService.SetPlayBannerRequested(requested);
+            }
+        }
+
+        public void HideForRouteExit()
+        {
+            RequestBanner(false);
+        }
+
+        public void RestoreAfterCancelledRouteExit()
+        {
+            if (isActiveAndEnabled)
+            {
+                RequestBanner(true);
+            }
+        }
+
+        private void RegisterVisibilityService()
+        {
+            if (!_isRegisteredAsVisibilityService)
+            {
+                ServiceLocator.Register<IPlayRouteBannerVisibilityService>(this);
+                _isRegisteredAsVisibilityService = true;
+            }
+        }
+
+        private void UnregisterVisibilityService()
+        {
+            if (_isRegisteredAsVisibilityService)
+            {
+                ServiceLocator.Unregister<IPlayRouteBannerVisibilityService>(this);
+                _isRegisteredAsVisibilityService = false;
             }
         }
 

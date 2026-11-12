@@ -50,6 +50,39 @@ namespace BlockBlast.Features.Ads.Test
             Assert.AreEqual(1, _adService.BeginPlayRunCalls);
         }
 
+        [Test]
+        public void HideForRouteExit_RequestsBannerFalse()
+        {
+            _controller.RequestBanner(true);
+            Assert.IsTrue(_adService.IsPlayBannerRequested);
+
+            _controller.HideForRouteExit();
+            Assert.IsFalse(_adService.IsPlayBannerRequested);
+            Assert.IsFalse(_controller.IsBannerRequested);
+        }
+
+        [Test]
+        public void RestoreAfterCancelledRouteExit_WhenActiveAndEnabled_RequestsBannerTrue()
+        {
+            _controller.HideForRouteExit();
+            Assert.IsFalse(_adService.IsPlayBannerRequested);
+
+            _controller.RestoreAfterCancelledRouteExit();
+            Assert.IsTrue(_adService.IsPlayBannerRequested);
+            Assert.IsTrue(_controller.IsBannerRequested);
+        }
+
+        [Test]
+        public void RestoreAfterCancelledRouteExit_WhenDisabled_DoesNotRequestBanner()
+        {
+            _controller.HideForRouteExit();
+            _go.SetActive(false);
+
+            _controller.RestoreAfterCancelledRouteExit();
+            Assert.IsFalse(_adService.IsPlayBannerRequested);
+            Assert.IsFalse(_controller.IsBannerRequested);
+        }
+
         private sealed class FakeAdService : IAdService
         {
             public bool IsRewardedReviveReady => false;

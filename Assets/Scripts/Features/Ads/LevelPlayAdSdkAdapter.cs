@@ -173,12 +173,23 @@ namespace BlockBlast.Features.Ads
             var bannerConfig = new LevelPlayBannerAd.Config.Builder()
                 .SetSize(LevelPlayAdSize.BANNER)
                 .SetPosition(position)
+                .SetDisplayOnLoad(false)
                 .SetRespectSafeArea(_settings.RespectSafeArea)
                 .Build();
 
             _bannerAd = new LevelPlayBannerAd(_settings.BannerAdUnitId, bannerConfig);
             _bannerAd.OnAdLoaded += HandleBannerLoaded;
             _bannerAd.OnAdLoadFailed += HandleBannerLoadFailed;
+
+            if (_desiredBannerVisible)
+            {
+                _bannerAd.ShowAd();
+            }
+            else
+            {
+                _bannerAd.HideAd();
+            }
+
             _bannerAd.LoadAd();
 
             // Create Rewarded
@@ -208,6 +219,10 @@ namespace BlockBlast.Features.Ads
             if (_desiredBannerVisible)
             {
                 _bannerAd?.ShowAd();
+            }
+            else
+            {
+                _bannerAd?.HideAd();
             }
         }
 

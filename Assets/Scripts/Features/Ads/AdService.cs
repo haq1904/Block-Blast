@@ -25,6 +25,7 @@ namespace BlockBlast.Features.Ads
         {
             _adapter = adapter ?? new DisabledAdSdkAdapter();
             _policy = policy ?? new GameOverAdPolicy();
+            UpdateBannerVisibility();
         }
 
         public void SetPlayBannerRequested(bool requested)

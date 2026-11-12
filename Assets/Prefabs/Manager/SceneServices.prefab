@@ -523,11 +523,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Ads.AdServiceHost
   _settings:
-    _appKey: 
-    _bannerAdUnitId: 
-    _rewardedAdUnitId: 
-    _interstitialAdUnitId: 
-    _bannerPosition: 0
+    _appKey: 294c1561d
+    _bannerAdUnitId: ekkhlm1imrd5zcom
+    _rewardedAdUnitId: faq048ogbds808er
+    _interstitialAdUnitId: k02jl4hmcto3p6vv
+    _bannerPosition: 1
+    _respectSafeArea: 1
 --- !u!114 &5478243649817185725
 MonoBehaviour:
   m_ObjectHideFlags: 0
