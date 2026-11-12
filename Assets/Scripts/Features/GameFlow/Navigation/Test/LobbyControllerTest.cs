@@ -693,7 +693,8 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public async Task LoadAsync(
                 GameSceneRoute route,
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0)
+                float minimumVisibleDuration = 0,
+                CancellationToken cancellationToken = default)
             {
                 LoadCount++;
                 LastRoute = route;
@@ -706,7 +707,8 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             public Task ReloadPlayAsync(
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0)
+                float minimumVisibleDuration = 0,
+                CancellationToken cancellationToken = default)
             {
                 return Task.CompletedTask;
             }

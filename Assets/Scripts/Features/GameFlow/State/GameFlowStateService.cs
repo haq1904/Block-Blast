@@ -18,6 +18,7 @@ namespace BlockBlast.Features.GameFlow.State
         private StateMachine<GameFlowStateService> _stateMachine;
         private Dictionary<GameFlowStateId, GameFlowStateBase> _states;
         private readonly CancellationTokenSource _shutdownCts = new CancellationTokenSource();
+        private bool _isShuttingDown;
 
         private IGameSceneNavigator _navigator;
         private ILobbyPlayTransitionParticipant _testParticipant;
@@ -70,6 +71,7 @@ namespace BlockBlast.Features.GameFlow.State
 
         private void OnDestroy()
         {
+            _isShuttingDown = true;
             _shutdownCts.Cancel();
             _shutdownCts.Dispose();
 
@@ -123,8 +125,18 @@ namespace BlockBlast.Features.GameFlow.State
             LastStableState = GameFlowStateId.Bootstrapping;
         }
 
+        private bool IsShutdownOrCancelled(CancellationToken token = default)
+        {
+            return this == null || _isShuttingDown || token.IsCancellationRequested;
+        }
+
         public async Task<GameFlowRequestResult> RequestAsync(GameFlowIntent intent)
         {
+            if (IsShutdownOrCancelled())
+            {
+                return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+            }
+
             if (_stateMachine == null) InitializeStateMachine();
 
             if (_isActionInFlight || IsTransitioning)
@@ -165,8 +177,23 @@ namespace BlockBlast.Features.GameFlow.State
             };
         }
 
+        private static bool IsParticipantAlive(ILobbyPlayTransitionParticipant participant)
+        {
+            if (participant == null) return false;
+            if (participant is UnityEngine.Object unityObj)
+            {
+                return unityObj != null;
+            }
+            return true;
+        }
+
         private async Task<GameFlowRequestResult> ExecuteIntentAsync(GameFlowIntent intent)
         {
+            if (_isShuttingDown)
+            {
+                return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+            }
+
             // Immediate in-scene state transitions
             if (intent == GameFlowIntent.Pause)
             {
@@ -199,19 +226,25 @@ namespace BlockBlast.Features.GameFlow.State
                 return GameFlowRequestResult.Failed("IGameSceneNavigator not found in ServiceLocator.", CurrentState);
             }
 
+            CancellationToken lifetimeToken = _shutdownCts.Token;
+
             switch (intent)
             {
                 case GameFlowIntent.InitializeIntro:
                 {
                     try
                     {
-                        await navigator.LoadAsync(GameSceneRoute.Intro, SceneTransitionPresentation.None, 0f);
+                        await navigator.LoadAsync(GameSceneRoute.Intro, SceneTransitionPresentation.None, 0f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Intro, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Intro, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Intro, ex, lifetimeToken);
                     }
                 }
 
@@ -220,13 +253,17 @@ namespace BlockBlast.Features.GameFlow.State
                     TransitionTo(GameFlowStateId.LoadingLobby, intent, isStable: false);
                     try
                     {
-                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.None, 0f);
+                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.None, 0f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Lobby, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex, lifetimeToken);
                     }
                 }
 
@@ -235,13 +272,17 @@ namespace BlockBlast.Features.GameFlow.State
                     TransitionTo(GameFlowStateId.EnteringPlay, intent, isStable: false);
                     try
                     {
-                        await navigator.LoadAsync(GameSceneRoute.Play, SceneTransitionPresentation.None, 0f);
+                        await navigator.LoadAsync(GameSceneRoute.Play, SceneTransitionPresentation.None, 0f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Playing, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex, lifetimeToken);
                     }
                 }
 
@@ -250,13 +291,17 @@ namespace BlockBlast.Features.GameFlow.State
                     TransitionTo(GameFlowStateId.LoadingLobby, intent, isStable: false);
                     try
                     {
-                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.LoadingScreen, 0.5f);
+                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.LoadingScreen, 0.5f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Lobby, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex, lifetimeToken);
                     }
                 }
 
@@ -266,22 +311,37 @@ namespace BlockBlast.Features.GameFlow.State
 
                     // Pre-commit participant preparation
                     var participant = ResolveParticipant();
-                    if (participant != null)
+                    if (participant != null && IsParticipantAlive(participant))
                     {
                         try
                         {
-                            await participant.PrepareForPlayAsync(_shutdownCts.Token);
+                            await participant.PrepareForPlayAsync(lifetimeToken);
+                        }
+                        catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                        {
+                            return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
                         }
                         catch (Exception preCommitEx)
                         {
-                            Debug.LogWarning($"[GameFlowStateService] Lobby preparation failed: {preCommitEx.Message}. Restoring Lobby.", this);
-                            try
+                            if (IsShutdownOrCancelled(lifetimeToken) || preCommitEx is OperationCanceledException)
                             {
-                                await participant.RestoreLobbyAfterFailureAsync(_shutdownCts.Token);
+                                return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
                             }
-                            catch (Exception restoreEx)
+
+                            Debug.LogWarning($"[GameFlowStateService] Lobby preparation failed: {preCommitEx.Message}. Restoring Lobby.", this);
+                            if (IsParticipantAlive(participant))
                             {
-                                Debug.LogError($"[GameFlowStateService] Failed to restore Lobby: {restoreEx.Message}", this);
+                                try
+                                {
+                                    await participant.RestoreLobbyAfterFailureAsync(lifetimeToken);
+                                }
+                                catch (Exception restoreEx)
+                                {
+                                    if (!IsShutdownOrCancelled(lifetimeToken))
+                                    {
+                                        Debug.LogError($"[GameFlowStateService] Failed to restore Lobby: {restoreEx.Message}", this);
+                                    }
+                                }
                             }
 
                             TransitionTo(LastStableState, intent, isStable: true);
@@ -289,15 +349,24 @@ namespace BlockBlast.Features.GameFlow.State
                         }
                     }
 
+                    if (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
+
                     try
                     {
-                        await navigator.LoadAsync(GameSceneRoute.Play, SceneTransitionPresentation.None, 0f);
+                        await navigator.LoadAsync(GameSceneRoute.Play, SceneTransitionPresentation.None, 0f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Playing, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex, lifetimeToken);
                     }
                 }
 
@@ -306,13 +375,17 @@ namespace BlockBlast.Features.GameFlow.State
                     TransitionTo(GameFlowStateId.RestartingPlay, intent, isStable: false);
                     try
                     {
-                        await navigator.ReloadPlayAsync(SceneTransitionPresentation.LoadingScreen, 0f);
+                        await navigator.ReloadPlayAsync(SceneTransitionPresentation.LoadingScreen, 0f, lifetimeToken);
                         TransitionTo(GameFlowStateId.Playing, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Play, ex, lifetimeToken);
                     }
                 }
 
@@ -323,18 +396,22 @@ namespace BlockBlast.Features.GameFlow.State
                     {
                         ServiceLocator.TryGet<IGameMusicService>(out var musicService);
                         Task musicTask = musicService != null
-                            ? musicService.TransitionToLobbyAsync(_shutdownCts.Token)
+                            ? musicService.TransitionToLobbyAsync(lifetimeToken)
                             : Task.CompletedTask;
 
-                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.LoadingScreen, 0f);
+                        await navigator.LoadAsync(GameSceneRoute.Lobby, SceneTransitionPresentation.LoadingScreen, 0f, lifetimeToken);
                         await musicTask;
 
                         TransitionTo(GameFlowStateId.Lobby, intent, isStable: true);
                         return GameFlowRequestResult.Accepted(CurrentState);
                     }
+                    catch (OperationCanceledException) when (IsShutdownOrCancelled(lifetimeToken))
+                    {
+                        return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+                    }
                     catch (Exception ex)
                     {
-                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex);
+                        return await HandleRouteFailureAsync(intent, GameSceneRoute.Lobby, ex, lifetimeToken);
                     }
                 }
 
@@ -346,8 +423,14 @@ namespace BlockBlast.Features.GameFlow.State
         private async Task<GameFlowRequestResult> HandleRouteFailureAsync(
             GameFlowIntent cause,
             GameSceneRoute fallbackRoute,
-            Exception failureException)
+            Exception failureException,
+            CancellationToken cancellationToken = default)
         {
+            if (IsShutdownOrCancelled(cancellationToken))
+            {
+                return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
+            }
+
             Debug.LogError($"[GameFlowStateService] Route transition failed for intent '{cause}': {failureException.Message}. Attempting recovery.", this);
 
             TransitionTo(GameFlowStateId.Recovering, cause, isStable: false);
@@ -357,13 +440,17 @@ namespace BlockBlast.Features.GameFlow.State
             {
                 try
                 {
-                    await navigator.LoadAsync(fallbackRoute, SceneTransitionPresentation.LoadingScreen, 0f);
+                    await navigator.LoadAsync(fallbackRoute, SceneTransitionPresentation.LoadingScreen, 0f, cancellationToken);
                     GameFlowStateId recoveredState = fallbackRoute == GameSceneRoute.Play
                         ? GameFlowStateId.Playing
                         : GameFlowStateId.Lobby;
 
                     TransitionTo(recoveredState, cause, isStable: true);
                     return GameFlowRequestResult.Accepted(CurrentState);
+                }
+                catch (OperationCanceledException) when (IsShutdownOrCancelled(cancellationToken))
+                {
+                    return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
                 }
                 catch (Exception recoveryEx)
                 {
@@ -377,6 +464,8 @@ namespace BlockBlast.Features.GameFlow.State
 
         private void TransitionTo(GameFlowStateId targetState, GameFlowIntent cause, bool isStable)
         {
+            if (IsShutdownOrCancelled()) return;
+
             var previous = CurrentState;
             _stateMachine.ChangeState(_states[targetState]);
 

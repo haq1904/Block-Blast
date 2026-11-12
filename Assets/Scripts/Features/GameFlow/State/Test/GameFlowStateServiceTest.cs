@@ -207,6 +207,56 @@ namespace BlockBlast.Features.GameFlow.State.Test
             Assert.AreEqual(GameFlowStateId.Lobby, _service.CurrentState);
         }
 
+        [Test]
+        public async Task StartPlay_WhenServiceDestroyedDuringPrepare_RejectsWithoutRestoreOrNavigation()
+        {
+            await _service.RequestAsync(GameFlowIntent.InitializeLobby);
+
+            var tcs = new TaskCompletionSource<bool>();
+            _fakeParticipant.PrepareOverride = async ct =>
+            {
+                UnityEngine.Object.DestroyImmediate(_serviceObj);
+                await tcs.Task;
+            };
+
+            var requestTask = _service.RequestAsync(GameFlowIntent.StartPlay);
+            tcs.SetCanceled();
+
+            var result = await requestTask;
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual("Game flow is shutting down.", result.RejectionReason);
+            Assert.AreEqual(0, _fakeParticipant.RestoreCallCount);
+            Assert.AreEqual(1, _fakeNavigator.LoadCount); // 1 from InitializeLobby
+        }
+
+        [Test]
+        public async Task StartPlay_WhenPrepareFailsNormally_RestoresLobbyOnceAndReturnsFailed()
+        {
+            await _service.RequestAsync(GameFlowIntent.InitializeLobby);
+
+            _fakeParticipant.ThrowOnPrepare = new InvalidOperationException("Normal prepare failure");
+
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex("Lobby preparation failed: Normal prepare failure"));
+            var result = await _service.RequestAsync(GameFlowIntent.StartPlay);
+
+            Assert.IsFalse(result.IsSuccess);
+            Assert.AreEqual(1, _fakeParticipant.RestoreCallCount);
+            Assert.AreEqual(1, _fakeNavigator.LoadCount); // 1 from InitializeLobby
+            Assert.AreEqual(GameFlowStateId.Lobby, _service.CurrentState);
+        }
+
+        [Test]
+        public async Task StartPlay_ForwardsCancellationTokenToNavigator()
+        {
+            await _service.RequestAsync(GameFlowIntent.InitializeLobby);
+
+            var result = await _service.RequestAsync(GameFlowIntent.StartPlay);
+
+            Assert.IsTrue(result.IsSuccess);
+            Assert.AreEqual(2, _fakeNavigator.LoadCount); // 1 from InitializeLobby + 1 from StartPlay
+            Assert.IsTrue(_fakeNavigator.LastCancellationToken.CanBeCanceled);
+        }
+
         private sealed class FakeNavigator : IGameSceneNavigator
         {
             public int LoadCount { get; private set; }
@@ -216,14 +266,17 @@ namespace BlockBlast.Features.GameFlow.State.Test
             public Exception ThrowOnLoad { get; set; }
             public Exception ThrowOnReload { get; set; }
             public long LoadTimestamp { get; private set; }
+            public CancellationToken LastCancellationToken { get; private set; }
 
             public async Task LoadAsync(
                 GameSceneRoute route,
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0)
+                float minimumVisibleDuration = 0,
+                CancellationToken cancellationToken = default)
             {
                 LoadCount++;
                 LastRoute = route;
+                LastCancellationToken = cancellationToken;
                 LoadTimestamp = Interlocked.Increment(ref s_GlobalClock);
                 if (ThrowOnLoad != null)
                 {
@@ -237,9 +290,11 @@ namespace BlockBlast.Features.GameFlow.State.Test
 
             public Task ReloadPlayAsync(
                 SceneTransitionPresentation presentation,
-                float minimumVisibleDuration = 0)
+                float minimumVisibleDuration = 0,
+                CancellationToken cancellationToken = default)
             {
                 ReloadCount++;
+                LastCancellationToken = cancellationToken;
                 if (ThrowOnReload != null)
                 {
                     throw ThrowOnReload;
@@ -253,17 +308,21 @@ namespace BlockBlast.Features.GameFlow.State.Test
             public int PrepareCallCount { get; private set; }
             public int RestoreCallCount { get; private set; }
             public Exception ThrowOnPrepare { get; set; }
+            public Func<CancellationToken, Task> PrepareOverride { get; set; }
             public long PrepareTimestamp { get; private set; }
 
-            public Task PrepareForPlayAsync(CancellationToken serviceLifetime)
+            public async Task PrepareForPlayAsync(CancellationToken serviceLifetime)
             {
                 PrepareCallCount++;
                 PrepareTimestamp = Interlocked.Increment(ref s_GlobalClock);
+                if (PrepareOverride != null)
+                {
+                    await PrepareOverride(serviceLifetime);
+                }
                 if (ThrowOnPrepare != null)
                 {
                     throw ThrowOnPrepare;
                 }
-                return Task.CompletedTask;
             }
 
             public Task RestoreLobbyAfterFailureAsync(CancellationToken serviceLifetime)

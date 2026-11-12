@@ -172,6 +172,21 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.AreEqual(0, _fakeBinding.BindCallCount, "Binding must not be called when activation fails.");
         }
 
+        [Test]
+        public void LoadAsync_WhenCallerTokenCancelled_ThrowsOperationCanceledExceptionAndDoesNotReveal()
+        {
+            using var cts = new CancellationTokenSource();
+            cts.Cancel();
+
+            Assert.CatchAsync<OperationCanceledException>(async () =>
+            {
+                await _navigator.LoadAsync(GameSceneRoute.Play, SceneTransitionPresentation.None, 0f, cts.Token);
+            });
+
+            Assert.IsFalse(_fakeActivation.IsGameplayActive);
+            Assert.IsFalse(_fakeFog.IsCovered);
+        }
+
         private sealed class FakeSceneService : ISceneService
         {
             private readonly List<string> _log;
@@ -185,11 +200,13 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             public AdditiveSceneTransitionRequest LastAdditiveRequest { get; private set; }
             public int ReloadCallCount { get; private set; }
             public AdditiveSceneReloadRequest LastReloadRequest { get; private set; }
+            public CancellationToken LastCancellationToken { get; private set; }
 
             public Task LoadSceneAsync(SceneLoadRequest request, CancellationToken cancellationToken = default)
             {
                 LoadCallCount++;
                 LastRequest = request;
+                LastCancellationToken = cancellationToken;
                 return Task.CompletedTask;
             }
 
@@ -197,6 +214,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             {
                 AdditiveCallCount++;
                 LastAdditiveRequest = request;
+                LastCancellationToken = cancellationToken;
                 return Task.CompletedTask;
             }
 
@@ -207,6 +225,8 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             {
                 AdditiveCallCount++;
                 LastAdditiveRequest = request;
+                LastCancellationToken = cancellationToken;
+                cancellationToken.ThrowIfCancellationRequested();
                 if (beforeRevealAsync != null)
                 {
                     await beforeRevealAsync(cancellationToken);

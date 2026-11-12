@@ -49,8 +49,14 @@ namespace BlockBlast.Features.GameFlow.Navigation
         public async Task LoadAsync(
             GameSceneRoute route,
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f)
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default)
         {
+            if (_destroyCts.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(cancellationToken.CanBeCanceled ? cancellationToken : _destroyCts.Token);
+            }
+
             if (_routeCatalog == null)
             {
                 throw new InvalidOperationException("[GameSceneNavigator] RouteCatalog is not assigned.");
@@ -61,8 +67,18 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 throw new InvalidOperationException("[GameSceneNavigator] ISceneService not found in ServiceLocator.");
             }
 
+            using var linkedCts = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token)
+                : null;
+            CancellationToken token = linkedCts != null ? linkedCts.Token : _destroyCts.Token;
+
             if (route == GameSceneRoute.Intro)
             {
+                if (ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var introBannerVisibility))
+                {
+                    introBannerVisibility.HideForRouteExit();
+                }
+
                 if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var introBinding) && introBinding != null)
                 {
                     introBinding.UnbindGameplayServices();
@@ -70,8 +86,20 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
                 int introIndex = _routeCatalog.GetBuildIndex(GameSceneRoute.Intro);
                 var request = new SceneLoadRequest(introIndex, LoadSceneMode.Single, minimumVisibleDuration, presentation);
-                await sceneService.LoadSceneAsync(request, _destroyCts.Token);
-                return;
+                try
+                {
+                    await sceneService.LoadSceneAsync(request, token);
+                    return;
+                }
+                catch
+                {
+                    if (!token.IsCancellationRequested &&
+                        ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var bannerVisibility))
+                    {
+                        bannerVisibility.RestoreAfterCancelledRouteExit();
+                    }
+                    throw;
+                }
             }
 
             int worldIndex = _routeCatalog.WorldBuildIndex;
@@ -82,6 +110,11 @@ namespace BlockBlast.Features.GameFlow.Navigation
 
             if (route == GameSceneRoute.Lobby)
             {
+                if (ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var lobbyBannerVisibility))
+                {
+                    lobbyBannerVisibility.HideForRouteExit();
+                }
+
                 if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var lobbyBinding) && lobbyBinding != null)
                 {
                     lobbyBinding.UnbindGameplayServices();
@@ -112,16 +145,35 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 minimumVisibleDuration: minimumVisibleDuration,
                 presentation: presentation);
 
-            await sceneService.TransitionAdditiveWithRevealGateAsync(
-                additiveRequest,
-                ct => PrepareRouteBeforeRevealAsync(route, ct),
-                _destroyCts.Token);
+            try
+            {
+                await sceneService.TransitionAdditiveWithRevealGateAsync(
+                    additiveRequest,
+                    ct => PrepareRouteBeforeRevealAsync(route, ct),
+                    token);
+            }
+            catch
+            {
+                if ((route == GameSceneRoute.Intro || route == GameSceneRoute.Lobby) &&
+                    !token.IsCancellationRequested &&
+                    ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var bannerVisibility))
+                {
+                    bannerVisibility.RestoreAfterCancelledRouteExit();
+                }
+                throw;
+            }
         }
 
         public async Task ReloadPlayAsync(
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f)
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default)
         {
+            if (_destroyCts.IsCancellationRequested)
+            {
+                throw new OperationCanceledException(cancellationToken.CanBeCanceled ? cancellationToken : _destroyCts.Token);
+            }
+
             if (_routeCatalog == null)
             {
                 throw new InvalidOperationException("[GameSceneNavigator] RouteCatalog is not assigned.");
@@ -130,6 +182,16 @@ namespace BlockBlast.Features.GameFlow.Navigation
             if (!ServiceLocator.TryGet<ISceneService>(out var sceneService))
             {
                 throw new InvalidOperationException("[GameSceneNavigator] ISceneService not found in ServiceLocator.");
+            }
+
+            using var linkedCts = cancellationToken.CanBeCanceled
+                ? CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, _destroyCts.Token)
+                : null;
+            CancellationToken token = linkedCts != null ? linkedCts.Token : _destroyCts.Token;
+
+            if (ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var reloadBannerVisibility))
+            {
+                reloadBannerVisibility.HideForRouteExit();
             }
 
             if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var bindingService) && bindingService != null)
@@ -151,10 +213,16 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 await sceneService.ReloadAdditiveSceneAsync(
                     reloadRequest,
                     ct => PrepareRouteBeforeRevealAsync(GameSceneRoute.Play, ct),
-                    _destroyCts.Token);
+                    token);
             }
             catch
             {
+                if (!token.IsCancellationRequested &&
+                    ServiceLocator.TryGet<BlockBlast.Features.Ads.IPlayRouteBannerVisibilityService>(out var bannerVisibility))
+                {
+                    bannerVisibility.RestoreAfterCancelledRouteExit();
+                }
+
                 if (ServiceLocator.TryGet<IWorldGameplaySignalBindingService>(out var fallbackBinding) && fallbackBinding != null)
                 {
                     fallbackBinding.TryBindFromServiceLocator(out _);
@@ -216,6 +284,11 @@ namespace BlockBlast.Features.GameFlow.Navigation
             else
             {
                 worldFog?.ResetImmediate();
+
+                if (ServiceLocator.TryGet<BlockBlast.Features.Ads.IAdService>(out var adService) && adService != null)
+                {
+                    adService.SetPlayBannerRequested(false);
+                }
             }
         }
 

@@ -31,20 +31,33 @@ namespace BlockBlast.Features.Lobby
             }
 
             _playRequested = true;
+            CancellationToken localToken = _destroyCts != null ? _destroyCts.Token : default;
 
             try
             {
                 var result = await _flowService.RequestAsync(GameFlowIntent.StartPlay);
+                if (this == null || !isActiveAndEnabled || localToken.IsCancellationRequested)
+                {
+                    return;
+                }
+
                 if (!result.IsSuccess)
                 {
                     ResetInputState();
                     Debug.LogWarning($"[LobbyController] StartPlay intent rejected: {result.RejectionReason}", this);
                 }
             }
+            catch (OperationCanceledException)
+            {
+                // Benign lifecycle cancellation on shutdown
+            }
             catch (Exception ex)
             {
-                ResetInputState();
-                Debug.LogException(ex, this);
+                if (this != null && isActiveAndEnabled && !localToken.IsCancellationRequested)
+                {
+                    ResetInputState();
+                    Debug.LogException(ex, this);
+                }
             }
         }
 
@@ -95,7 +108,7 @@ namespace BlockBlast.Features.Lobby
             }
             catch (OperationCanceledException)
             {
-                await RestoreLobbyAfterFailureAsync(CancellationToken.None);
+                // Rethrow directly without restoring; shutdown handles cancellation silently.
                 throw;
             }
             catch (Exception ex)
@@ -107,6 +120,11 @@ namespace BlockBlast.Features.Lobby
 
         public async Task RestoreLobbyAfterFailureAsync(CancellationToken serviceLifetime)
         {
+            if (this == null || !isActiveAndEnabled || serviceLifetime.IsCancellationRequested)
+            {
+                return;
+            }
+
             if (ServiceLocator.TryGet<IGameMusicService>(out var musicService))
             {
                 musicService.RestoreLobbyImmediate();
@@ -138,7 +156,7 @@ namespace BlockBlast.Features.Lobby
                 }
             }
 
-            if (isActiveAndEnabled)
+            if (this != null && isActiveAndEnabled && !serviceLifetime.IsCancellationRequested)
             {
                 ResetInputState();
             }

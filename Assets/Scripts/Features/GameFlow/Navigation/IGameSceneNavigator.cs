@@ -1,3 +1,4 @@
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace BlockBlast.Features.GameFlow.Navigation
@@ -13,13 +14,15 @@ namespace BlockBlast.Features.GameFlow.Navigation
         Task LoadAsync(
             GameSceneRoute route,
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f);
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Reloads the active Play scene additively under the specified presentation.
         /// </summary>
         Task ReloadPlayAsync(
             SceneTransitionPresentation presentation,
-            float minimumVisibleDuration = 0f);
+            float minimumVisibleDuration = 0f,
+            CancellationToken cancellationToken = default);
     }
 }

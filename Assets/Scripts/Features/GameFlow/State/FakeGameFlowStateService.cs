@@ -83,8 +83,7 @@ namespace BlockBlast.Features.GameFlow.State
                             }
                             catch (OperationCanceledException)
                             {
-                                TransitionTo(GameFlowStateId.Lobby, intent);
-                                return GameFlowRequestResult.Failed("Canceled", CurrentState);
+                                return GameFlowRequestResult.Rejected("Game flow is shutting down.", CurrentState);
                             }
                             catch (Exception)
                             {
