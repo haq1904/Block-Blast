@@ -20,7 +20,40 @@ MonoBehaviour:
     _enabled: 1
     _shape: 4
     _amplitude: 0.315
-    _duration: 0.45
+    _duration: 0.9
+    _customShape:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.21333161
+        value: 0.5014267
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
     _defaultDirection: {x: 0, y: -1, z: 0}
     _useRandomDirection: 0
   _cooldownSeconds: 0.5

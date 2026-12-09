@@ -18,9 +18,60 @@ MonoBehaviour:
     _intensity: 1
   _cameraShake:
     _enabled: 1
-    _shape: 2
-    _amplitude: 0.55
-    _duration: 0.18
-    _defaultDirection: {x: 0, y: -1, z: 0}
-    _useRandomDirection: 0
+    _shape: 0
+    _amplitude: 0.5
+    _duration: 0.7
+    _customShape:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0.013394654
+        value: 0.013974068
+        inSlope: -0
+        outSlope: -0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.23451892
+        value: 0.4862908
+        inSlope: -1.4231639
+        outSlope: -1.4231639
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.5034902
+        value: 0.0023294687
+        inSlope: -0
+        outSlope: -0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 0.7659807
+        value: 0.49064666
+        inSlope: 1.5249
+        outSlope: 1.5249
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0.33333334
+        outWeight: 0.33333334
+      - serializedVersion: 3
+        time: 0.99348193
+        value: 0.010463842
+        inSlope: -0
+        outSlope: -0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    _defaultDirection: {x: 1, y: -1, z: 0}
+    _useRandomDirection: 1
   _cooldownSeconds: 0.25
