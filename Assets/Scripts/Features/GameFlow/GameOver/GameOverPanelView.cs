@@ -1,5 +1,7 @@
 using System;
+using System.Globalization;
 using BlockBlast.Features.UI.Animation;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,12 +16,6 @@ namespace BlockBlast.Features.GameFlow.GameOver
         [Tooltip("Root CanvasGroup managing full-bleed blocking and raycasts.")]
         [SerializeField] private CanvasGroup _overlayCanvasGroup;
 
-        [Tooltip("Full-bleed dimmer image covering the screen.")]
-        [SerializeField] private Image _dimmerImage;
-
-        [Tooltip("Visible alpha for the full-bleed dimmer when game over is shown.")]
-        [SerializeField, Range(0f, 1f)] private float _dimmerVisibleAlpha = 0.45f;
-
         [Tooltip("Panel transition view on GameOverCard handling delayed animated fade-in.")]
         [SerializeField] private UIPanelTransitionView _transitionView;
 
@@ -32,6 +28,15 @@ namespace BlockBlast.Features.GameFlow.GameOver
         [Tooltip("Button requesting rewarded revive to continue the current run.")]
         [SerializeField] private Button _reviveButton;
 
+        [Tooltip("Text displaying the final score achieved in the current run.")]
+        [SerializeField] private TMP_Text _scoreValueText;
+
+        [Tooltip("Text displaying the player's all-time best score.")]
+        [SerializeField] private TMP_Text _bestValueText;
+
+        [Tooltip("Badge GameObject shown only when the current run exceeds the previous best score.")]
+        [SerializeField] private GameObject _newBestBadge;
+
         public event Action TryAgainRequested;
         public event Action HomeRequested;
         public event Action ReviveRequested;
@@ -39,8 +44,9 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public bool IsVisible => _overlayRoot != null && _overlayRoot.activeSelf;
         public Button ReviveButton => _reviveButton;
         public CanvasGroup OverlayCanvasGroup => _overlayCanvasGroup;
-        public Image DimmerImage => _dimmerImage;
-        public float DimmerVisibleAlpha => _dimmerVisibleAlpha;
+        public TMP_Text ScoreValueText => _scoreValueText;
+        public TMP_Text BestValueText => _bestValueText;
+        public GameObject NewBestBadge => _newBestBadge;
 
         public UIPanelTransitionView TransitionView
         {
@@ -58,26 +64,50 @@ namespace BlockBlast.Features.GameFlow.GameOver
             {
                 _overlayCanvasGroup = _overlayRoot.GetComponent<CanvasGroup>();
             }
-            if (_dimmerImage == null && _overlayRoot != null)
+            Transform card = ResolveCardTransform();
+            if (_transitionView == null && card != null)
             {
-                var dimmerTransform = _overlayRoot.transform.Find("Dimmer_FullBleed");
-                if (dimmerTransform != null)
+                _transitionView = card.GetComponent<UIPanelTransitionView>();
+            }
+            if (_scoreValueText == null && card != null)
+            {
+                var scoreValue = card.Find("ScoreCard/Text_ScoreValue");
+                if (scoreValue != null)
                 {
-                    _dimmerImage = dimmerTransform.GetComponent<Image>();
+                    _scoreValueText = scoreValue.GetComponent<TMP_Text>();
                 }
             }
-            if (_transitionView == null && _overlayRoot != null)
+            if (_bestValueText == null && card != null)
             {
-                var card = _overlayRoot.transform.Find("SafeArea_GameOver/GameOverCard");
-                if (card == null)
+                var bestValue = card.Find("BestRow/Text_BestValue");
+                if (bestValue != null)
                 {
-                    card = _overlayRoot.transform.Find("GameOverCard");
-                }
-                if (card != null)
-                {
-                    _transitionView = card.GetComponent<UIPanelTransitionView>();
+                    _bestValueText = bestValue.GetComponent<TMP_Text>();
                 }
             }
+            if (_newBestBadge == null && card != null)
+            {
+                var badge = card.Find("ScoreCard/Badge_NewBest");
+                if (badge != null)
+                {
+                    _newBestBadge = badge.gameObject;
+                }
+            }
+        }
+
+        private Transform ResolveCardTransform()
+        {
+            if (_overlayRoot == null)
+            {
+                return null;
+            }
+
+            var card = _overlayRoot.transform.Find("SafeArea_GameOver/GameOverCard");
+            if (card == null)
+            {
+                card = _overlayRoot.transform.Find("GameOverCard");
+            }
+            return card;
         }
 
         private void OnEnable()
@@ -119,7 +149,9 @@ namespace BlockBlast.Features.GameFlow.GameOver
             Button reviveButton = null,
             UIPanelTransitionView transitionView = null,
             CanvasGroup overlayCanvasGroup = null,
-            Image dimmerImage = null)
+            TMP_Text scoreValueText = null,
+            TMP_Text bestValueText = null,
+            GameObject newBestBadge = null)
         {
             _overlayRoot = overlayRoot;
             _tryAgainButton = tryAgainButton;
@@ -127,7 +159,30 @@ namespace BlockBlast.Features.GameFlow.GameOver
             _reviveButton = reviveButton;
             _transitionView = transitionView;
             _overlayCanvasGroup = overlayCanvasGroup;
-            _dimmerImage = dimmerImage;
+            _scoreValueText = scoreValueText;
+            _bestValueText = bestValueText;
+            _newBestBadge = newBestBadge;
+        }
+
+        public void SetScoreSummary(int currentScore, int bestScore, bool isNewBest)
+        {
+            int clampedCurrent = Mathf.Max(0, currentScore);
+            int clampedBest = Mathf.Max(clampedCurrent, Mathf.Max(0, bestScore));
+
+            if (_scoreValueText != null)
+            {
+                _scoreValueText.text = clampedCurrent.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (_bestValueText != null)
+            {
+                _bestValueText.text = clampedBest.ToString(CultureInfo.InvariantCulture);
+            }
+
+            if (_newBestBadge != null)
+            {
+                _newBestBadge.SetActive(isNewBest);
+            }
         }
 
         public void Show()
@@ -144,8 +199,6 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 _overlayCanvasGroup.blocksRaycasts = true;
             }
 
-            SetDimmerAlpha(_dimmerVisibleAlpha);
-
             if (_transitionView != null)
             {
                 _transitionView.Show();
@@ -161,8 +214,6 @@ namespace BlockBlast.Features.GameFlow.GameOver
                 _transitionView.SetImmediate(false);
             }
 
-            SetDimmerAlpha(0f);
-
             if (_overlayCanvasGroup != null)
             {
                 _overlayCanvasGroup.interactable = false;
@@ -172,16 +223,6 @@ namespace BlockBlast.Features.GameFlow.GameOver
             if (_overlayRoot != null)
             {
                 _overlayRoot.SetActive(false);
-            }
-        }
-
-        private void SetDimmerAlpha(float alpha)
-        {
-            if (_dimmerImage != null)
-            {
-                Color c = _dimmerImage.color;
-                c.a = alpha;
-                _dimmerImage.color = c;
             }
         }
 

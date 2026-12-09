@@ -1,6 +1,7 @@
 using System;
 using BlockBlast.Features.Ads;
 using BlockBlast.Features.GameFlow.State;
+using BlockBlast.Features.PlayerCloud;
 using BlockBlast.Features.PlayerSession;
 using UnityEngine;
 
@@ -16,6 +17,8 @@ namespace BlockBlast.Features.GameFlow.GameOver
         private IGameFlowStateService _flowService;
         private IAdService _adService;
         private IGameSessionFinalizationService _finalizationService;
+        private IScoreService _scoreService;
+        private IPlayerCloudService _playerCloudService;
 
         private bool _isActionInFlight;
 
@@ -63,13 +66,17 @@ namespace BlockBlast.Features.GameFlow.GameOver
             ISpawnService spawnService,
             IGameFlowStateService flowService,
             IAdService adService = null,
-            IGameSessionFinalizationService finalizationService = null)
+            IGameSessionFinalizationService finalizationService = null,
+            IScoreService scoreService = null,
+            IPlayerCloudService playerCloudService = null)
         {
             _panelView = panelView;
             _spawnService = spawnService;
             _flowService = flowService;
             _adService = adService;
             _finalizationService = finalizationService;
+            _scoreService = scoreService;
+            _playerCloudService = playerCloudService;
             BindEvents();
 
             if (_flowService != null)
@@ -113,9 +120,10 @@ namespace BlockBlast.Features.GameFlow.GameOver
 
         private void ResolveDependencies()
         {
-            if (_spawnService == null)
+            if (_spawnService == null && ServiceLocator.TryGet(out _spawnService) && isActiveAndEnabled)
             {
-                ServiceLocator.TryGet(out _spawnService);
+                _spawnService.OnNoMovesLeft -= HandleNoMovesLeft;
+                _spawnService.OnNoMovesLeft += HandleNoMovesLeft;
             }
             if (_flowService == null)
             {
@@ -128,6 +136,14 @@ namespace BlockBlast.Features.GameFlow.GameOver
             if (_finalizationService == null)
             {
                 ServiceLocator.TryGet(out _finalizationService);
+            }
+            if (_scoreService == null)
+            {
+                ServiceLocator.TryGet(out _scoreService);
+            }
+            if (_playerCloudService == null)
+            {
+                ServiceLocator.TryGet(out _playerCloudService);
             }
         }
 
@@ -175,15 +191,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
             switch (state)
             {
                 case GameFlowStateId.GameOver:
-                    if (_panelView != null)
-                    {
-                        bool showRevive = _adService != null
-                            && _adService.CanOfferRevive
-                            && _adService.IsRewardedReviveReady;
-                        _panelView.SetReviveAvailable(showRevive);
-                        _panelView.Show();
-                        _panelView.SetActionsInteractable(!_isActionInFlight);
-                    }
+                    PresentGameOverPanel();
                     break;
 
                 case GameFlowStateId.Playing:
@@ -210,23 +218,56 @@ namespace BlockBlast.Features.GameFlow.GameOver
             }
         }
 
+        private void PresentGameOverPanel()
+        {
+            if (_panelView == null)
+            {
+                return;
+            }
+
+            ResolveDependencies();
+            ApplyScoreSummary();
+
+            bool showRevive = _adService != null
+                && _adService.CanOfferRevive
+                && _adService.IsRewardedReviveReady;
+            _panelView.SetReviveAvailable(showRevive);
+            _panelView.Show();
+            _panelView.SetActionsInteractable(!_isActionInFlight);
+        }
+
+        private void ApplyScoreSummary()
+        {
+            if (_panelView == null)
+            {
+                return;
+            }
+
+            int currentScore = _scoreService != null ? Mathf.Max(0, _scoreService.CurrentScore) : 0;
+            int cloudBest = _playerCloudService?.CachedSnapshot?.LifetimeStats != null
+                ? Mathf.Max(0, _playerCloudService.CachedSnapshot.LifetimeStats.BestScore)
+                : 0;
+            int runStartBest = _scoreService != null ? Mathf.Max(0, _scoreService.RunStartHighScore) : 0;
+            int serviceBest = _scoreService != null ? Mathf.Max(0, _scoreService.HighScore) : 0;
+
+            int baselineBest = Mathf.Max(runStartBest, cloudBest);
+            int bestScore = Mathf.Max(currentScore, Mathf.Max(serviceBest, cloudBest));
+            bool isNewBest = _scoreService != null && currentScore > 0 && currentScore > baselineBest;
+
+            _panelView.SetScoreSummary(currentScore, bestScore, isNewBest);
+        }
+
         public void HandleNoMovesLeft()
         {
+            ResolveDependencies();
+
             if (_flowService != null)
             {
                 _ = _flowService.RequestAsync(GameFlowIntent.ReportGameOver);
             }
             else
             {
-                // Fallback direct visual display if flow service is absent
-                if (_panelView != null)
-                {
-                    bool showRevive = _adService != null
-                        && _adService.CanOfferRevive
-                        && _adService.IsRewardedReviveReady;
-                    _panelView.SetReviveAvailable(showRevive);
-                    _panelView.Show();
-                }
+                PresentGameOverPanel();
             }
         }
 
@@ -234,6 +275,7 @@ namespace BlockBlast.Features.GameFlow.GameOver
         {
             if (_isActionInFlight) return;
 
+            ResolveDependencies();
             _isActionInFlight = true;
             if (_panelView != null)
             {
@@ -282,6 +324,8 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public void HandleTryAgainRequested()
         {
             if (_isActionInFlight) return;
+
+            ResolveDependencies();
             if (_flowService != null && _flowService.IsTransitioning) return;
 
             _isActionInFlight = true;
@@ -333,6 +377,8 @@ namespace BlockBlast.Features.GameFlow.GameOver
         public void HandleHomeRequested()
         {
             if (_isActionInFlight) return;
+
+            ResolveDependencies();
             if (_flowService != null && _flowService.IsTransitioning) return;
 
             _isActionInFlight = true;

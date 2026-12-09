@@ -4,10 +4,16 @@ using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Features.Ads;
+using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.GameFlow.State;
+using BlockBlast.Features.PlayerCloud;
+using BlockBlast.Features.PlayerData;
 using BlockBlast.Features.PlayerSession;
+using BlockBlast.Features.UI.Animation;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BlockBlast.Features.GameFlow.GameOver.Test
@@ -22,14 +28,21 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         private GameObject _tryAgainGo;
         private GameObject _homeGo;
         private GameObject _reviveGo;
+        private GameObject _scoreTextGo;
+        private GameObject _bestTextGo;
+        private GameObject _newBadgeGo;
         private Button _tryAgainBtn;
         private Button _homeBtn;
         private Button _reviveBtn;
+        private TextMeshProUGUI _scoreText;
+        private TextMeshProUGUI _bestText;
 
         private FakeSpawnService _spawnService;
         private FakeGameFlowStateService _flowService;
         private FakeAdService _adService;
         private FakeFinalizationService _finalizationService;
+        private FakeScoreService _scoreService;
+        private FakePlayerCloudService _cloudService;
 
         [SetUp]
         public void SetUp()
@@ -52,14 +65,34 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             _reviveGo = new GameObject("Button_Revive", typeof(Button));
             _reviveBtn = _reviveGo.GetComponent<Button>();
 
-            _view.ConfigureForTest(_overlayGo, _tryAgainBtn, _homeBtn, _reviveBtn);
+            _scoreTextGo = new GameObject("Text_ScoreValue", typeof(RectTransform), typeof(TextMeshProUGUI));
+            _scoreText = _scoreTextGo.GetComponent<TextMeshProUGUI>();
+            _scoreText.text = "9999999999";
+
+            _bestTextGo = new GameObject("Text_BestValue", typeof(RectTransform), typeof(TextMeshProUGUI));
+            _bestText = _bestTextGo.GetComponent<TextMeshProUGUI>();
+            _bestText.text = "9999999999";
+
+            _newBadgeGo = new GameObject("Badge_NewBest");
+            _newBadgeGo.SetActive(true);
+
+            _view.ConfigureForTest(
+                _overlayGo,
+                _tryAgainBtn,
+                _homeBtn,
+                _reviveBtn,
+                scoreValueText: _scoreText,
+                bestValueText: _bestText,
+                newBestBadge: _newBadgeGo);
 
             _spawnService = new FakeSpawnService();
             _flowService = new FakeGameFlowStateService { CurrentState = GameFlowStateId.Playing };
             _adService = new FakeAdService();
             _finalizationService = new FakeFinalizationService();
+            _scoreService = new FakeScoreService();
+            _cloudService = new FakePlayerCloudService();
 
-            _controller.InitializeForTest(_view, _spawnService, _flowService, _adService, _finalizationService);
+            _controller.InitializeForTest(_view, _spawnService, _flowService, _adService, _finalizationService, _scoreService, _cloudService);
         }
 
         [TearDown]
@@ -72,6 +105,9 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             if (_tryAgainGo != null) UnityEngine.Object.DestroyImmediate(_tryAgainGo);
             if (_homeGo != null) UnityEngine.Object.DestroyImmediate(_homeGo);
             if (_reviveGo != null) UnityEngine.Object.DestroyImmediate(_reviveGo);
+            if (_scoreTextGo != null) UnityEngine.Object.DestroyImmediate(_scoreTextGo);
+            if (_bestTextGo != null) UnityEngine.Object.DestroyImmediate(_bestTextGo);
+            if (_newBadgeGo != null) UnityEngine.Object.DestroyImmediate(_newBadgeGo);
         }
 
         [Test]
@@ -278,14 +314,15 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         }
 
         [Test]
-        public void GameOverPanelView_Show_ImmediatelyActivatesOverlayAndSetsDimmerAlpha_AndBlocksRaycasts()
+        public void GameOverPanelView_Show_ImmediatelyActivatesOverlayAndPreservesDimmerColor_AndBlocksRaycasts()
         {
             var testOverlayGo = new GameObject("TestOverlay");
             var testOverlayCg = testOverlayGo.AddComponent<CanvasGroup>();
             var testDimmerGo = new GameObject("Dimmer_FullBleed");
             testDimmerGo.transform.SetParent(testOverlayGo.transform);
             var testDimmerImg = testDimmerGo.AddComponent<Image>();
-            testDimmerImg.color = new Color(0f, 0f, 0f, 0f);
+            var expectedDimmerColor = new Color(1f, 1f, 1f, 0f);
+            testDimmerImg.color = expectedDimmerColor;
 
             var testCardGo = new GameObject("GameOverCard");
             testCardGo.transform.SetParent(testOverlayGo.transform);
@@ -303,28 +340,27 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
                 null,
                 null,
                 testCardTransition,
-                testOverlayCg,
-                testDimmerImg);
+                testOverlayCg);
 
             try
             {
                 testOverlayGo.SetActive(false);
                 testView.Show();
 
-                // Immediate overlay activation & dimmer shield
+                // Immediate overlay activation & raycast shield without mutating dimmer color
                 Assert.IsTrue(testOverlayGo.activeSelf, "Overlay root must be active immediately on Show");
                 Assert.AreEqual(1f, testOverlayCg.alpha, "Root CanvasGroup alpha must be 1 immediately");
                 Assert.IsTrue(testOverlayCg.blocksRaycasts, "Root CanvasGroup must block raycasts immediately");
-                Assert.AreEqual(0.45f, testDimmerImg.color.a, 0.001f, "Dimmer alpha must become visible immediately");
+                Assert.AreEqual(expectedDimmerColor, testDimmerImg.color, "Show must preserve dimmer color and alpha");
 
                 // Card transition initiated with non-interactable gate during delay
                 Assert.IsTrue(testCardGo.activeSelf, "Card GameObject must be active");
                 Assert.IsFalse(testCardCg.interactable, "Card CanvasGroup must be non-interactable during show delay");
 
-                // Hide resets dimmer and deactivates overlay
+                // Hide preserves dimmer color and deactivates overlay
                 testView.Hide();
                 Assert.IsFalse(testOverlayGo.activeSelf, "Overlay root must be inactive on Hide");
-                Assert.AreEqual(0f, testDimmerImg.color.a, 0.001f, "Dimmer alpha must be 0 on Hide");
+                Assert.AreEqual(expectedDimmerColor, testDimmerImg.color, "Hide must preserve dimmer color and alpha");
                 Assert.IsFalse(testOverlayCg.blocksRaycasts, "Root CanvasGroup must not block raycasts when hidden");
             }
             finally
@@ -335,23 +371,137 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             }
         }
 
+        [Test]
+        public void GameOver_PopulatesScoreAndBestScore_HidesNewBadgeWhenNotBeatingBest()
+        {
+            _scoreService.CurrentScore = 840;
+            _scoreService.RunStartHighScore = 1500;
+            _scoreService.HighScore = 1500;
+
+            _spawnService.TriggerGameOver();
+
+            Assert.AreEqual("840", _scoreText.text);
+            Assert.AreEqual("1500", _bestText.text);
+            Assert.IsFalse(_newBadgeGo.activeSelf);
+        }
+
+        [Test]
+        public void GameOver_ShowsNewBestBadge_WhenCurrentScoreExceedsRunStartBest_EvenAfterRevive()
+        {
+            _scoreService.RunStartHighScore = 1000;
+            _scoreService.CurrentScore = 1250;
+            _scoreService.HighScore = 1250;
+
+            _spawnService.TriggerGameOver();
+
+            Assert.AreEqual("1250", _scoreText.text);
+            Assert.AreEqual("1250", _bestText.text);
+            Assert.IsTrue(_newBadgeGo.activeSelf);
+
+            _adService.ShouldRewardRevive = true;
+            _controller.HandleReviveRequested();
+            Assert.IsFalse(_view.IsVisible);
+
+            _scoreService.CurrentScore = 1600;
+            _scoreService.HighScore = 1600;
+            _spawnService.TriggerGameOver();
+
+            Assert.IsTrue(_view.IsVisible);
+            Assert.AreEqual("1600", _scoreText.text);
+            Assert.AreEqual("1600", _bestText.text);
+            Assert.IsTrue(_newBadgeGo.activeSelf, "New best badge must stay active after revive in the same record-breaking run");
+        }
+
+        [Test]
+        public void GameOver_ZeroScoreOrHigherCloudBest_DoesNotShowNewBestBadge_AndUsesMaxBest()
+        {
+            _scoreService.CurrentScore = 0;
+            _scoreService.RunStartHighScore = 0;
+            _scoreService.HighScore = 0;
+
+            _spawnService.TriggerGameOver();
+
+            Assert.AreEqual("0", _scoreText.text);
+            Assert.AreEqual("0", _bestText.text);
+            Assert.IsFalse(_newBadgeGo.activeSelf, "Zero score must not display NEW badge");
+
+            _controller.Synchronize(GameFlowStateId.Playing);
+
+            _scoreService.CurrentScore = 600;
+            _scoreService.RunStartHighScore = 200;
+            _scoreService.HighScore = 600;
+            _cloudService.SetBestScore(3000);
+
+            _spawnService.TriggerGameOver();
+
+            Assert.AreEqual("600", _scoreText.text);
+            Assert.AreEqual("3000", _bestText.text);
+            Assert.IsFalse(_newBadgeGo.activeSelf, "Cloud best higher than current score must suppress NEW badge");
+        }
+
+        [Test]
+        public void LateRegisteredScoreAndFinalizationServices_AreResolvedAtRuntime_ForScoreDisplayAndFinalization()
+        {
+            ServiceLocator.ClearAll();
+            _controller.InitializeForTest(_view, _spawnService, _flowService, _adService, null, null, null);
+
+            var lateScore = new FakeScoreService { CurrentScore = 920, RunStartHighScore = 500, HighScore = 920 };
+            var lateFinalization = new FakeFinalizationService();
+            ServiceLocator.Register<IScoreService>(lateScore);
+            ServiceLocator.Register<IGameSessionFinalizationService>(lateFinalization);
+
+            _spawnService.TriggerGameOver();
+
+            Assert.AreEqual("920", _scoreText.text);
+            Assert.AreEqual("920", _bestText.text);
+            Assert.IsTrue(_newBadgeGo.activeSelf);
+
+            _controller.HandleTryAgainRequested();
+            Assert.AreEqual(1, lateFinalization.FinalizeCalls, "Late-registered finalization service must be invoked on Try Again");
+            Assert.AreEqual(1, _adService.RecordFinalizedRunCalls, "Completed run counter must increment when late finalization succeeds");
+        }
+
+        [Test]
+        public void UIButtonFeedbackView_SuppressesPunchWhenButtonOrCanvasGroupNotInteractable()
+        {
+            var parentGo = new GameObject("CardRoot", typeof(RectTransform), typeof(CanvasGroup));
+            var parentCg = parentGo.GetComponent<CanvasGroup>();
+            var btnGo = new GameObject("FeedbackBtn", typeof(RectTransform), typeof(Image), typeof(Button), typeof(UIButtonFeedbackView));
+            btnGo.transform.SetParent(parentGo.transform, false);
+
+            var btn = btnGo.GetComponent<Button>();
+            var feedback = btnGo.GetComponent<UIButtonFeedbackView>();
+
+            try
+            {
+                feedback.InitializeTarget();
+                btn.interactable = false;
+                feedback.OnPointerDown(null);
+                Assert.IsFalse(feedback.IsPunching, "Disabled Button must not play punch tween");
+
+                btn.interactable = true;
+                parentCg.interactable = false;
+                feedback.OnPointerDown(null);
+                Assert.IsFalse(feedback.IsPunching, "Non-interactable parent CanvasGroup must suppress punch tween");
+
+                parentCg.interactable = true;
+                feedback.OnPointerDown(null);
+                Assert.IsTrue(feedback.IsPunching, "Interactable Button must play punch tween");
+            }
+            finally
+            {
+                btnGo.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(parentGo);
+            }
+        }
+
         private sealed class FakeSpawnService : ISpawnService
         {
-            public event Action<BlockModel[], Vector3[]> OnBatchSpawned;
+            public event Action<BlockModel[], Vector3[]> OnBatchSpawned { add { } remove { } }
             public event Action OnNoMovesLeft;
             public int ReviveCallCount { get; private set; }
-
-            public void TriggerGameOver()
-            {
-                OnNoMovesLeft?.Invoke();
-            }
-
-            public bool TryReviveWithPlayableBatch()
-            {
-                ReviveCallCount++;
-                return true;
-            }
-
+            public void TriggerGameOver() => OnNoMovesLeft?.Invoke();
+            public bool TryReviveWithPlayableBatch() { ReviveCallCount++; return true; }
             public void SpawnBatch(int score) { }
             public void MarkSlotEmpty(int slotIndex) { }
         }
@@ -378,11 +528,8 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
                     onRewardGranted?.Invoke();
                     return true;
                 }
-                else
-                {
-                    onUnavailableOrFailed?.Invoke();
-                    return false;
-                }
+                onUnavailableOrFailed?.Invoke();
+                return false;
             }
 
             public bool TryShowEligibleGameOverInterstitial(Action onClosedOrUnavailable)
@@ -396,7 +543,6 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
         {
             public int FinalizeCalls { get; private set; }
             public int CancelCalls { get; private set; }
-
             public bool IsFinalized => FinalizeCalls > 0;
             public bool IsPendingFinalization => false;
 
@@ -408,6 +554,35 @@ namespace BlockBlast.Features.GameFlow.GameOver.Test
             }
 
             public void CancelPendingFinalization() => CancelCalls++;
+        }
+
+        private sealed class FakeScoreService : IScoreService
+        {
+            public int CurrentScore { get; set; }
+            public int HighScore { get; set; }
+            public int RunStartHighScore { get; set; }
+            public int CurrentCombo { get; set; }
+            public int MaxCombo { get; set; }
+            public bool IsPrewarmed => false;
+            public int TurnsRemaining => 0;
+            public event Action<int, int> OnScoreChanged { add { } remove { } }
+            public event Action<int> OnComboChanged { add { } remove { } }
+            public event Action<int> OnHighScoreChanged { add { } remove { } }
+            public void ResetScore() { RunStartHighScore = HighScore; CurrentScore = 0; }
+        }
+
+        private sealed class FakePlayerCloudService : IPlayerCloudService
+        {
+            public CloudSyncState State => CloudSyncState.Uninitialized;
+            public GameCenterSnapshot CachedSnapshot { get; private set; }
+            public void SetBestScore(int bestScore) =>
+                CachedSnapshot = new GameCenterSnapshot(1, 0, 0, new PlayerStats(1, bestScore, bestScore, 0, 0, 0, 0), null, null, 0, null, null, null);
+            public Task<CloudOperationResult<GameCenterSnapshot>> LoadSnapshotAsync(CancellationToken cancellationToken = default) =>
+                Task.FromResult(CloudOperationResult<GameCenterSnapshot>.Success(CachedSnapshot));
+            public Task<CloudOperationResult<SubmitGameResultResponse>> SubmitGameResultAsync(GameResult result, CancellationToken cancellationToken = default) =>
+                Task.FromResult(CloudOperationResult<SubmitGameResultResponse>.Failure(CloudFailureKind.Offline, true, "OFFLINE"));
+            public Task<CloudOperationResult<GameCenterSnapshot>> ResetForIdentityChangeAsync(CancellationToken cancellationToken = default) =>
+                Task.FromResult(CloudOperationResult<GameCenterSnapshot>.Success(CachedSnapshot));
         }
     }
 }
