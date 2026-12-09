@@ -5,7 +5,7 @@ using UnityEngine.Serialization;
 
 /// <summary>
 /// Natural pet fetch clear animation synchronized with flying fetch props.
-/// Features: Post-pass trigger -> In-place alert shake -> Reaction hop & landing -> Curved takeoff flight with early gameplay release ->
+/// Features: Post-pass trigger -> Curved takeoff flight with early gameplay release ->
 /// Real-time live prop facing with ground-aligned feet during follow -> Natural offscreen shrink to zero (no alpha fade or material swap).
 /// Adheres strictly to dotween.md, visual_effects.md, and architecture.md.
 /// </summary>
@@ -16,21 +16,6 @@ public class PetFetchClearAnimationSO : PetClearAnimationSOBase
     [Min(0f)]
     [Tooltip("Delay after the active fetch prop center passes the cell before the pet reacts.")]
     public float reactionDelayAfterPass = 0.12f;
-
-    [Header("Alert Shake")]
-    [Range(0.01f, 0.2f)] public float shakeDuration = 0.10f;
-    public Vector3 shakeStrength = new Vector3(2f, 0f, 2f);
-    public int shakeVibrato = 8;
-    public Ease shakeEase = Ease.OutQuad;
-
-    [Header("Reaction Hop")]
-    [Min(0.01f)] public float reactionHopUpDuration = 0.08f;
-    [Min(0.01f)] public float reactionHopDownDuration = 0.10f;
-    [Min(0f)] public float reactionHopHeight = 0.12f;
-    public Ease reactionHopUpEase = Ease.OutQuad;
-    public Ease reactionHopDownEase = Ease.InQuad;
-    [Range(0.8f, 1.2f)] public float landingScaleY = 0.94f;
-    [Min(0f)] public float landingSettleDuration = 0.05f;
 
     [Header("Facing & Ground Alignment")]
     [Tooltip("Local axis pointing out of the pet face in the pivot rest pose.")]
@@ -82,11 +67,7 @@ public class PetFetchClearAnimationSO : PetClearAnimationSOBase
     public Ease shrinkOutEase = Ease.InQuad;
 
     public override float PreExplosionDuration =>
-        shakeDuration
-        + reactionHopUpDuration
-        + reactionHopDownDuration
-        + landingSettleDuration
-        + Mathf.Clamp(gameplayReleaseDelay, 0f, takeoffDuration);
+        Mathf.Clamp(gameplayReleaseDelay, 0f, takeoffDuration);
 
     public override float SweepContactOffset => 0f;
     public override float SweepPostContactDelay => reactionDelayAfterPass;
@@ -116,37 +97,7 @@ public class PetFetchClearAnimationSO : PetClearAnimationSOBase
 
         if (context.delay > 0f) seq.AppendInterval(context.delay);
 
-        // Phase 1: In-place alert shake
-        if (shakeDuration > 0f)
-        {
-            seq.Append(rig.pivot
-                .DOShakeRotation(shakeDuration, shakeStrength, shakeVibrato)
-                .SetEase(shakeEase));
-            seq.AppendCallback(() => rig.pivot.localRotation = rig.pivotRestRotation);
-        }
-
-        // Phase 2: Reaction hop and landing squash
-        Vector3 hopPeak = rootPos + Vector3.up * reactionHopHeight;
-        seq.Append(rig.root.DOMove(hopPeak, reactionHopUpDuration).SetEase(reactionHopUpEase));
-        seq.Append(rig.root.DOMove(rootPos, reactionHopDownDuration).SetEase(reactionHopDownEase));
-
-        if (landingSettleDuration > 0f)
-        {
-            Vector3 landingScale = Vector3.Scale(
-                rig.pivotRestScale,
-                new Vector3(1.03f, landingScaleY, 1.03f));
-
-            seq.Append(rig.pivot.DOScale(
-                landingScale,
-                landingSettleDuration * 0.45f).SetEase(Ease.OutQuad));
-            seq.Append(rig.pivot.DOScale(
-                rig.pivotRestScale,
-                landingSettleDuration * 0.55f).SetEase(Ease.OutSine));
-        }
-
-        seq.AppendCallback(() => rig.root.position = rootPos);
-
-        // Phase 3: Curved takeoff flight & early gameplay release
+        // Phase 1: Curved takeoff flight & early gameplay release
         float releaseDelay = Mathf.Clamp(gameplayReleaseDelay, 0f, takeoffDuration);
         Vector3 releasePoint = rootPos + direction * followForwardDistance + Vector3.up * gameplayReleaseYOffset;
         Vector3 takeoffControl = Vector3.Lerp(rootPos, releasePoint, 0.5f) + Vector3.up * takeoffArcHeight;
@@ -176,7 +127,7 @@ public class PetFetchClearAnimationSO : PetClearAnimationSOBase
             lifecycle.ReleaseGameplay();
         });
 
-        // Phase 4: Natural follow (speed-based timing, clamped duration)
+        // Phase 2: Natural follow (speed-based timing, clamped duration)
         Vector3 petExit = (context.visualExitPosition != Vector3.zero
             ? context.visualExitPosition
             : releasePoint + direction * 4f)
@@ -210,7 +161,7 @@ public class PetFetchClearAnimationSO : PetClearAnimationSOBase
         seq.Append(followTween); // reaches petExit at full/rest scale
         seq.Join(rig.pivot.DOScale(rig.pivotRestScale, followDuration).SetEase(Ease.OutSine));
 
-        // Phase 5: Offscreen shrink to zero
+        // Phase 3: Offscreen shrink to zero
         seq.AppendCallback(() => rig.root.position = petExit);
         seq.Append(rig.pivot.DOScale(Vector3.zero, shrinkOutDuration).SetEase(shrinkOutEase));
 

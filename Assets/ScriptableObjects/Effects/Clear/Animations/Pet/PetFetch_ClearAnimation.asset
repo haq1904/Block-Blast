@@ -34,18 +34,7 @@ MonoBehaviour:
   randomYawRotation: 1
   flashColor: {r: 1, g: 0.55, b: 0.25, a: 1}
   syncVfxFlashColor: 1
-  reactionDelayAfterPass: 0.05
-  shakeDuration: 0.1213
-  shakeStrength: {x: 5, y: 0, z: 5}
-  shakeVibrato: 12
-  shakeEase: 6
-  reactionHopUpDuration: 0.08
-  reactionHopDownDuration: 0.1
-  reactionHopHeight: 0.12
-  reactionHopUpEase: 6
-  reactionHopDownEase: 5
-  landingScaleY: 0.94
-  landingSettleDuration: 0.05
+  reactionDelayAfterPass: 0
   faceLocalAxis: {x: 0, y: 1, z: 0}
   feetLocalAxis: {x: 0, y: 0, z: -1}
   maxFaceAlignmentAngle: 90

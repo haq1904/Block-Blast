@@ -16,8 +16,8 @@ MonoBehaviour:
   forwardOffset: 0.24
   heightOffset: 1.58
   dropHeight: 0
-  entryDuration: 0.32
-  exitDuration: 0.55
+  entryDuration: 0.15
+  exitDuration: 0.3
   enableAlphaFade: 0
   enableScaleFade: 0
   fadeInEase: 1
