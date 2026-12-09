@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c6e166f21749eff44b234c447993c540, type: 3}
+  m_Name: FeedbackQuickTestCatalog
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.DebugTools.FeedbackQuickTestCatalogSO
+  _entries:
+  - _displayName: Block Placed
+    _profile: {fileID: 11400000, guid: 5455e119b072183478ff620ff1a906a2, type: 2}
+  - _displayName: Clear Single
+    _profile: {fileID: 11400000, guid: 4325a751632549e46bc920118863e580, type: 2}
+  - _displayName: Clear Multi
+    _profile: {fileID: 11400000, guid: 8109728fa85de1245ad5dcdd4fc21202, type: 2}
+  - _displayName: All Clear
+    _profile: {fileID: 11400000, guid: d9f2304427088c14e895aa052a005e9c, type: 2}
+  - _displayName: Game Over
+    _profile: {fileID: 11400000, guid: 7720c63e1644c5d4d8efc41cc0e211c4, type: 2}
+  _centerPosition: {x: 0, y: 0, z: 5}
+  _leftPosition: {x: -3.5, y: 0, z: 5}
+  _rightPosition: {x: 3.5, y: 0, z: 5}
