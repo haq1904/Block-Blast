@@ -1,6 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace BlockBlast.Features.UI.Animation
 {
@@ -19,12 +20,14 @@ namespace BlockBlast.Features.UI.Animation
         [SerializeField] private bool _ignoreTimeScale = true;
 
         private Vector3 _initialScale = Vector3.one;
+        private Selectable _selectable;
         private bool _isInitialized;
 
         public RectTransform Target => _target;
         public float PunchMagnitude => _punchMagnitude;
         public float Duration => _duration;
         public Vector3 InitialScale => _initialScale;
+        public bool IsPunching => _target != null && DOTween.IsTweening(_target);
 
         private void Awake()
         {
@@ -46,6 +49,11 @@ namespace BlockBlast.Features.UI.Animation
                 _target = transform as RectTransform;
             }
 
+            if (_selectable == null)
+            {
+                _selectable = GetComponent<Selectable>();
+            }
+
             if (_target != null)
             {
                 _initialScale = _target.localScale;
@@ -55,6 +63,16 @@ namespace BlockBlast.Features.UI.Animation
 
         public void OnPointerDown(PointerEventData eventData)
         {
+            if (_selectable == null)
+            {
+                _selectable = GetComponent<Selectable>();
+            }
+
+            if (_selectable != null && !_selectable.IsInteractable())
+            {
+                return;
+            }
+
             PlayPunchFeedback();
         }
 

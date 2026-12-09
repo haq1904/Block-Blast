@@ -38,7 +38,7 @@ namespace BlockBlast.Features.UI.Audio
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (_button == null || !_button.interactable || (eventData != null && eventData.dragging))
+            if (_button == null || !_button.IsInteractable() || (eventData != null && eventData.dragging))
             {
                 return;
             }
