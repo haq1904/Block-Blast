@@ -102,6 +102,7 @@ public static class ServiceLocator
     /// <summary>
     /// Clears all registered services. Useful when changing scenes or resetting the game.
     /// </summary>
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void ClearAll()
     {
         _services.Clear();

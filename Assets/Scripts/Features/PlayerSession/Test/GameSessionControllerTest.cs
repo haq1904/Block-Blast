@@ -21,6 +21,8 @@ namespace BlockBlast.Features.PlayerSession.Test
         [SetUp]
         public void SetUp()
         {
+            ServiceLocator.ClearAll();
+
             _go = new GameObject("GameSessionControllerTest");
             _controller = _go.AddComponent<GameSessionController>();
             _gridService = new FakeGridService();
@@ -34,6 +36,8 @@ namespace BlockBlast.Features.PlayerSession.Test
         [TearDown]
         public void TearDown()
         {
+            ServiceLocator.ClearAll();
+
             if (_go != null)
             {
                 UnityEngine.Object.DestroyImmediate(_go);
