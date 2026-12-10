@@ -18,6 +18,8 @@ public class BlockManager : MonoBehaviour, IBlockService
 
     private BlockController currentDraggingBlock;
     private int activePointerId = -1;
+    private bool hasCurrentDragWorldPos;
+    private Vector3 currentDragWorldPos;
 
     public bool HasActiveBlocks =>
         activeBlocks[0] != null || activeBlocks[1] != null || activeBlocks[2] != null;
@@ -53,7 +55,28 @@ public class BlockManager : MonoBehaviour, IBlockService
         {
             currentDraggingBlock = null;
             activePointerId = -1;
+            hasCurrentDragWorldPos = false;
+            currentDragWorldPos = Vector3.zero;
         }
+    }
+
+    public void NotifyDragPositionChanged(BlockController requester, Vector3 dragWorldPos)
+    {
+        if (requester == null || requester != currentDraggingBlock) return;
+        currentDragWorldPos = dragWorldPos;
+        hasCurrentDragWorldPos = true;
+    }
+
+    public bool TryGetCurrentDragWorldPosition(out Vector3 dragWorldPos)
+    {
+        if (currentDraggingBlock != null && hasCurrentDragWorldPos)
+        {
+            dragWorldPos = currentDragWorldPos;
+            return true;
+        }
+
+        dragWorldPos = Vector3.zero;
+        return false;
     }
 
     private void Awake()
@@ -169,6 +192,8 @@ public class BlockManager : MonoBehaviour, IBlockService
     {
         currentDraggingBlock = null;
         activePointerId = -1;
+        hasCurrentDragWorldPos = false;
+        currentDragWorldPos = Vector3.zero;
 
         if (poolService == null)
         {

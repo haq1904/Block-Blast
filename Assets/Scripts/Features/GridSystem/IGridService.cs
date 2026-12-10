@@ -2,6 +2,29 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// World-space snapshot of two orthogonally adjacent occupied cells for paired board idle interactions.
+/// </summary>
+public readonly struct BoardAdjacentWorldPair
+{
+    public readonly Vector2Int CellA;
+    public readonly Vector2Int CellB;
+    public readonly Vector3 WorldPosA;
+    public readonly Vector3 WorldPosB;
+    public readonly Vector3 WorldDirAToB;
+
+    public BoardAdjacentWorldPair(Vector2Int cellA, Vector2Int cellB, Vector3 worldPosA, Vector3 worldPosB)
+    {
+        CellA = cellA;
+        CellB = cellB;
+        WorldPosA = worldPosA;
+        WorldPosB = worldPosB;
+        Vector3 delta = worldPosB - worldPosA;
+        delta.y = 0f;
+        WorldDirAToB = delta.sqrMagnitude > 0.0001f ? delta.normalized : Vector3.right;
+    }
+}
+
 public interface IGridService
 {
     // --- PROPERTIES ---
@@ -42,4 +65,6 @@ public interface IGridService
     List<Vector3> GetComboVFXPositions(List<int> rows, List<int> cols) => new List<Vector3>();
     Vector3 GetWorldCenter(List<Vector2Int> gridPositions) => Vector3.zero;
     List<PlacementEdgeData> GetExposedEdges(List<CellPlacementData> cells) => new List<PlacementEdgeData>();
+    int GetIdleCandidateCells(Vector2Int[] buffer) => 0;
+    int GetIdleAdjacentPairs(BoardAdjacentWorldPair[] buffer) => 0;
 }

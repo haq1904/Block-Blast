@@ -21,4 +21,11 @@ public interface IBlockService
     void ReleaseDragLock(BlockController requester);
     bool IsAnyBlockDragging { get; }
     BlockController CurrentDraggingBlock { get; }
+
+    void NotifyDragPositionChanged(BlockController requester, Vector3 dragWorldPos) { }
+    bool TryGetCurrentDragWorldPosition(out Vector3 dragWorldPos)
+    {
+        dragWorldPos = default;
+        return false;
+    }
 }

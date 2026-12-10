@@ -40,6 +40,7 @@ public class GridController : MonoBehaviour, IGridService
     private readonly List<int> cachedCandidateRows = new List<int>();
     private readonly List<int> cachedCandidateCols = new List<int>();
     private readonly List<int> emptyLineList = new List<int>();
+    private readonly GridAdjacentPair[] adjacentGridPairBuffer = new GridAdjacentPair[112];
 
     private void Awake()
     {
@@ -405,5 +406,26 @@ public class GridController : MonoBehaviour, IGridService
         }
 
         return result;
+    }
+
+    public int GetIdleCandidateCells(Vector2Int[] buffer)
+    {
+        if (model == null || buffer == null || buffer.Length == 0) return 0;
+        return model.CollectOccupiedNonClearingCells(buffer);
+    }
+
+    public int GetIdleAdjacentPairs(BoardAdjacentWorldPair[] buffer)
+    {
+        if (model == null || buffer == null || buffer.Length == 0) return 0;
+        int pairCount = model.CollectOccupiedAdjacentPairs(adjacentGridPairBuffer);
+        int writeCount = Mathf.Min(pairCount, buffer.Length);
+        for (int i = 0; i < writeCount; i++)
+        {
+            GridAdjacentPair pair = adjacentGridPairBuffer[i];
+            Vector3 worldA = GetWorldPositionFromGrid(pair.CellA);
+            Vector3 worldB = GetWorldPositionFromGrid(pair.CellB);
+            buffer[i] = new BoardAdjacentWorldPair(pair.CellA, pair.CellB, worldA, worldB);
+        }
+        return writeCount;
     }
 }

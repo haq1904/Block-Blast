@@ -30,6 +30,21 @@ public struct DiscreteGridEdge
     }
 }
 
+/// <summary>
+/// Immutable pair of adjacent occupied grid coordinates for board idle interactions.
+/// </summary>
+public readonly struct GridAdjacentPair
+{
+    public readonly Vector2Int CellA;
+    public readonly Vector2Int CellB;
+
+    public GridAdjacentPair(Vector2Int cellA, Vector2Int cellB)
+    {
+        CellA = cellA;
+        CellB = cellB;
+    }
+}
+
 public class GridModel
 {
     public int Cols { get; private set; }
@@ -320,5 +335,69 @@ public class GridModel
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Populates caller buffer with occupied non-clearing grid coordinates (zero GC allocation).
+    /// </summary>
+    public int CollectOccupiedNonClearingCells(Vector2Int[] buffer)
+    {
+        if (buffer == null || buffer.Length == 0) return 0;
+
+        int count = 0;
+        for (int col = 0; col < Cols; col++)
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                GridCellState cell = gridCells[col, row];
+                if (cell.isOccupied && !cell.isClearing)
+                {
+                    buffer[count++] = new Vector2Int(col, row);
+                    if (count >= buffer.Length) return count;
+                }
+            }
+        }
+
+        return count;
+    }
+
+    /// <summary>
+    /// Populates caller buffer with unique orthogonal adjacent occupied pairs (East and North checks).
+    /// </summary>
+    public int CollectOccupiedAdjacentPairs(GridAdjacentPair[] buffer)
+    {
+        if (buffer == null || buffer.Length == 0) return 0;
+
+        int count = 0;
+        for (int col = 0; col < Cols; col++)
+        {
+            for (int row = 0; row < Rows; row++)
+            {
+                GridCellState current = gridCells[col, row];
+                if (!current.isOccupied || current.isClearing) continue;
+
+                if (col + 1 < Cols)
+                {
+                    GridCellState east = gridCells[col + 1, row];
+                    if (east.isOccupied && !east.isClearing)
+                    {
+                        buffer[count++] = new GridAdjacentPair(new Vector2Int(col, row), new Vector2Int(col + 1, row));
+                        if (count >= buffer.Length) return count;
+                    }
+                }
+
+                if (row + 1 < Rows)
+                {
+                    GridCellState north = gridCells[col, row + 1];
+                    if (north.isOccupied && !north.isClearing)
+                    {
+                        buffer[count++] = new GridAdjacentPair(new Vector2Int(col, row), new Vector2Int(col, row + 1));
+                        if (count >= buffer.Length) return count;
+                    }
+                }
+            }
+        }
+
+        return count;
     }
 }

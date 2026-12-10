@@ -7,6 +7,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 {
     private BlockModel model;
     private IGridService gridService;
+    private IBlockService blockService;
     private Camera mainCamera;
 
     // Original tray position to return to if drop fails
@@ -43,6 +44,17 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         mainCamera = Camera.main;
         gridService = ServiceLocator.Get<IGridService>();
         poolService = ServiceLocator.Get<IPoolService>();
+        ServiceLocator.TryGet<IBlockService>(out blockService);
+    }
+
+    private IBlockService ResolveBlockService()
+    {
+        if (blockService == null)
+        {
+            ServiceLocator.TryGet<IBlockService>(out blockService);
+        }
+
+        return blockService;
     }
 
     private void OnEnable()
@@ -77,10 +89,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             gridService.OnCellReleased -= HandleCellReleased;
         }
 
-        if (ServiceLocator.TryGet<IBlockService>(out var blockService))
-        {
-            blockService.ReleaseDragLock(this);
-        }
+        ResolveBlockService()?.ReleaseDragLock(this);
 
         if (isDragging)
         {
@@ -144,7 +153,8 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
             return;
         }
 
-        if (ServiceLocator.TryGet<IBlockService>(out var blockService) && !blockService.TryAcquireDragLock(this, eventData.pointerId))
+        IBlockService activeBlockService = ResolveBlockService();
+        if (activeBlockService != null && !activeBlockService.TryAcquireDragLock(this, eventData.pointerId))
         {
             // Another block is already actively dragging -> reject this drag attempt
             return;
@@ -158,6 +168,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         Vector3 targetLiftPos = new Vector3(trayPosition.x, 1f, trayPosition.z + 2f);
         isDragging = true;
         lastDragPosition = targetLiftPos;
+        activeBlockService?.NotifyDragPositionChanged(this, targetLiftPos);
         OnDragStarted?.Invoke();
         OnBlockLiftRequested?.Invoke(targetLiftPos);
     }
@@ -171,6 +182,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         // Update displayed block position (maintaining y=1 and z=z+2 offset from pointer)
         Vector3 dragPos = new Vector3(mouseWorld.x, 1f, mouseWorld.z + 2f);
         OnDragPositionUpdated?.Invoke(dragPos);
+        ResolveBlockService()?.NotifyDragPositionChanged(this, dragPos);
 
         Vector2 center = CenterOffset;
         Vector3 originWorldPos = dragPos - new Vector3(center.x, 0, center.y);
@@ -237,19 +249,17 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
             OnBlockPlaceSlideRequested?.Invoke(groundSnapPos, () =>
             {
-                if (ServiceLocator.TryGet<IBlockService>(out var blockService))
-                {
-                    blockService.ReleaseDragLock(this);
-                }
+                IBlockService activeBlockService = ResolveBlockService();
+                activeBlockService?.ReleaseDragLock(this);
 
                 // Placement confirmed on grid!
                 gridService.PlaceBlocks(placementData);
                 OnBlockReset?.Invoke();
 
                 // 1. Return block to pool before triggering next batch spawn
-                if (blockService != null)
+                if (activeBlockService != null)
                 {
-                    blockService.DespawnBlock(slotIndex);
+                    activeBlockService.DespawnBlock(slotIndex);
                 }
                 else if (poolService != null)
                 {
@@ -276,10 +286,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
         else
         {
-            if (ServiceLocator.TryGet<IBlockService>(out var blockService))
-            {
-                blockService.ReleaseDragLock(this);
-            }
+            ResolveBlockService()?.ReleaseDragLock(this);
 
             OnDragEnded?.Invoke(false);
             // Failed placement (blocked or dropped out of bounds) -> return to tray
