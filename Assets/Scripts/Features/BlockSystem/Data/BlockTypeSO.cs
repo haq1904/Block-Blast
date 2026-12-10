@@ -84,6 +84,10 @@ public class BlockTypeSO : ScriptableObject
     [Tooltip("Sound played when placing blocks.")]
     public SoundFXType placeSound = SoundFXType.BlockPlace;
 
+    [Header("Board Idle Feedback")]
+    [Tooltip("Optional profile controlling ambient micro-fidgets, neighbor glances, drag-look, and lazy waves for blocks sitting idle on the board.")]
+    public BoardIdleProfileSO boardIdleProfile;
+
     [Header("=== 1. Signature Clear Combos (Theme Exclusive) ===")]
     [Tooltip("Cohesive signature combos combining cell animation, compatible wave staggers, and sweepers with custom prop prefabs. 100% synchrony guaranteed.")]
     public SignatureClearCombo[] signatureCombos;
