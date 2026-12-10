@@ -68,6 +68,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 3280fa70a610cdd4480e6374b23fcd93, type: 2}
   placementVFX: {fileID: 11400000, guid: 7161da399deaece42addc7c48325052d, type: 2}
   placeSound: 2
+  boardIdleProfile: {fileID: 11400000, guid: 4fd14cdc7e5cef548a9dab840ef4cbd0, type: 2}
   signatureCombos:
   - comboName: Pet Fetch
     animation: {fileID: 11400000, guid: dde73d89d1b1f2c4688081bd1e1d3966, type: 2}

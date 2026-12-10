@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd06267ca7559de4fb6380f9bd8e2364, type: 3}
+  m_Name: Pet_TinyHop_BoardIdle
+  m_EditorClassIdentifier: BlockBlast.Feature::TinyHopBoardIdleSO
+  preferAnimationPivot: 1
+  hopHeight: 0.1
+  anticipationScale: {x: 1.07, y: 0.88, z: 1.07}
+  stretchScale: {x: 0.94, y: 1.08, z: 0.94}
+  landingScale: {x: 1.05, y: 0.92, z: 1.05}
+  squashDuration: 0.09
+  riseDuration: 0.13
+  fallDuration: 0.13
+  settleDuration: 0.14

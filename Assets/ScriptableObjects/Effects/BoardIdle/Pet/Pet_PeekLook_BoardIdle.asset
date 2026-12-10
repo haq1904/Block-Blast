@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f124b41ae2bbaa47bef6ddf70e7e864, type: 3}
+  m_Name: Pet_PeekLook_BoardIdle
+  m_EditorClassIdentifier: BlockBlast.Feature::PeekLookBoardIdleSO
+  preferAnimationPivot: 1
+  yawAngle: 16
+  rollAngle: 6
+  counterRatio: 0.85
+  randomizeFirstSide: 1
+  firstTurnDuration: 0.18
+  holdDuration: 0.25
+  switchTurnDuration: 0.26
+  returnDuration: 0.18

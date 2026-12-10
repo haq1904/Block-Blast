@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20752956141f56c4dad63be71dcd456c, type: 3}
+  m_Name: Pet_TwinGlance_BoardIdle
+  m_EditorClassIdentifier: BlockBlast.Feature::TwinGlanceBoardIdleSO
+  preferAnimationPivot: 1
+  leanAngle: 10
+  yawTowardPartner: 8
+  hopLift: 0.045
+  hopScale: {x: 0.97, y: 1.05, z: 0.97}
+  partnerResponseDelay: 0.12
+  turnInDuration: 0.16
+  holdDuration: 0.22
+  returnDuration: 0.18

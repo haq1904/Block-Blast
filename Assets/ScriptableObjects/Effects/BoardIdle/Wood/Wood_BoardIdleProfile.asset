@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2b35475969f384e4da33cd0cbc580f47, type: 3}
+  m_Name: Wood_BoardIdleProfile
+  m_EditorClassIdentifier: BlockBlast.Feature::BoardIdleProfileSO
+  microFidgetIntervalRange: {x: 2, y: 3.6}
+  cellsPerMicroFidgetRange: {x: 1, y: 1}
+  perCellCooldown: 3
+  microFidgetPool:
+  - label: Crate Creak
+    animation: {fileID: 11400000, guid: 18f2cb31e82df654da499acdf7c480a6, type: 2}
+    weight: 65
+  - label: Crate Shiver
+    animation: {fileID: 11400000, guid: 20f38c1c36e71cc45990fecc340961b5, type: 2}
+    weight: 35
+  sleepInactivityThreshold: 6.5
+  sleepReplaceMicroChance: 0.55
+  sleepyIdlePool: []
+  twinGlanceIntervalRange: {x: 4.2, y: 6.8}
+  twinGlanceAnimation: {fileID: 0}
+  waveInactivityThreshold: 6
+  waveRepeatInterval: 8
+  lazyWaveAnimation: {fileID: 11400000, guid: 3cb7474204a3b2e4ea703e700ad60ccc, type: 2}
+  followDrag:
+    enabled: 0
+    requireSeparatePivot: 0
+    radius: 2.5
+    maxTiltAngle: 5
+    followSharpness: 10
+    returnSharpness: 12
+  postPlacementLockDuration: 0.35
+  postPreClearCooldown: 0.15
+  suppressSleepAndWaveDuringStress: 1
