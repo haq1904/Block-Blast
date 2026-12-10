@@ -57,7 +57,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.That(result.CurrentItem.IsUnlocked, Is.True);
             Assert.That(result.CurrentItem.IsSelected, Is.True);
             Assert.That(result.CurrentItem.CanSelect, Is.False);
-            Assert.That(result.CurrentItem.CanUnselect, Is.False);
         }
 
         [Test]
@@ -94,11 +93,10 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.That(result.CurrentItem.IsUnlocked, Is.True);
             Assert.That(result.CurrentItem.IsSelected, Is.False);
             Assert.That(result.CurrentItem.CanSelect, Is.True);
-            Assert.That(result.CurrentItem.CanUnselect, Is.False);
         }
 
         [Test]
-        public void Map_SelectedNonDefaultWorld_CanUnselect()
+        public void Map_SelectedNonDefaultWorld_CannotSelectAgain()
         {
             var reqItem = new WorldCustomizationSnapshotRequirementItem("score_100", 100, 100, true);
             var desertItem = new WorldCustomizationSnapshotItem("world_desert", 1, true, new[] { reqItem });
@@ -110,7 +108,6 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var result = _mapper.Map(_catalog, cloudState, "world_desert", 1, false);
             Assert.That(result.CurrentItem.IsSelected, Is.True);
             Assert.That(result.CurrentItem.CanSelect, Is.False);
-            Assert.That(result.CurrentItem.CanUnselect, Is.True);
         }
 
         [Test]
@@ -153,7 +150,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         }
 
         [Test]
-        public void Map_OfflineState_DisablesUseAndUnuse()
+        public void Map_OfflineState_DisablesSelection()
         {
             var reqItem = new WorldCustomizationSnapshotRequirementItem("score_100", 100, 100, true);
             var desertItem = new WorldCustomizationSnapshotItem("world_desert", 1, true, new[] { reqItem });
@@ -171,7 +168,77 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var result = _mapper.Map(_catalog, cloudState, "default", 1, false);
             Assert.That(result.State, Is.EqualTo(WorldCustomizationLobbyPresentationState.OfflineCached));
             Assert.That(result.CurrentItem.CanSelect, Is.False);
-            Assert.That(result.CurrentItem.CanUnselect, Is.False);
+        }
+
+        [Test]
+        public void Map_ZeroRequirementWorldNotInServerSnapshot_IsUnlockedAndActionableLocally()
+        {
+            var desertOasisDef = new WorldDefinition("desert_oasis", "Desert Oasis", null, "Assets/Scenes/WorldContent/World_DesertOasis.unity", 2, null);
+            var localCatalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            try
+            {
+                localCatalog.SetData(2, "default", new[] { _defaultDef, desertOasisDef });
+
+                var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+                var snapshot = new WorldCustomizationSnapshot(1, 1, 1, 1, "default", 0, new[] { defaultItem });
+                var cloudState = WorldCustomizationCloudState.Synced(snapshot);
+
+                // Viewing undeployed 0-requirement world while Classic is active
+                var viewOasis = _mapper.Map(localCatalog, cloudState, "default", 1, false);
+                Assert.That(viewOasis.CurrentItem.WorldId, Is.EqualTo("desert_oasis"));
+                Assert.That(viewOasis.CurrentItem.IsUnlocked, Is.True);
+                Assert.That(viewOasis.CurrentItem.IsSelected, Is.False);
+                Assert.That(viewOasis.CurrentItem.CanSelect, Is.True);
+
+                // After applying desert_oasis locally, it stays selected and cannot be clicked again
+                var selectedOasis = _mapper.Map(localCatalog, cloudState, "desert_oasis", 1, false);
+                Assert.That(selectedOasis.CurrentItem.IsSelected, Is.True);
+                Assert.That(selectedOasis.CurrentItem.CanSelect, Is.False);
+
+                // While viewing Classic during local desert_oasis usage, Classic allows selecting back to default
+                var viewingClassic = _mapper.Map(localCatalog, cloudState, "desert_oasis", 0, false);
+                Assert.That(viewingClassic.CurrentItem.WorldId, Is.EqualTo("default"));
+                Assert.That(viewingClassic.CurrentItem.IsSelected, Is.False);
+                Assert.That(viewingClassic.CurrentItem.CanSelect, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(localCatalog);
+            }
+        }
+
+        [Test]
+        public void Map_PreferLocalAppliedSelection_HonorsLocalChoiceOverStaleServerSnapshot()
+        {
+            var desertOasisDef = new WorldDefinition("desert_oasis", "Desert Oasis", null, "Assets/Scenes/WorldContent/World_DesertOasis.unity", 2, null);
+            var localCatalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            try
+            {
+                localCatalog.SetData(2, "default", new[] { _defaultDef, desertOasisDef });
+
+                var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+                var desertItem = new WorldCustomizationSnapshotItem("desert_oasis", 2, true, null);
+                var snapshot = new WorldCustomizationSnapshot(1, 1, 1, 1, "default", 0, new[] { defaultItem, desertItem });
+                var offlineCloud = new WorldCustomizationCloudState(
+                    CloudSyncState.Offline,
+                    snapshot,
+                    hasAuthoritativeSnapshot: true,
+                    needsSync: true,
+                    requiredGameCenterRevision: 0,
+                    errorCode: null);
+
+                var selectedView = _mapper.Map(localCatalog, offlineCloud, "desert_oasis", 1, false, preferLocalAppliedSelection: true);
+                Assert.That(selectedView.CurrentItem.IsSelected, Is.True);
+                Assert.That(selectedView.CurrentItem.CanSelect, Is.False);
+
+                var classicView = _mapper.Map(localCatalog, offlineCloud, "desert_oasis", 0, false, preferLocalAppliedSelection: true);
+                Assert.That(classicView.CurrentItem.IsSelected, Is.False);
+                Assert.That(classicView.CurrentItem.CanSelect, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(localCatalog);
+            }
         }
     }
 }

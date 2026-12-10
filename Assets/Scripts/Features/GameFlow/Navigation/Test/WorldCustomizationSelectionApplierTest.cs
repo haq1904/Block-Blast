@@ -14,6 +14,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         private sealed class FakeWorldService : IWorldService
         {
             public string SelectedWorldId { get; set; } = "default";
+            public bool HasPersistedSelection { get; set; }
             public WorldCatalogSO Catalog => null;
             public event Action<WorldDefinition> SelectedWorldChanged;
 

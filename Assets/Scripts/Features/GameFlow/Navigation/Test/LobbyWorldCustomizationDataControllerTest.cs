@@ -19,6 +19,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         private sealed class FakeWorldService : IWorldService
         {
             public string SelectedWorldId { get; set; } = "default";
+            public bool HasPersistedSelection { get; set; }
             public WorldCatalogSO Catalog => null;
             public event Action<WorldDefinition> SelectedWorldChanged;
 
@@ -185,6 +186,238 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.That(_cloudService.SelectCallsCount, Is.EqualTo(2));
             Assert.That(_cloudService.SelectHistory[0], Is.EqualTo("world_desert@5")); // Initial select
             Assert.That(_cloudService.SelectHistory[1], Is.EqualTo("default@6"));     // Compensation restores 'default' at next rev!
+        }
+
+        [Test]
+        public async Task ExecuteSelectionTransactionAsync_ZeroRequirementUndeployedWorld_AppliesLocallyWithoutServerReject()
+        {
+            var desertOasisDef = new WorldDefinition("desert_oasis", "Desert Oasis", null, "Assets/Scenes/WorldContent/World_DesertOasis.unity", 2, null);
+            _catalog.SetData(2, "default", new[] { _defaultDef, desertOasisDef });
+
+            // Server snapshot only knows 'default'
+            var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+            _cloudService.State = WorldCustomizationCloudState.Synced(
+                new WorldCustomizationSnapshot(1, 1, 5, 10, "default", 0, new[] { defaultItem }));
+
+            bool selected = await _controller.ExecuteSelectionTransactionAsync("desert_oasis");
+
+            Assert.That(selected, Is.True);
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
+            Assert.That(_cloudService.SelectCallsCount, Is.EqualTo(0));
+
+            // Restoring back to default also applies cleanly locally
+            bool restored = await _controller.ExecuteSelectionTransactionAsync("default");
+
+            Assert.That(restored, Is.True);
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("default"));
+            Assert.That(_cloudService.SelectCallsCount, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ReconcileSelectionOnActivation_WhenLocalWorldIsUndeployedZeroRequirement_PreservesLocalSelection()
+        {
+            var desertOasisDef = new WorldDefinition("desert_oasis", "Desert Oasis", null, "Assets/Scenes/WorldContent/World_DesertOasis.unity", 2, null);
+            _catalog.SetData(2, "default", new[] { _defaultDef, desertOasisDef });
+            _worldService.SelectedWorldId = "desert_oasis";
+
+            var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+            var serverOnlyDefaultSnapshot = new WorldCustomizationSnapshot(1, 1, 5, 10, "default", 0, new[] { defaultItem });
+            _cloudService.State = WorldCustomizationCloudState.Synced(serverOnlyDefaultSnapshot);
+
+            _controller.ReconcileSelectionOnActivation();
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
+
+            _cloudService.RaiseStateChanged(WorldCustomizationCloudState.Synced(serverOnlyDefaultSnapshot));
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
+        }
+
+        [Test]
+        public async Task ExecuteSelectionTransactionAsync_WhenCloudRaisesStateChangedMidTransaction_AppliesLocalWorldOnce()
+        {
+            bool success = await _controller.ExecuteSelectionTransactionAsync("world_desert");
+
+            Assert.That(success, Is.True);
+            Assert.That(_worldService.ChangeCallsCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void OverlayView_Render_ShowsCheckedBadgeWhenSelectedAndUncheckedWhenAvailable()
+        {
+            var useBtnObj = new GameObject("UseButton");
+            var useVisualObj = new GameObject("UseVisual");
+            var unuseVisualObj = new GameObject("UnuseVisual");
+            try
+            {
+                useBtnObj.transform.SetParent(_holder.transform);
+                useVisualObj.transform.SetParent(useBtnObj.transform);
+                unuseVisualObj.transform.SetParent(useBtnObj.transform);
+
+                var useBtn = useBtnObj.AddComponent<UnityEngine.UI.Button>();
+                _view.SetReferences(null, null, null, null, useBtn, useVisualObj, unuseVisualObj, null, null, null, null, null, null);
+
+                // Selected default world: checked badge shown, non-interactable
+                var selectedItem = new WorldCustomizationCarouselItemViewData("default", "Classic", null, isUnlocked: true, isSelected: true, canSelect: false, requirements: null);
+                _view.Render(new WorldCustomizationLobbyViewData(WorldCustomizationLobbyPresentationState.Ready, 0, 2, selectedItem, true, true, false));
+                Assert.That(useBtn.gameObject.activeSelf, Is.True);
+                Assert.That(useBtn.interactable, Is.False);
+                Assert.That(useVisualObj.activeSelf, Is.True);
+                Assert.That(unuseVisualObj.activeSelf, Is.False);
+
+                // Selected non-default world: checked badge shown, non-interactable
+                var selectedNonDefault = new WorldCustomizationCarouselItemViewData("desert_oasis", "Desert Oasis", null, isUnlocked: true, isSelected: true, canSelect: false, requirements: null);
+                _view.Render(new WorldCustomizationLobbyViewData(WorldCustomizationLobbyPresentationState.Ready, 1, 2, selectedNonDefault, true, true, false));
+                Assert.That(useBtn.gameObject.activeSelf, Is.True);
+                Assert.That(useBtn.interactable, Is.False);
+                Assert.That(useVisualObj.activeSelf, Is.True);
+                Assert.That(unuseVisualObj.activeSelf, Is.False);
+
+                // Available unlocked world: unchecked badge shown, interactable
+                var availableItem = new WorldCustomizationCarouselItemViewData("desert_oasis", "Desert Oasis", null, isUnlocked: true, isSelected: false, canSelect: true, requirements: null);
+                _view.Render(new WorldCustomizationLobbyViewData(WorldCustomizationLobbyPresentationState.Ready, 1, 2, availableItem, true, true, false));
+                Assert.That(useBtn.gameObject.activeSelf, Is.True);
+                Assert.That(useBtn.interactable, Is.True);
+                Assert.That(useVisualObj.activeSelf, Is.False);
+                Assert.That(unuseVisualObj.activeSelf, Is.True);
+
+                // Locked world: button hidden
+                var lockedItem = new WorldCustomizationCarouselItemViewData("locked_world", "Locked", null, isUnlocked: false, isSelected: false, canSelect: false, requirements: null);
+                _view.Render(new WorldCustomizationLobbyViewData(WorldCustomizationLobbyPresentationState.Ready, 1, 2, lockedItem, true, true, false));
+                Assert.That(useBtn.gameObject.activeSelf, Is.False);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(useBtnObj);
+            }
+        }
+
+        [Test]
+        public async Task ConfirmationFlow_CancelKeepsCurrentWorld_ConfirmExecutesOnceAndLocksSelected()
+        {
+            var nextBtnObj = new GameObject("NextButton");
+            var useBtnObj = new GameObject("UseButton");
+            var useVisualObj = new GameObject("UseVisual");
+            var unuseVisualObj = new GameObject("UnuseVisual");
+            var modalRoot = new GameObject("ConfirmationModal");
+            var cardObj = new GameObject("ConfirmCard");
+            var msgObj = new GameObject("MessageText");
+            var acceptBtnObj = new GameObject("ConfirmButton");
+            var cancelBtnObj = new GameObject("CancelButton");
+
+            try
+            {
+                nextBtnObj.transform.SetParent(_holder.transform);
+                useBtnObj.transform.SetParent(_holder.transform);
+                useVisualObj.transform.SetParent(useBtnObj.transform);
+                unuseVisualObj.transform.SetParent(useBtnObj.transform);
+                modalRoot.transform.SetParent(_holder.transform);
+                cardObj.transform.SetParent(modalRoot.transform);
+                msgObj.transform.SetParent(cardObj.transform);
+                acceptBtnObj.transform.SetParent(cardObj.transform);
+                cancelBtnObj.transform.SetParent(cardObj.transform);
+
+                var nextBtn = nextBtnObj.AddComponent<UnityEngine.UI.Button>();
+                var useBtn = useBtnObj.AddComponent<UnityEngine.UI.Button>();
+                var modalCg = modalRoot.AddComponent<CanvasGroup>();
+                var cardRect = cardObj.AddComponent<RectTransform>();
+                var msgText = msgObj.AddComponent<TMPro.TextMeshProUGUI>();
+                var acceptBtn = acceptBtnObj.AddComponent<UnityEngine.UI.Button>();
+                var cancelBtn = cancelBtnObj.AddComponent<UnityEngine.UI.Button>();
+
+                _view.SetReferences(null, null, null, nextBtn, useBtn, useVisualObj, unuseVisualObj, null, null, null, null, null, null);
+                _view.SetConfirmationReferences(modalRoot, modalCg, cardRect, null, msgText, acceptBtn, cancelBtn);
+                _view.Show(0f);
+
+                // Navigate to Desert (index 1)
+                nextBtn.onClick.Invoke();
+                Assert.That(useBtn.interactable, Is.True);
+
+                // First tap opens confirmation and locks UseButton immediately (multi-click blocked)
+                useBtn.onClick.Invoke();
+                useBtn.onClick.Invoke();
+                Assert.That(_view.IsConfirmationOpen, Is.True);
+                Assert.That(_controller.IsConfirmationPending, Is.True);
+                Assert.That(useBtn.interactable, Is.False);
+                Assert.That(msgText.text, Is.EqualTo("Switch to Desert?"));
+                Assert.That(_worldService.ChangeCallsCount, Is.EqualTo(0));
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("default"));
+
+                // Cancel closes modal and keeps old world
+                cancelBtn.onClick.Invoke();
+                Assert.That(_view.IsConfirmationOpen, Is.False);
+                Assert.That(_controller.IsConfirmationPending, Is.False);
+                Assert.That(_worldService.ChangeCallsCount, Is.EqualTo(0));
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("default"));
+                Assert.That(useBtn.interactable, Is.True);
+
+                // Re-open and spam Confirm twice quickly -> executes only 1 transaction
+                useBtn.onClick.Invoke();
+                acceptBtn.onClick.Invoke();
+                acceptBtn.onClick.Invoke();
+                await Task.Yield();
+
+                Assert.That(_worldService.ChangeCallsCount, Is.EqualTo(1));
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("world_desert"));
+
+                // Newly selected world shows checked badge and remains non-interactable
+                _controller.RenderCurrent();
+                Assert.That(useVisualObj.activeSelf, Is.True);
+                Assert.That(unuseVisualObj.activeSelf, Is.False);
+                Assert.That(useBtn.interactable, Is.False);
+
+                // Clicking selected button cannot trigger UnUse/revert
+                useBtn.onClick.Invoke();
+                await Task.Yield();
+                Assert.That(_worldService.ChangeCallsCount, Is.EqualTo(1));
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("world_desert"));
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(nextBtnObj);
+                UnityEngine.Object.DestroyImmediate(useBtnObj);
+                UnityEngine.Object.DestroyImmediate(modalRoot);
+            }
+        }
+
+        [Test]
+        public async Task ExecuteSelectionTransactionAsync_AutoClosesOverlayOnlyWhenSwapSucceeds()
+        {
+            int closeRequestedCount = 0;
+            _view.CloseRequested += () => closeRequestedCount++;
+            _view.Show(0f);
+
+            // Failed transaction must NOT auto-close overlay
+            _worldService.FailNextChange = true;
+            bool failedResult = await _controller.ExecuteSelectionTransactionAsync("world_desert");
+            Assert.That(failedResult, Is.False);
+            Assert.That(closeRequestedCount, Is.EqualTo(0));
+
+            // Successful transaction fires RequestClose strictly after ChangeWorldAsync finishes
+            _worldService.FailNextChange = false;
+            bool successResult = await _controller.ExecuteSelectionTransactionAsync("world_desert");
+            Assert.That(successResult, Is.True);
+            Assert.That(closeRequestedCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void ReconcileSelectionOnActivation_WhenPersistedLocally_DoesNotRevertToStaleCloudDefault()
+        {
+            var localDesertDef = new WorldDefinition("desert_oasis", "Desert Oasis", null, "Assets/Scenes/WorldContent/World_DesertOasis.unity", 2, null);
+            _catalog.SetData(2, "default", new[] { _defaultDef, localDesertDef });
+
+            _worldService.SelectedWorldId = "desert_oasis";
+            _worldService.HasPersistedSelection = true;
+
+            // Even if server snapshot includes desert_oasis and marks 'default' as selected, local persisted choice wins
+            var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+            var oasisItem = new WorldCustomizationSnapshotItem("desert_oasis", 2, true, null);
+            var staleServerSnapshot = new WorldCustomizationSnapshot(1, 1, 5, 10, "default", 0, new[] { defaultItem, oasisItem });
+            _cloudService.State = WorldCustomizationCloudState.Synced(staleServerSnapshot);
+
+            _controller.ReconcileSelectionOnActivation();
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
+
+            _cloudService.RaiseStateChanged(WorldCustomizationCloudState.Synced(staleServerSnapshot));
+            Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
         }
     }
 }

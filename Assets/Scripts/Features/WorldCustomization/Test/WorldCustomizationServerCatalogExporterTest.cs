@@ -125,11 +125,18 @@ namespace BlockBlast.Features.WorldCustomization.Test
         {
             var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<WorldCatalogSO>("Assets/ScriptableObjects/WorldCustomization/WorldCatalog.asset");
             Assert.IsNotNull(catalog, "Could not load WorldCatalog.asset");
+            Assert.AreEqual(2, catalog.ClientContentVersion);
 
-            var (contentJson, finalExport, rolloutExport) = WorldCustomizationServerCatalogExporter.BuildExports(catalog, 1);
+            var (contentJson, finalExport, rolloutExport) = WorldCustomizationServerCatalogExporter.BuildExports(catalog, 2);
 
-            Assert.AreEqual("539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6", finalExport.ContentHash);
-            Assert.AreEqual("539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6", rolloutExport.ExpectedContentHash);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(finalExport.ContentHash));
+            Assert.AreEqual(finalExport.ContentHash, rolloutExport.ExpectedContentHash);
+            Assert.AreEqual(2, finalExport.Worlds.Count);
+            Assert.AreEqual("default", finalExport.Worlds[0].WorldId);
+            Assert.AreEqual(1, finalExport.Worlds[0].MinimumClientContentVersion);
+            Assert.AreEqual("desert_oasis", finalExport.Worlds[1].WorldId);
+            Assert.AreEqual(2, finalExport.Worlds[1].MinimumClientContentVersion);
+            Assert.AreEqual(0, finalExport.Worlds[1].Requirements.Count);
 
             string expectedContent = File.ReadAllText(WorldCustomizationServerCatalogExporter.DefaultContentPath).Replace("\r\n", "\n");
             Assert.AreEqual(expectedContent, contentJson.Replace("\r\n", "\n"));

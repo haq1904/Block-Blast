@@ -65,6 +65,20 @@ namespace BlockBlast.Features.WorldCustomization.Test
             _manager.Initialize(_catalog, _selectionStore, _sceneLoader);
 
             Assert.AreEqual("default", _manager.SelectedWorldId);
+            Assert.IsFalse(_manager.HasPersistedSelection);
+        }
+
+        [Test]
+        public void Initialize_KnownSavedId_RestoresSavedWorldAndMarksHasPersistedSelection()
+        {
+            var altDef = new WorldDefinition("cloud_garden", "Cloud Garden", _dummySprite, "Assets/Scenes/WorldContent/World_CloudGarden.unity", 1);
+            _catalog.InitializeForTest("default", new List<WorldDefinition> { _catalog.Worlds[0], altDef });
+            _selectionStore.SavedId = "cloud_garden";
+
+            _manager.Initialize(_catalog, _selectionStore, _sceneLoader);
+
+            Assert.AreEqual("cloud_garden", _manager.SelectedWorldId);
+            Assert.IsTrue(_manager.HasPersistedSelection);
         }
 
         [Test]
@@ -456,6 +470,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
         private sealed class FakeSelectionStore : IWorldSelectionStore
         {
             public string SavedId;
+            public bool HasSavedSelection => !string.IsNullOrEmpty(SavedId);
             public string GetSelectedWorldId(string defaultWorldId) => string.IsNullOrEmpty(SavedId) ? defaultWorldId : SavedId;
             public void SaveSelectedWorldId(string worldId) => SavedId = worldId;
         }
