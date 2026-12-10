@@ -40,10 +40,15 @@ public sealed class WorldCustomizationCatalogResourceTest
 
         Assert.That(contentDoc, Is.Not.Null);
         Assert.That(contentDoc!.ExportSchemaVersion, Is.EqualTo(1));
-        Assert.That(contentDoc.ClientContentVersion, Is.EqualTo(1));
+        Assert.That(contentDoc.ClientContentVersion, Is.EqualTo(2));
         Assert.That(string.IsNullOrWhiteSpace(contentDoc.ContentHash), Is.False);
-        Assert.That(contentDoc.Worlds.Count, Is.EqualTo(1));
+        Assert.That(contentDoc.Worlds.Count, Is.EqualTo(2));
         Assert.That(contentDoc.Worlds[0].WorldId, Is.EqualTo("default"));
+        Assert.That(contentDoc.Worlds[0].MinimumClientContentVersion, Is.EqualTo(1));
+        Assert.That(contentDoc.Worlds[0].Requirements, Is.Empty);
+        Assert.That(contentDoc.Worlds[1].WorldId, Is.EqualTo("desert_oasis"));
+        Assert.That(contentDoc.Worlds[1].MinimumClientContentVersion, Is.EqualTo(2));
+        Assert.That(contentDoc.Worlds[1].Requirements, Is.Empty);
 
         using var rolloutStream = assembly.GetManifestResourceStream(RolloutLogicalName);
         Assert.That(rolloutStream, Is.Not.Null);
@@ -53,10 +58,12 @@ public sealed class WorldCustomizationCatalogResourceTest
 
         Assert.That(rolloutDoc, Is.Not.Null);
         Assert.That(rolloutDoc!.ExportSchemaVersion, Is.EqualTo(1));
-        Assert.That(rolloutDoc.ServerCatalogVersion, Is.EqualTo(1));
+        Assert.That(rolloutDoc.ServerCatalogVersion, Is.EqualTo(2));
         Assert.That(rolloutDoc.ExpectedContentHash, Is.EqualTo(contentDoc.ContentHash));
-        Assert.That(rolloutDoc.Worlds.Count, Is.EqualTo(1));
+        Assert.That(rolloutDoc.Worlds.Count, Is.EqualTo(2));
         Assert.That(rolloutDoc.Worlds[0].WorldId, Is.EqualTo("default"));
         Assert.That(rolloutDoc.Worlds[0].IsActive, Is.True);
+        Assert.That(rolloutDoc.Worlds[1].WorldId, Is.EqualTo("desert_oasis"));
+        Assert.That(rolloutDoc.Worlds[1].IsActive, Is.True);
     }
 }

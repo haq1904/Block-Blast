@@ -121,16 +121,28 @@ public sealed class WorldCustomizationModuleTest
         Assert.That(_stateStore.SaveCallCount, Is.EqualTo(1));
     }
 
+    private static StoredWorldCustomizationState CreateReconciledBaselineState(long nowUnixSeconds = 1700000000)
+    {
+        var state = StoredWorldCustomizationState.CreateDefault(nowUnixSeconds, 2);
+        state.UnlockedWorlds.Add(new StoredUnlockedWorldRecord
+        {
+            WorldId = "desert_oasis",
+            UnlockedAtUnixSeconds = nowUnixSeconds
+        });
+        state.UnlockedWorlds.Sort((a, b) => string.Compare(a.WorldId, b.WorldId, System.StringComparison.Ordinal));
+        return state;
+    }
+
     [Test]
     public async Task SyncWorldCustomization_NoChanges_DoesNotSave()
     {
         _stateStore.SimulateMissing = false;
-        _stateStore.StoredState = StoredWorldCustomizationState.CreateDefault(1700000000, 1);
+        _stateStore.StoredState = CreateReconciledBaselineState();
 
         var request = new SyncWorldCustomizationRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 1
+            ClientContentVersion = 2
         };
 
         var response = await _module.SyncWorldCustomization(_context, null!, request);
@@ -143,13 +155,13 @@ public sealed class WorldCustomizationModuleTest
     public async Task SelectWorld_ExpectedRevisionMismatch_ReturnsConflictWithoutSaving()
     {
         _stateStore.SimulateMissing = false;
-        _stateStore.StoredState = StoredWorldCustomizationState.CreateDefault(1700000000, 1);
+        _stateStore.StoredState = CreateReconciledBaselineState();
         _stateStore.StoredState.Revision = 5;
 
         var request = new SelectWorldRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 1,
+            ClientContentVersion = 2,
             WorldId = "default",
             ExpectedWorldStateRevision = 4 // Mismatch: 4 != 5
         };
@@ -167,14 +179,14 @@ public sealed class WorldCustomizationModuleTest
     public async Task SelectWorld_AlreadySelected_ReturnsAlreadySelectedWithoutSave()
     {
         _stateStore.SimulateMissing = false;
-        _stateStore.StoredState = StoredWorldCustomizationState.CreateDefault(1700000000, 1);
+        _stateStore.StoredState = CreateReconciledBaselineState();
         _stateStore.StoredState.Revision = 2;
         _stateStore.StoredState.SelectedWorldId = "default";
 
         var request = new SelectWorldRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 1,
+            ClientContentVersion = 2,
             WorldId = "default",
             ExpectedWorldStateRevision = 2
         };
@@ -182,6 +194,95 @@ public sealed class WorldCustomizationModuleTest
         var response = await _module.SelectWorld(_context, null!, request);
 
         Assert.That(response.Status, Is.EqualTo(SelectWorldStatus.AlreadySelected));
+        Assert.That(_stateStore.SaveCallCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public async Task SyncWorldCustomization_ActiveNoRequirementWorld_UnlocksDesertOasis()
+    {
+        _stateStore.SimulateMissing = false;
+        _stateStore.StoredState = StoredWorldCustomizationState.CreateDefault(1700000000, 1);
+
+        var request = new SyncWorldCustomizationRequest
+        {
+            ProtocolVersion = 1,
+            ClientContentVersion = 2
+        };
+
+        var response = await _module.SyncWorldCustomization(_context, null!, request);
+
+        Assert.That(response.Status, Is.EqualTo(SyncWorldCustomizationStatus.Success));
+        Assert.That(_stateStore.SaveCallCount, Is.EqualTo(1));
+        Assert.That(_stateStore.StoredState!.LastEvaluatedServerCatalogVersion, Is.EqualTo(2));
+        Assert.That(_stateStore.StoredState.UnlockedWorlds.Exists(w => w.WorldId == "default"), Is.True);
+        Assert.That(_stateStore.StoredState.UnlockedWorlds.Exists(w => w.WorldId == "desert_oasis"), Is.True);
+    }
+
+    [Test]
+    public async Task SelectWorld_ClientVersion2_SelectsDesertOasisThenReturnsToDefault()
+    {
+        var syncResponse = await _module.SyncWorldCustomization(
+            _context,
+            null!,
+            new SyncWorldCustomizationRequest
+            {
+                ProtocolVersion = 1,
+                ClientContentVersion = 2
+            });
+
+        Assert.That(syncResponse.Status, Is.EqualTo(SyncWorldCustomizationStatus.Success));
+        Assert.That(syncResponse.Snapshot!.WorldStateRevision, Is.EqualTo(1));
+
+        var selectOasisResponse = await _module.SelectWorld(
+            _context,
+            null!,
+            new SelectWorldRequest
+            {
+                ProtocolVersion = 1,
+                ClientContentVersion = 2,
+                WorldId = "desert_oasis",
+                ExpectedWorldStateRevision = 1
+            });
+
+        Assert.That(selectOasisResponse.Status, Is.EqualTo(SelectWorldStatus.Selected));
+        Assert.That(selectOasisResponse.Snapshot!.SelectedWorldId, Is.EqualTo("desert_oasis"));
+        Assert.That(selectOasisResponse.Snapshot.WorldStateRevision, Is.EqualTo(2));
+
+        var selectDefaultResponse = await _module.SelectWorld(
+            _context,
+            null!,
+            new SelectWorldRequest
+            {
+                ProtocolVersion = 1,
+                ClientContentVersion = 2,
+                WorldId = "default",
+                ExpectedWorldStateRevision = 2
+            });
+
+        Assert.That(selectDefaultResponse.Status, Is.EqualTo(SelectWorldStatus.Selected));
+        Assert.That(selectDefaultResponse.Snapshot!.SelectedWorldId, Is.EqualTo("default"));
+        Assert.That(selectDefaultResponse.Snapshot.WorldStateRevision, Is.EqualTo(3));
+    }
+
+    [Test]
+    public async Task SelectWorld_ClientVersion1_RejectsDesertOasisAsOutdated()
+    {
+        _stateStore.SimulateMissing = false;
+        _stateStore.StoredState = CreateReconciledBaselineState();
+
+        var response = await _module.SelectWorld(
+            _context,
+            null!,
+            new SelectWorldRequest
+            {
+                ProtocolVersion = 1,
+                ClientContentVersion = 1,
+                WorldId = "desert_oasis",
+                ExpectedWorldStateRevision = 1
+            });
+
+        Assert.That(response.Status, Is.EqualTo(SelectWorldStatus.Rejected));
+        Assert.That(response.ErrorCode, Is.EqualTo(WorldCustomizationErrors.ClientContentOutdated));
         Assert.That(_stateStore.SaveCallCount, Is.EqualTo(0));
     }
 }

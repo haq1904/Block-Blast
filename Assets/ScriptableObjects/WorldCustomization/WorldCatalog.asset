@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c86d800217f41d44bb9bfc4e9d2a3c0, type: 3}
   m_Name: WorldCatalog
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.WorldCatalogSO
-  _clientContentVersion: 1
+  _clientContentVersion: 2
   _defaultWorldId: default
   _worlds:
   - _id: default
@@ -21,3 +21,33 @@ MonoBehaviour:
     _minimumClientContentVersion: 1
     _requirements: []
     _contentScenePath: Assets/Scenes/WorldContent/World_Default.unity
+  - _id: desert_oasis
+    _displayName: Desert Oasis
+    _previewImage: {fileID: 21300000, guid: 35b056d817f653d418099887b84ef028, type: 3}
+    _minimumClientContentVersion: 2
+    _requirements: []
+    _contentScenePath: Assets/Scenes/WorldContent/World_DesertOasis.unity
+  - _id: cloud_garden
+    _displayName: Cloud Garden
+    _previewImage: {fileID: 21300000, guid: 4139f4c3b9bac4b4681614f2e9477ff3, type: 3}
+    _minimumClientContentVersion: 2
+    _requirements: []
+    _contentScenePath: Assets/Scenes/WorldContent/World_CloudGarden.unity
+  - _id: little_harbor
+    _displayName: Little Harbor
+    _previewImage: {fileID: 21300000, guid: f5d1215db65d90f498da2581f2d9cb7d, type: 3}
+    _minimumClientContentVersion: 2
+    _requirements: []
+    _contentScenePath: Assets/Scenes/WorldContent/World_LittleHarbor.unity
+  - _id: candy_grove
+    _displayName: Candy Grove
+    _previewImage: {fileID: 21300000, guid: d90e3aaa5b610554394baebfbb1d570b, type: 3}
+    _minimumClientContentVersion: 2
+    _requirements: []
+    _contentScenePath: Assets/Scenes/WorldContent/World_CandyGrove.unity
+  - _id: toy_arena
+    _displayName: Toy Arena
+    _previewImage: {fileID: 21300000, guid: 8006897c99901d4468e23290f05cf472, type: 3}
+    _minimumClientContentVersion: 2
+    _requirements: []
+    _contentScenePath: Assets/Scenes/WorldContent/World_ToyArena.unity

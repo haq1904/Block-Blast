@@ -1,11 +1,16 @@
 {
   "exportSchemaVersion": 1,
-  "clientContentVersion": 1,
-  "contentHash": "539a265e8ab072caf2499a992a78547e9e0a83b8293fd7be7e529ad82d13ddc6",
+  "clientContentVersion": 2,
+  "contentHash": "1aaa4d2601539ed73f2d6b61a21ec31185305080a6f37024a464aaa0c601f82a",
   "worlds": [
     {
       "worldId": "default",
       "minimumClientContentVersion": 1,
+      "requirements": []
+    },
+    {
+      "worldId": "desert_oasis",
+      "minimumClientContentVersion": 2,
       "requirements": []
     }
   ]
