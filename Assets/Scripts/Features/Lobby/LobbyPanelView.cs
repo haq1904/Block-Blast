@@ -46,7 +46,7 @@ namespace BlockBlast.Features.Lobby
             _canvasGroup.interactable = false;
             _canvasGroup.blocksRaycasts = false;
 
-            if (duration <= 0f)
+            if (duration <= 0f || !gameObject.activeSelf)
             {
                 _canvasGroup.alpha = 0f;
                 gameObject.SetActive(false);

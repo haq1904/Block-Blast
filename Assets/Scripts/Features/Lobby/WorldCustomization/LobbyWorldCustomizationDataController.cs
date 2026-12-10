@@ -119,6 +119,12 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 _cloudService.StateChanged += HandleCloudStateChanged;
             }
 
+            if (_worldService != null)
+            {
+                _worldService.SelectedWorldChanged -= HandleWorldServiceSelectedWorldChanged;
+                _worldService.SelectedWorldChanged += HandleWorldServiceSelectedWorldChanged;
+            }
+
             if (_overlayView != null)
             {
                 _overlayView.Opened -= HandleOverlayOpened;
@@ -149,6 +155,11 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             if (_cloudService != null)
             {
                 _cloudService.StateChanged -= HandleCloudStateChanged;
+            }
+
+            if (_worldService != null)
+            {
+                _worldService.SelectedWorldChanged -= HandleWorldServiceSelectedWorldChanged;
             }
 
             if (_overlayView != null)
@@ -332,6 +343,15 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         {
             _isOverlayOpen = false;
             _pendingConfirmationWorldId = null;
+        }
+
+        private void HandleWorldServiceSelectedWorldChanged(WorldDefinition _)
+        {
+            // Close immediately while the loading curtain covers the screen, before HideAsync reveals the Lobby.
+            if (_isBusy && _isOverlayOpen)
+            {
+                _overlayView?.ForceCloseImmediate();
+            }
         }
 
         private void HandlePreviousRequested()
@@ -532,7 +552,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
                 if (transactionSucceeded && _isOverlayOpen && !ct.IsCancellationRequested)
                 {
-                    _overlayView?.RequestClose();
+                    _overlayView?.ForceCloseImmediate();
                 }
             }
         }

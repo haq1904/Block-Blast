@@ -260,16 +260,14 @@ namespace BlockBlast.Features.WorldCustomization
                     await loadingService.RunCoveredOperationAsync(async ct =>
                     {
                         await PerformContentSceneSwapAsync(targetDefinition, ct);
+                        CommitSelectedWorld(targetDefinition);
                     }, cancellationToken);
                 }
                 else
                 {
                     await PerformContentSceneSwapAsync(targetDefinition, cancellationToken);
+                    CommitSelectedWorld(targetDefinition);
                 }
-
-                _selectedWorldId = targetDefinition.Id;
-                _selectionStore?.SaveSelectedWorldId(_selectedWorldId);
-                SelectedWorldChanged?.Invoke(targetDefinition);
 
                 return WorldChangeResult.Success();
             }
@@ -285,6 +283,13 @@ namespace BlockBlast.Features.WorldCustomization
             {
                 _isChangingWorld = false;
             }
+        }
+
+        private void CommitSelectedWorld(WorldDefinition targetDefinition)
+        {
+            _selectedWorldId = targetDefinition.Id;
+            _selectionStore?.SaveSelectedWorldId(_selectedWorldId);
+            SelectedWorldChanged?.Invoke(targetDefinition);
         }
 
         private bool TryGetLiveActiveContent(out IWorldContentScene content)

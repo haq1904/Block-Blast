@@ -533,6 +533,13 @@ namespace BlockBlast.Features.Lobby
 
         public void RequestClose() => HandleCloseClicked();
 
+        public void ForceCloseImmediate()
+        {
+            HideConfirmation(immediate: true);
+            SetImmediate(false);
+            CloseRequested?.Invoke();
+        }
+
         public void SetDimmerButton(Button dimmerButton)
         {
             if (_dimmerButton != null) _dimmerButton.onClick.RemoveListener(HandleCloseClicked);
