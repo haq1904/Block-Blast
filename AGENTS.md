@@ -31,6 +31,7 @@ continuing that work.
 | Shaders, materials, renderer properties, visual rendering optimization | `.agents/rules/shaders.md` |
 | 3D modeling, mesh optimization, texturing, asset import/export | `.agents/rules/modeling.md` |
 | Blender Python scripts, add-ons, automation tools | `.agents/rules/blender_tools.md` |
+| Thiết kế giao diện trò chơi, gán ảnh, bố trí và kiểm tra trực quan | Đọc `../game_ui.md` và, khi dùng Unity uGUI, `../game_ui_unity.md` nếu có. Áp dụng thêm các quy tắc liên quan của dự án. |
 | Portrait mobile UI, layout, safe area, responsive scaling, UI hierarchy | `.agents/rules/portrait_ui.md` |
 | UI Markdown, spritesheet design specs, asset briefs, UI handoffs, validation docs | `.agents/rules/ui_markdown.md` |
 

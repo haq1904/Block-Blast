@@ -28,11 +28,12 @@ Mỗi plan Markdown BẮT BUỘC chứa các trường metadata trên cùng và 
 ---
 
 ## 3. Rà soát Đối chiếu Chồng lấn (Cross-Plan Review)
-Trước khi lưu plan, đọc trọn vẹn toàn bộ các plan trong `plans/`:
-1. Liệt kê toàn bộ file/asset dự kiến tạo/sửa/xóa (kể cả ghi gián tiếp: Save scene, Prefab apply, Import settings).
-2. So sánh với các plan hiện có; phân biệt **xung đột ghi (conflicting write)** với **phụ thuộc chỉ đọc (read-only)**.
-3. Thêm mục tiếng Việt `## Đối chiếu với các plan hiện có` ghi nhận bảng so sánh.
-4. Báo cáo rõ kết quả trong chat khi trình bày plan (nêu rõ nếu không có overlap ghi).
+Trước khi lưu plan, rà theo phạm vi để tiết kiệm token:
+1. Liệt kê toàn bộ file/asset dự kiến tạo/sửa/xóa, kể cả ghi gián tiếp như Save scene, Prefab apply và Import settings.
+2. Liệt kê các plan Markdown trong `plans/`, kể cả thư mục con. Với mỗi plan, kiểm tra metadata, mục tiêu, phạm vi và danh sách file để xác định trạng thái và mức liên quan. Các plan cũ dùng cấu trúc hiện có, không cần sửa hàng loạt.
+3. Chỉ đọc sâu các plan có cùng file hoặc thư mục bị tác động, phụ thuộc kết quả, trùng hệ thống, có khả năng dùng chung Editor, hoặc đang do chat khác thực hiện. Khi một plan thiếu thông tin phạm vi hoặc ownership, tìm thêm trong plan đó và trạng thái workspace trước khi kết luận; không mặc định là không liên quan.
+4. Phân biệt **xung đột ghi (conflicting write)**, **phụ thuộc chỉ đọc (read-only)** và plan được thực hiện tuần tự. Ghi thứ tự hoặc điều kiện phối hợp với các plan liên quan trong `## Đối chiếu với các plan hiện có`; báo rõ kết quả trong chat. Không cần nạp toàn bộ nội dung của các plan không liên quan vào ngữ cảnh.
+5. Trước khi thực thi từng plan, đọc toàn bộ plan đang chạy, kiểm tra trạng thái và thay đổi thực tế của các file mục tiêu cùng kết quả plan trước có liên quan. Nếu nhiều chat cùng làm, kiểm tra ownership và lượt Editor theo `AGENTS.md`; không ghi đè thay đổi của chat khác.
 
 ---
 
@@ -73,8 +74,9 @@ Cập nhật: [YYYY-MM-DD]
 - Giới hạn công cụ/thiết bị: [ghi rõ]
 
 ## 5. Đối chiếu với các plan hiện có
-- Đã đọc: [toàn bộ file plan trong plans/]
-- Không có overlap ghi: [hoặc điền bảng bên dưới]
+- Đã rà danh sách và phạm vi: [các plan hiện có]
+- Đã đọc sâu: [các plan liên quan và lý do, hoặc không có]
+- Không có overlap ghi: [chỉ kết luận sau khi đã xác minh; hoặc điền bảng bên dưới]
 | Plan liên quan | Trạng thái | File trùng | Loại thao tác | Cách phối hợp |
 | --- | --- | --- | --- | --- |
 | [path] | [status] | [path] | [write/read] | [phối hợp] |
