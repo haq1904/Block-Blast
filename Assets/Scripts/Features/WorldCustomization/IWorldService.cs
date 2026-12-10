@@ -7,6 +7,7 @@ namespace BlockBlast.Features.WorldCustomization
     public interface IWorldService
     {
         string SelectedWorldId { get; }
+        bool HasPersistedSelection { get; }
         event Action<WorldDefinition> SelectedWorldChanged;
 
         bool TryGetSelectedWorld(out WorldDefinition definition);

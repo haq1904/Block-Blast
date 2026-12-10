@@ -50,7 +50,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
         public bool IsUnlocked { get; }
         public bool IsSelected { get; }
         public bool CanSelect { get; }
-        public bool CanUnselect { get; }
         public bool ShowDimmer => !IsUnlocked;
         public IReadOnlyList<WorldCustomizationRequirementRowViewData> Requirements { get; }
 
@@ -61,7 +60,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             bool isUnlocked,
             bool isSelected,
             bool canSelect,
-            bool canUnselect,
             IReadOnlyList<WorldCustomizationRequirementRowViewData> requirements)
         {
             WorldId = worldId ?? string.Empty;
@@ -70,7 +68,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             IsUnlocked = isUnlocked;
             IsSelected = isSelected;
             CanSelect = canSelect;
-            CanUnselect = canUnselect;
             Requirements = requirements ?? Array.Empty<WorldCustomizationRequirementRowViewData>();
         }
     }

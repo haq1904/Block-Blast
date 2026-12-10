@@ -16,7 +16,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             int requestedIndex,
             bool isBusy,
             WorldCustomizationLobbyPresentationState? busyState = null,
-            string overrideErrorMessage = null)
+            string overrideErrorMessage = null,
+            bool preferLocalAppliedSelection = false)
         {
             if (catalog == null || catalog.Worlds == null || catalog.Worlds.Count == 0)
             {
@@ -33,7 +34,13 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
             var snapshot = cloudState?.Snapshot ?? WorldCustomizationSnapshot.Empty;
             bool hasAuthSnapshot = cloudState != null && cloudState.HasAuthoritativeSnapshot;
-            string serverSelectedId = hasAuthSnapshot ? snapshot.SelectedWorldId : (localAppliedWorldId ?? "default");
+            bool isLocalSelectionUndeployed = !string.IsNullOrEmpty(localAppliedWorldId) &&
+                                              IsZeroRequirementCatalogWorld(catalog, localAppliedWorldId) &&
+                                              (!hasAuthSnapshot || !snapshot.TryGetWorld(localAppliedWorldId, out _));
+            bool useLocalSelection = (preferLocalAppliedSelection || isLocalSelectionUndeployed) && !string.IsNullOrEmpty(localAppliedWorldId);
+            string serverSelectedId = (hasAuthSnapshot && !useLocalSelection)
+                ? snapshot.SelectedWorldId
+                : (localAppliedWorldId ?? "default");
 
             // Evaluate presentation state
             WorldCustomizationLobbyPresentationState state;
@@ -80,6 +87,10 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
             bool isSystemActionable = (state == WorldCustomizationLobbyPresentationState.Ready ||
                                        state == WorldCustomizationLobbyPresentationState.CachedSyncing) && !isBusy;
+            bool isLocalZeroReqActionable = !isBusy &&
+                                            state != WorldCustomizationLobbyPresentationState.OfflineCached &&
+                                            state != WorldCustomizationLobbyPresentationState.ContentMismatch &&
+                                            state != WorldCustomizationLobbyPresentationState.UpdateRequired;
 
             for (int i = 0; i < definitions.Count; i++)
             {
@@ -89,6 +100,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 string worldId = def.Id;
                 bool isDefault = string.Equals(catalog.DefaultWorldId, worldId, StringComparison.Ordinal) ||
                                  string.Equals(worldId, "default", StringComparison.Ordinal);
+                bool hasLocalRequirements = def.Requirements != null && def.Requirements.Count > 0;
 
                 WorldCustomizationSnapshotItem snapshotItem = null;
                 if (hasAuthSnapshot)
@@ -96,15 +108,20 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                     snapshot.TryGetWorld(worldId, out snapshotItem);
                 }
 
-                bool isUnlocked = isDefault || (snapshotItem != null && snapshotItem.IsUnlocked);
+                bool isUndeployedZeroReq = !hasLocalRequirements && snapshotItem == null;
+                bool isUnlocked = isDefault || isUndeployedZeroReq || (snapshotItem != null && snapshotItem.IsUnlocked);
                 bool isSelected = string.Equals(serverSelectedId, worldId, StringComparison.Ordinal);
+                bool canBypassOfflineForLocal = preferLocalAppliedSelection && !hasLocalRequirements &&
+                                                state != WorldCustomizationLobbyPresentationState.ContentMismatch &&
+                                                state != WorldCustomizationLobbyPresentationState.UpdateRequired;
+                bool itemActionable = isSystemActionable ||
+                                      canBypassOfflineForLocal ||
+                                      ((isUndeployedZeroReq || isLocalSelectionUndeployed) && isLocalZeroReqActionable);
 
                 // Build requirement row view data
                 var requirementRowData = BuildRequirementRowData(def, snapshotItem);
 
-                bool canSelect = isUnlocked && !isSelected && isSystemActionable;
-                bool canUnselect = isSelected && !isDefault && isSystemActionable &&
-                                  string.Equals(localAppliedWorldId, serverSelectedId, StringComparison.Ordinal);
+                bool canSelect = isUnlocked && !isSelected && itemActionable;
 
                 var itemData = new WorldCustomizationCarouselItemViewData(
                     worldId,
@@ -113,7 +130,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                     isUnlocked,
                     isSelected,
                     canSelect,
-                    canUnselect,
                     requirementRowData);
 
                 carouselItems.Add(itemData);
@@ -287,6 +303,18 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             }
 
             return rows;
+        }
+
+        private static bool IsZeroRequirementCatalogWorld(WorldCatalogSO catalog, string worldId)
+        {
+            if (catalog == null || string.IsNullOrEmpty(worldId) || !catalog.TryGetWorld(worldId, out var def) || def == null)
+            {
+                return false;
+            }
+
+            bool isDefault = string.Equals(catalog.DefaultWorldId, def.Id, StringComparison.Ordinal) ||
+                             string.Equals(def.Id, "default", StringComparison.Ordinal);
+            return isDefault || def.Requirements == null || def.Requirements.Count == 0;
         }
     }
 }

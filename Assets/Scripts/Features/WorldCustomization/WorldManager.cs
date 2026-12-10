@@ -35,6 +35,11 @@ namespace BlockBlast.Features.WorldCustomization
         private WorldGameplayVisualRouter _gameplayVisualRouter;
 
         public string SelectedWorldId => _selectedWorldId;
+        public bool HasPersistedSelection =>
+            _selectionStore != null &&
+            _selectionStore.HasSavedSelection &&
+            _catalog != null &&
+            _catalog.TryGetWorld(_selectionStore.GetSelectedWorldId(null), out _);
         public WorldCatalogSO Catalog => _catalog;
         public WorldContentPresentation DesiredPresentation => _desiredPresentation;
         public IWorldContentScene ActiveContent =>
@@ -95,7 +100,7 @@ namespace BlockBlast.Features.WorldCustomization
 
             DontDestroyOnLoad(gameObject);
             EnsureRouterInitialized();
-            Initialize(_catalog, _selectionStore ?? new SessionWorldSelectionStore(), _sceneLoader ?? new UnityWorldContentSceneLoader(), _sceneService);
+            Initialize(_catalog, _selectionStore ?? new LocalPrefsWorldSelectionStore(), _sceneLoader ?? new UnityWorldContentSceneLoader(), _sceneService);
 
             ServiceLocator.Register<IWorldService>(this);
             ServiceLocator.Register<IWorldContentReadinessService>(this);
@@ -116,7 +121,7 @@ namespace BlockBlast.Features.WorldCustomization
             ISceneService sceneService = null)
         {
             _catalog = catalog;
-            _selectionStore = selectionStore ?? new SessionWorldSelectionStore();
+            _selectionStore = selectionStore ?? new LocalPrefsWorldSelectionStore();
             _sceneLoader = sceneLoader ?? new UnityWorldContentSceneLoader();
             _sceneService = sceneService;
 

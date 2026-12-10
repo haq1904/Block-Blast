@@ -13,6 +13,8 @@ namespace BlockBlast.Features.WorldCustomization
             _selectedWorldId = initialWorldId;
         }
 
+        public bool HasSavedSelection => !string.IsNullOrEmpty(_selectedWorldId);
+
         public string GetSelectedWorldId(string defaultWorldId)
         {
             return string.IsNullOrEmpty(_selectedWorldId) ? defaultWorldId : _selectedWorldId;
