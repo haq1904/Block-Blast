@@ -39,6 +39,7 @@ public class GridView : MonoBehaviour
     private IPoolService poolService;
     private IBlockService blockService;
     private ISoundFXService soundService;
+    private GridIdleAnimator idleAnimator;
     private Camera mainCamera;
 
     [Header("Line Clear Timing")]
@@ -54,6 +55,8 @@ public class GridView : MonoBehaviour
         poolService = ServiceLocator.Get<IPoolService>();
         blockService = ServiceLocator.Get<IBlockService>();
         ServiceLocator.TryGet<ISoundFXService>(out soundService);
+        idleAnimator = GetComponent<GridIdleAnimator>() ?? gameObject.AddComponent<GridIdleAnimator>();
+        idleAnimator.Initialize(gridService, blockService);
 
         if (gridService != null)
         {
@@ -65,22 +68,23 @@ public class GridView : MonoBehaviour
         }
     }
 
-    private void OnDisable()
+    private void CleanupTransientVisuals()
     {
         lineClearDelayTween?.Kill();
         lineClearDelayTween = null;
         ClearActiveShadows();
         CancelCurrentPreClearEffects();
         ClearActiveClearingBlocks();
+        idleAnimator?.ResetAll();
         lastShadowPositions.Clear();
         lastPreviewRows.Clear();
         lastPreviewCols.Clear();
     }
 
+    private void OnDisable() => CleanupTransientVisuals();
+
     private void OnDestroy()
     {
-        lineClearDelayTween?.Kill();
-        lineClearDelayTween = null;
         if (gridService != null)
         {
             gridService.OnPreviewStateChanged -= HandlePreview;
@@ -89,13 +93,7 @@ public class GridView : MonoBehaviour
             gridService.OnPreviewLinesToClear -= HandlePreviewLinesToClear;
             gridService.OnBoardInitialized -= HandleBoardInitialized;
         }
-
-        ClearActiveShadows();
-        CancelCurrentPreClearEffects();
-        ClearActiveClearingBlocks();
-        lastShadowPositions.Clear();
-        lastPreviewRows.Clear();
-        lastPreviewCols.Clear();
+        CleanupTransientVisuals();
     }
 
     private void HandlePreview(bool isValid, List<CellPlacementData> positions)
@@ -117,6 +115,7 @@ public class GridView : MonoBehaviour
         }
 
         lastShadowPositions.Clear();
+        idleAnimator?.NotifyPlayerActivity();
         for (int i = 0; i < positions.Count; i++)
         {
             lastShadowPositions.Add(positions[i].gridPos);
@@ -210,38 +209,8 @@ public class GridView : MonoBehaviour
         currentActivePreClearAnimation = effect;
 
         Dictionary<GameObject, Vector2Int> affectedBlocks = new Dictionary<GameObject, Vector2Int>();
-
-        if (rows != null)
-        {
-            foreach (int row in rows)
-            {
-                if (row < 0 || row >= 8) continue;
-                for (int col = 0; col < 8; col++)
-                {
-                    var block = visualGrid[col, row];
-                    if (block != null && !affectedBlocks.ContainsKey(block))
-                    {
-                        affectedBlocks.Add(block, new Vector2Int(col, row));
-                    }
-                }
-            }
-        }
-
-        if (cols != null)
-        {
-            foreach (int col in cols)
-            {
-                if (col < 0 || col >= 8) continue;
-                for (int row = 0; row < 8; row++)
-                {
-                    var block = visualGrid[col, row];
-                    if (block != null && !affectedBlocks.ContainsKey(block))
-                    {
-                        affectedBlocks.Add(block, new Vector2Int(col, row));
-                    }
-                }
-            }
-        }
+        CollectPreviewBlocks(rows, isRow: true, affectedBlocks);
+        CollectPreviewBlocks(cols, isRow: false, affectedBlocks);
 
         Vector3 previewCenterWorld = (lastShadowPositions != null && lastShadowPositions.Count > 0 && gridService != null)
             ? gridService.GetWorldCenter(lastShadowPositions)
@@ -251,6 +220,7 @@ public class GridView : MonoBehaviour
         {
             GameObject block = kvp.Key;
             Vector2Int gridPos = kvp.Value;
+            idleAnimator?.SetPreClearLocked(gridPos, true);
             Vector3 canonicalPos = gridService != null 
                 ? gridService.GetWorldPositionFromGrid(gridPos) 
                 : block.transform.position;
@@ -299,10 +269,31 @@ public class GridView : MonoBehaviour
                 anim.gameObject.transform.position = canonicalPos;
                 anim.gameObject.transform.rotation = anim.originalRotation;
                 anim.gameObject.transform.localScale = Vector3.one;
+                idleAnimator?.SetPreClearLocked(anim.gridPos, false);
             }
         }
         activePreClearCells.Clear();
         currentActivePreClearAnimation = null;
+    }
+
+    private void CollectPreviewBlocks(List<int> lineIndices, bool isRow, Dictionary<GameObject, Vector2Int> target)
+    {
+        if (lineIndices == null) return;
+        for (int i = 0; i < lineIndices.Count; i++)
+        {
+            int fixedIndex = lineIndices[i];
+            if (fixedIndex < 0 || fixedIndex >= 8) continue;
+            for (int step = 0; step < 8; step++)
+            {
+                int col = isRow ? step : fixedIndex;
+                int row = isRow ? fixedIndex : step;
+                GameObject block = visualGrid[col, row];
+                if (block != null && !target.ContainsKey(block))
+                {
+                    target.Add(block, new Vector2Int(col, row));
+                }
+            }
+        }
     }
 
     private void HandleBoardInitialized(List<CellPlacementData> positions)
@@ -328,6 +319,10 @@ public class GridView : MonoBehaviour
         }
 
         var theme = blockService?.CurrentBlockType;
+        if (isInitialBoard) idleAnimator?.ResetAll();
+        else idleAnimator?.NotifyPlayerActivity();
+        idleAnimator?.SetProfile(theme?.boardIdleProfile);
+
         PlacementAnimationSO activePlacementAnimation = (!isInitialBoard && theme != null)
             ? theme.GetPlacementAnimation()
             : null;
@@ -350,6 +345,7 @@ public class GridView : MonoBehaviour
                 GameObject block = poolService.SpawnObject(prefabToSpawn, worldPos, cellRot);
                 block.transform.rotation = cellRot;
                 visualGrid[cell.gridPos.x, cell.gridPos.y] = block;
+                idleAnimator?.RegisterCell(cell.gridPos, block, isInitialBoard);
                 activePlacementAnimation?.Apply(block.transform);
             }
         }
@@ -466,9 +462,11 @@ public class GridView : MonoBehaviour
             : new Vector3(col, -1, row);
 
         GameObject block = visualGrid[col, row];
-        Quaternion originalRot = block != null ? block.transform.rotation : Quaternion.identity;
+        Quaternion originalRot = Quaternion.identity;
         if (block != null)
         {
+            idleAnimator?.UnregisterCell(gridPos);
+            originalRot = block.transform.rotation;
             visualGrid[col, row] = null;
 
             for (int i = activePreClearCells.Count - 1; i >= 0; i--)
