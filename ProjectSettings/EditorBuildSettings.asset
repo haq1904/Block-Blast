@@ -23,6 +23,21 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/WorldContent/World_Default.unity
     guid: a4c174f568d9a0e4cbc3f00fff23f109
+  - enabled: 1
+    path: Assets/Scenes/WorldContent/World_DesertOasis.unity
+    guid: 982e32cd5fb21ad46a1ecbb252c74e30
+  - enabled: 1
+    path: Assets/Scenes/WorldContent/World_CloudGarden.unity
+    guid: 1fdf2b08a5a54d64a93603e8cbb2e51d
+  - enabled: 1
+    path: Assets/Scenes/WorldContent/World_LittleHarbor.unity
+    guid: 3c6cd4dd0d46dbc4e968a6bdda5ce1d7
+  - enabled: 1
+    path: Assets/Scenes/WorldContent/World_CandyGrove.unity
+    guid: 96fd77a2a429dd6409f699bf03e36ab9
+  - enabled: 1
+    path: Assets/Scenes/WorldContent/World_ToyArena.unity
+    guid: 144a2800a9523d04fb3d7494c0f8b116
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 0bf52ea8e96414346bbca20d61569e7c, type: 3}
