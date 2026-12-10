@@ -24,6 +24,12 @@ public abstract class ClearStaggerSO : ScriptableObject
     public GameObject[] stepParticlePrefabs;
 
     /// <summary>
+    /// Indicates whether this stagger sweeps backward from index (N - 1) toward 0.
+    /// Defaults to false (forward from index 0 toward N - 1).
+    /// </summary>
+    public virtual bool IsReverseSweep => false;
+
+    /// <summary>
     /// Computes the stagger delay for an individual cell according to this stagger's specific algorithm.
     /// </summary>
     public abstract float CalculateDelay(

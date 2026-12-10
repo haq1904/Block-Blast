@@ -13,6 +13,29 @@ public enum PlacementAnimationSelectionMode
     RandomFromList
 }
 
+/// <summary>
+/// Snapshot of resolved clear presentation assets for a single line axis.
+/// </summary>
+public readonly struct ResolvedClearFeedback
+{
+    public readonly ClearAnimationSO Animation;
+    public readonly ClearStaggerSO Stagger;
+    public readonly ClearSweeperBase Sweeper;
+    public readonly GameObject PropPrefab;
+
+    public ResolvedClearFeedback(
+        ClearAnimationSO animation,
+        ClearStaggerSO stagger,
+        ClearSweeperBase sweeper,
+        GameObject propPrefab)
+    {
+        Animation = animation;
+        Stagger = stagger;
+        Sweeper = sweeper;
+        PropPrefab = propPrefab;
+    }
+}
+
 [CreateAssetMenu(fileName = "NewBlockType", menuName = "Block Blast/Block Type")]
 public class BlockTypeSO : ScriptableObject
 {
@@ -107,23 +130,154 @@ public class BlockTypeSO : ScriptableObject
     /// Guarantees that sweepers always run with compatible staggers and proper 3D prop prefabs.
     /// </summary>
     public void ResolveClearFeedback(
-        out ClearAnimationSO chosenAnim, 
-        out ClearStaggerSO chosenStagger, 
+        out ClearAnimationSO chosenAnim,
+        out ClearStaggerSO chosenStagger,
         out ClearSweeperBase chosenSweeper,
         out GameObject chosenPropPrefab)
     {
-        bool hasCombos = signatureCombos != null && signatureCombos.Length > 0;
-        bool playSignature = hasCombos && (!allowGenericClears || UnityEngine.Random.value < signatureChance);
+        ResolveClearFeedback(ClearLineAxis.Horizontal, out chosenAnim, out chosenStagger, out chosenSweeper, out chosenPropPrefab);
+    }
 
-        if (playSignature)
+    /// <summary>
+    /// Resolves coordinated clear feedback constrained to the specified board line axis.
+    /// </summary>
+    public void ResolveClearFeedback(
+        ClearLineAxis axis,
+        out ClearAnimationSO chosenAnim,
+        out ClearStaggerSO chosenStagger,
+        out ClearSweeperBase chosenSweeper,
+        out GameObject chosenPropPrefab)
+    {
+        ResolveClearFeedbackInternal(
+            axis,
+            out chosenAnim,
+            out chosenStagger,
+            out chosenSweeper,
+            out chosenPropPrefab,
+            out _,
+            out _);
+    }
+
+    /// <summary>
+    /// Resolves clear feedback for row and column clears, filtering directional props per axis
+    /// while preserving cross-clear visual unity when a selected prop supports both axes.
+    /// </summary>
+    public void ResolveClearMoveFeedback(
+        bool hasRows,
+        bool hasCols,
+        out ResolvedClearFeedback rowFeedback,
+        out ResolvedClearFeedback colFeedback)
+    {
+        if (!hasRows && !hasCols)
         {
-            SignatureClearCombo combo = PickWeightedCombo();
-            chosenAnim = combo != null ? combo.animation : fallbackClearAnimation;
-            chosenStagger = combo != null ? combo.GetRandomStagger() : clearStagger;
+            rowFeedback = default;
+            colFeedback = default;
+            return;
+        }
 
-            SweeperOption sweeperOpt = combo?.GetRandomSweeperOption();
-            chosenSweeper = sweeperOpt?.sweeper;
-            chosenPropPrefab = sweeperOpt?.GetRandomPrefab();
+        if (hasRows && !hasCols)
+        {
+            ResolveClearFeedbackInternal(
+                ClearLineAxis.Horizontal,
+                out var anim,
+                out var stagger,
+                out var sweeper,
+                out var prefab,
+                out _,
+                out _);
+            rowFeedback = new ResolvedClearFeedback(anim, stagger, sweeper, prefab);
+            colFeedback = rowFeedback;
+            return;
+        }
+
+        if (!hasRows)
+        {
+            ResolveClearFeedbackInternal(
+                ClearLineAxis.Vertical,
+                out var anim,
+                out var stagger,
+                out var sweeper,
+                out var prefab,
+                out _,
+                out _);
+            colFeedback = new ResolvedClearFeedback(anim, stagger, sweeper, prefab);
+            rowFeedback = colFeedback;
+            return;
+        }
+
+        ResolveClearFeedbackInternal(
+            ClearLineAxis.Horizontal,
+            out var rAnim,
+            out var rStagger,
+            out var rSweeper,
+            out var rPrefab,
+            out var rCombo,
+            out var rSweeperOpt);
+        rowFeedback = new ResolvedClearFeedback(rAnim, rStagger, rSweeper, rPrefab);
+
+        bool rReverse = rStagger != null && rStagger.IsReverseSweep;
+        SweepDirectionMask verticalDirIfReused = SweeperOption.ToDirectionFlag(ClearLineAxis.Vertical, rReverse);
+
+        if (rSweeperOpt == null || rSweeperOpt.SupportsDirection(verticalDirIfReused))
+        {
+            colFeedback = rowFeedback;
+            return;
+        }
+
+        if (rCombo != null && rCombo.TryResolveForAxis(
+                ClearLineAxis.Vertical,
+                clearStagger,
+                out var cStaggerSameCombo,
+                out var cOptSameCombo))
+        {
+            colFeedback = new ResolvedClearFeedback(
+                rAnim,
+                cStaggerSameCombo ?? clearStagger,
+                cOptSameCombo?.sweeper,
+                cOptSameCombo?.GetRandomPrefab());
+            return;
+        }
+
+        ResolveClearFeedbackInternal(
+            ClearLineAxis.Vertical,
+            out var cAnim,
+            out var cStagger,
+            out var cSweeper,
+            out var cPrefab,
+            out _,
+            out _);
+        colFeedback = new ResolvedClearFeedback(cAnim, cStagger, cSweeper, cPrefab);
+    }
+
+    /// <summary>
+    /// Backwards-compatibility overload without sweeper and prop parameters.
+    /// </summary>
+    public void ResolveClearFeedback(out ClearAnimationSO chosenAnim, out ClearStaggerSO chosenStagger)
+    {
+        ResolveClearFeedback(out chosenAnim, out chosenStagger, out _, out _);
+    }
+
+    private void ResolveClearFeedbackInternal(
+        ClearLineAxis axis,
+        out ClearAnimationSO chosenAnim,
+        out ClearStaggerSO chosenStagger,
+        out ClearSweeperBase chosenSweeper,
+        out GameObject chosenPropPrefab,
+        out SignatureClearCombo chosenCombo,
+        out SweeperOption chosenSweeperOption)
+    {
+        chosenCombo = null;
+        chosenSweeperOption = null;
+
+        SignatureClearCombo compatibleCombo = PickWeightedComboForAxis(axis);
+        bool playSignature = compatibleCombo != null && (!allowGenericClears || UnityEngine.Random.value < signatureChance);
+
+        if (playSignature && compatibleCombo.TryResolveForAxis(axis, clearStagger, out chosenStagger, out chosenSweeperOption))
+        {
+            chosenCombo = compatibleCombo;
+            chosenAnim = compatibleCombo.animation != null ? compatibleCombo.animation : fallbackClearAnimation;
+            chosenSweeper = chosenSweeperOption?.sweeper;
+            chosenPropPrefab = chosenSweeperOption?.GetRandomPrefab();
         }
         else
         {
@@ -146,44 +300,38 @@ public class BlockTypeSO : ScriptableObject
         if (chosenStagger == null) chosenStagger = clearStagger;
     }
 
-    /// <summary>
-    /// Backwards-compatibility overload without sweeper and prop parameters.
-    /// </summary>
-    public void ResolveClearFeedback(out ClearAnimationSO chosenAnim, out ClearStaggerSO chosenStagger)
-    {
-        ResolveClearFeedback(out chosenAnim, out chosenStagger, out _, out _);
-    }
-
-    private SignatureClearCombo PickWeightedCombo()
+    private SignatureClearCombo PickWeightedComboForAxis(ClearLineAxis axis)
     {
         if (signatureCombos == null || signatureCombos.Length == 0) return null;
-        if (signatureCombos.Length == 1) return signatureCombos[0];
 
         int totalWeight = 0;
         for (int i = 0; i < signatureCombos.Length; i++)
         {
-            if (signatureCombos[i] != null)
+            SignatureClearCombo combo = signatureCombos[i];
+            if (combo != null && combo.SupportsAxis(axis, clearStagger))
             {
-                totalWeight += Mathf.Max(1, signatureCombos[i].weight);
+                totalWeight += Mathf.Max(1, combo.weight);
             }
         }
 
-        if (totalWeight <= 0) return signatureCombos[0];
+        if (totalWeight <= 0) return null;
 
         int roll = UnityEngine.Random.Range(0, totalWeight);
         int accumulated = 0;
         for (int i = 0; i < signatureCombos.Length; i++)
         {
-            if (signatureCombos[i] != null)
+            SignatureClearCombo combo = signatureCombos[i];
+            if (combo != null && combo.SupportsAxis(axis, clearStagger))
             {
-                accumulated += Mathf.Max(1, signatureCombos[i].weight);
+                accumulated += Mathf.Max(1, combo.weight);
                 if (roll < accumulated)
                 {
-                    return signatureCombos[i];
+                    return combo;
                 }
             }
         }
-        return signatureCombos[0];
+
+        return null;
     }
 
     /// <summary>

@@ -405,17 +405,13 @@ public class GridView : MonoBehaviour
         OnLineClearPresentationStarted?.Invoke(totalLines, ResolveClearFeedbackOrigin(comboPositions));
 
         var theme = blockService?.CurrentBlockType;
-        ClearAnimationSO clearEffect = null;
-        ClearStaggerSO stagger = null;
-        ClearSweeperBase sweeper = null;
-        GameObject propPrefab = null;
+        bool hasRows = rows != null && rows.Count > 0;
+        bool hasCols = cols != null && cols.Count > 0;
+        ResolvedClearFeedback rowFeedback = default;
+        ResolvedClearFeedback colFeedback = default;
+        theme?.ResolveClearMoveFeedback(hasRows, hasCols, out rowFeedback, out colFeedback);
 
-        if (theme != null)
-        {
-            theme.ResolveClearFeedback(out clearEffect, out stagger, out sweeper, out propPrefab);
-        }
-
-        if (rows != null)
+        if (hasRows)
         {
             foreach (int row in rows)
             {
@@ -423,21 +419,13 @@ public class GridView : MonoBehaviour
                 List<ClearCellItem> rowCells = new List<ClearCellItem>(8);
                 for (int col = 0; col < 8; col++)
                 {
-                    TryQueueCellItem(col, row, col, 8, rowCells, clearEffect);
+                    TryQueueCellItem(col, row, col, 8, rowCells, rowFeedback.Animation);
                 }
-                stagger?.Play(
-                    lineCells: rowCells,
-                    clearAnimation: clearEffect,
-                    sweeperOverride: sweeper,
-                    propPrefabOverride: propPrefab,
-                    poolService: poolService,
-                    onCellGameplayReleased: ReleaseCellForPlacement,
-                    onCellVisualCompleted: CompleteCellVisual,
-                    viewCamera: mainCamera);
+                PlayClearedLine(rowCells, rowFeedback);
             }
         }
 
-        if (cols != null)
+        if (hasCols)
         {
             foreach (int col in cols)
             {
@@ -445,17 +433,9 @@ public class GridView : MonoBehaviour
                 List<ClearCellItem> colCells = new List<ClearCellItem>(8);
                 for (int row = 0; row < 8; row++)
                 {
-                    TryQueueCellItem(col, row, row, 8, colCells, clearEffect);
+                    TryQueueCellItem(col, row, row, 8, colCells, colFeedback.Animation);
                 }
-                stagger?.Play(
-                    lineCells: colCells,
-                    clearAnimation: clearEffect,
-                    sweeperOverride: sweeper,
-                    propPrefabOverride: propPrefab,
-                    poolService: poolService,
-                    onCellGameplayReleased: ReleaseCellForPlacement,
-                    onCellVisualCompleted: CompleteCellVisual,
-                    viewCamera: mainCamera);
+                PlayClearedLine(colCells, colFeedback);
             }
         }
 
@@ -463,6 +443,19 @@ public class GridView : MonoBehaviour
         {
             soundService.PlaySound(theme.clearSound);
         }
+    }
+
+    private void PlayClearedLine(List<ClearCellItem> lineCells, ResolvedClearFeedback feedback)
+    {
+        feedback.Stagger?.Play(
+            lineCells: lineCells,
+            clearAnimation: feedback.Animation,
+            sweeperOverride: feedback.Sweeper,
+            propPrefabOverride: feedback.PropPrefab,
+            poolService: poolService,
+            onCellGameplayReleased: ReleaseCellForPlacement,
+            onCellVisualCompleted: CompleteCellVisual,
+            viewCamera: mainCamera);
     }
 
     private void TryQueueCellItem(int col, int row, int indexInLine, int totalInLine, List<ClearCellItem> list, ClearAnimationSO clearAnimation)

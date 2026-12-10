@@ -7,6 +7,8 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "SequentialBackwardStagger", menuName = "Block Blast/Effects/Clear Stagger/Sequential Backward")]
 public class SequentialBackwardStaggerSO : ClearStaggerSO
 {
+    public override bool IsReverseSweep => true;
+
     public override float CalculateDelay(
         int indexInLine,
         int totalInLine,
