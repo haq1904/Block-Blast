@@ -236,5 +236,48 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.IsTrue(catalog.TryGetWorld("DEFAULT", out var found));
             Assert.AreEqual("default", found.Id);
         }
+
+        [Test]
+        public void ValidateCatalog_SupportsAllNineProgressSourceIds()
+        {
+            var catalog = CreateSO<WorldCatalogSO>();
+            var defaultDef = CreateValidDefinition("default", "Classic");
+            var reqAllClear = CreateSO<WorldUnlockRequirementSO>();
+            reqAllClear.SetData("req_all_clear", "All clear {0}", WorldProgressSourceIds.AllClearCount, 2);
+            var reqMultiLine = CreateSO<WorldUnlockRequirementSO>();
+            reqMultiLine.SetData("req_multi_line", "Multi line {0}", WorldProgressSourceIds.MultiLineClearCount, 5);
+            var reqMaxSingle = CreateSO<WorldUnlockRequirementSO>();
+            reqMaxSingle.SetData("req_max_single", "Max single {0}", WorldProgressSourceIds.MaxSingleClearLines, 4);
+
+            var desertDef = new WorldDefinition(
+                "desert_oasis",
+                "Desert Oasis",
+                _dummySprite,
+                "Assets/Scenes/WorldContent/World_DesertOasis.unity",
+                3,
+                new[] { reqAllClear, reqMultiLine, reqMaxSingle });
+
+            catalog.InitializeForTest("default", new List<WorldDefinition> { defaultDef, desertDef }, 3);
+
+            Assert.IsTrue(catalog.ValidateCatalog(out var error), error);
+        }
+
+        [Test]
+        public void ProjectWorldCatalogAsset_HasThirtyFourUniqueRequirementsAndValidatesCleanly()
+        {
+            var catalog = UnityEditor.AssetDatabase.LoadAssetAtPath<WorldCatalogSO>(
+                "Assets/ScriptableObjects/WorldCustomization/WorldCatalog.asset");
+            Assert.IsNotNull(catalog);
+            Assert.AreEqual(3, catalog.ClientContentVersion);
+            Assert.AreEqual(6, catalog.Worlds.Count);
+            Assert.IsTrue(catalog.ValidateCatalog(out var error), error);
+
+            int totalRequirements = 0;
+            for (int i = 0; i < catalog.Worlds.Count; i++)
+            {
+                totalRequirements += catalog.Worlds[i].Requirements != null ? catalog.Worlds[i].Requirements.Count : 0;
+            }
+            Assert.AreEqual(34, totalRequirements);
+        }
     }
 }

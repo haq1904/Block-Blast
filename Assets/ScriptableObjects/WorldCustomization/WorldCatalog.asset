@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6c86d800217f41d44bb9bfc4e9d2a3c0, type: 3}
   m_Name: WorldCatalog
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldCustomization.WorldCatalogSO
-  _clientContentVersion: 2
+  _clientContentVersion: 3
   _defaultWorldId: default
   _worlds:
   - _id: default
@@ -24,30 +24,64 @@ MonoBehaviour:
   - _id: desert_oasis
     _displayName: Desert Oasis
     _previewImage: {fileID: 21300000, guid: 35b056d817f653d418099887b84ef028, type: 3}
-    _minimumClientContentVersion: 2
-    _requirements: []
+    _minimumClientContentVersion: 3
+    _requirements:
+    - {fileID: 11400000, guid: ed5cad1165d51384d934d89578baf86b, type: 2}
+    - {fileID: 11400000, guid: 1b6b7abd61e5acc4fbe41beee82f2080, type: 2}
+    - {fileID: 11400000, guid: 6d7ba22cfba18a146abd608ecaedaa19, type: 2}
+    - {fileID: 11400000, guid: b8a89f91b8fd4494481807743f520a5d, type: 2}
+    - {fileID: 11400000, guid: 5003f91c0afe948438003f04a92ca964, type: 2}
     _contentScenePath: Assets/Scenes/WorldContent/World_DesertOasis.unity
   - _id: cloud_garden
     _displayName: Cloud Garden
     _previewImage: {fileID: 21300000, guid: 4139f4c3b9bac4b4681614f2e9477ff3, type: 3}
-    _minimumClientContentVersion: 2
-    _requirements: []
+    _minimumClientContentVersion: 3
+    _requirements:
+    - {fileID: 11400000, guid: 9a77d20bf8d8c8348a789ca6d9f89f10, type: 2}
+    - {fileID: 11400000, guid: 262b53a598e75ed45baba3ecb61c807c, type: 2}
+    - {fileID: 11400000, guid: f66a2b18b7e32b94dbcc1b8047f9acce, type: 2}
+    - {fileID: 11400000, guid: 86d5e224315acca49b02ba687ec4f6c8, type: 2}
+    - {fileID: 11400000, guid: 10e5ee98e31930a4eafe64f9a8d6ff28, type: 2}
+    - {fileID: 11400000, guid: 5b5de7a134458c747bcab11af185af28, type: 2}
     _contentScenePath: Assets/Scenes/WorldContent/World_CloudGarden.unity
   - _id: little_harbor
     _displayName: Little Harbor
     _previewImage: {fileID: 21300000, guid: f5d1215db65d90f498da2581f2d9cb7d, type: 3}
-    _minimumClientContentVersion: 2
-    _requirements: []
+    _minimumClientContentVersion: 3
+    _requirements:
+    - {fileID: 11400000, guid: 3eb2031eff20b2d46b978f49141dd0f7, type: 2}
+    - {fileID: 11400000, guid: 373193357f148ff4a93f8a870850aaf6, type: 2}
+    - {fileID: 11400000, guid: 6903ea4c5794acc47a23b8d672d2ee7c, type: 2}
+    - {fileID: 11400000, guid: 8d32ea66874b1bc4d80443f9f52316a4, type: 2}
+    - {fileID: 11400000, guid: 132b3928d66712d499ac082997991fe6, type: 2}
+    - {fileID: 11400000, guid: e8127edd73ad2d44db5b572e407d1684, type: 2}
+    - {fileID: 11400000, guid: 75d8fe8dea2d43d4483e28bf108749ab, type: 2}
     _contentScenePath: Assets/Scenes/WorldContent/World_LittleHarbor.unity
   - _id: candy_grove
     _displayName: Candy Grove
     _previewImage: {fileID: 21300000, guid: d90e3aaa5b610554394baebfbb1d570b, type: 3}
-    _minimumClientContentVersion: 2
-    _requirements: []
+    _minimumClientContentVersion: 3
+    _requirements:
+    - {fileID: 11400000, guid: fce0644a9e804c24b9c942cd032febcf, type: 2}
+    - {fileID: 11400000, guid: e3a36ce248d0d5f418d8d4312bd461ee, type: 2}
+    - {fileID: 11400000, guid: da12b32df5989d24b82116bffdf949ab, type: 2}
+    - {fileID: 11400000, guid: 1fe077bb5d4fad448ac264e7eb9ec7ca, type: 2}
+    - {fileID: 11400000, guid: 1a23e44d25312634ea45e226e8758c92, type: 2}
+    - {fileID: 11400000, guid: f5b6cc6eeb5b30b42a4daa905a4956a9, type: 2}
+    - {fileID: 11400000, guid: 2c697dd91c34a9a41a646f34142b17f3, type: 2}
     _contentScenePath: Assets/Scenes/WorldContent/World_CandyGrove.unity
   - _id: toy_arena
     _displayName: Toy Arena
     _previewImage: {fileID: 21300000, guid: 8006897c99901d4468e23290f05cf472, type: 3}
-    _minimumClientContentVersion: 2
-    _requirements: []
+    _minimumClientContentVersion: 3
+    _requirements:
+    - {fileID: 11400000, guid: 1b4e0bb8edec7744d9b94155193908e6, type: 2}
+    - {fileID: 11400000, guid: 6ded67f1ae7519149910e09f360fe834, type: 2}
+    - {fileID: 11400000, guid: 6ec311698ddcc014081f4e21da9d52eb, type: 2}
+    - {fileID: 11400000, guid: 82a3a2dba7b3fbd4cbb526a86d2a0491, type: 2}
+    - {fileID: 11400000, guid: 07e85c4d029dac7488f11810cfb1eeff, type: 2}
+    - {fileID: 11400000, guid: 88233e9f94929664fbd5e58c8d06baff, type: 2}
+    - {fileID: 11400000, guid: 964ab1e2f738df746bc381b5bd973f48, type: 2}
+    - {fileID: 11400000, guid: 3a2f02253a0fb604a9a584608e2d0cee, type: 2}
+    - {fileID: 11400000, guid: aed58367cda4594418dd4a291d4a28df, type: 2}
     _contentScenePath: Assets/Scenes/WorldContent/World_ToyArena.unity

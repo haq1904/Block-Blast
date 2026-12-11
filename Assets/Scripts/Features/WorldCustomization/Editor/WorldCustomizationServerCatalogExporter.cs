@@ -28,7 +28,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
                 return;
             }
 
-            if (!Export(catalogSO, DefaultContentPath, DefaultRolloutPath, 1, out string error))
+            if (!Export(catalogSO, DefaultContentPath, DefaultRolloutPath, catalogSO.ClientContentVersion, out string error, activateAllWorlds: true))
             {
                 Debug.LogError($"[WorldCustomizationServerCatalogExporter] Export failed: {error}");
                 return;
@@ -42,7 +42,8 @@ namespace BlockBlast.Features.WorldCustomization.Editor
             string contentPath,
             string rolloutPath,
             int serverCatalogVersion,
-            out string error)
+            out string error,
+            bool activateAllWorlds = true)
         {
             if (catalogSO == null)
             {
@@ -55,7 +56,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
                 return false;
             }
 
-            var (contentJson, finalContentExport, rolloutExport) = BuildExports(catalogSO, serverCatalogVersion);
+            var (contentJson, finalContentExport, rolloutExport) = BuildExports(catalogSO, serverCatalogVersion, activateAllWorlds);
 
             if (!WorldCustomizationServerCatalogValidator.ValidateExport(catalogSO, finalContentExport, rolloutExport, out error))
             {
@@ -81,7 +82,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
         }
 
         public static (string contentJson, WorldCustomizationFinalContentExport finalExport, WorldCustomizationRolloutExportDto rolloutExport)
-            BuildExports(WorldCatalogSO catalogSO, int serverCatalogVersion = 1)
+            BuildExports(WorldCatalogSO catalogSO, int serverCatalogVersion = 1, bool activateAllWorlds = true)
         {
             var payload = new WorldCustomizationContentExportPayload
             {
@@ -142,7 +143,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
             for (int i = 0; i < payload.Worlds.Count; i++)
             {
                 string worldId = payload.Worlds[i].WorldId;
-                bool isActive = string.Equals(worldId, catalogSO.DefaultWorldId, StringComparison.OrdinalIgnoreCase);
+                bool isActive = activateAllWorlds || string.Equals(worldId, catalogSO.DefaultWorldId, StringComparison.OrdinalIgnoreCase);
                 rolloutWorlds.Add(new WorldRolloutExportItemDto
                 {
                     WorldId = worldId,
