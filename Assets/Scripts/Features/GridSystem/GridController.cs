@@ -17,6 +17,7 @@ public class GridController : MonoBehaviour, IGridService
     public event Action<List<CellPlacementData>> OnBoardInitialized;
     public event Action<Vector2Int> OnCellReleased;
     public event Action<bool> OnStressStateChanged;
+    public event Action OnClearVisualsCompleted;
 
     [Header("Stress Configuration")]
     [Range(0f, 1f)]
@@ -25,8 +26,10 @@ public class GridController : MonoBehaviour, IGridService
     [SerializeField] private float _stressExitRatio = 0.65f;
 
     private bool _isInStress;
+    private bool _hasActiveClearVisuals;
 
     public bool IsInStress => _isInStress;
+    public bool HasActiveClearVisuals => _hasActiveClearVisuals;
     public float StressEnterRatio => _stressEnterRatio;
     public float StressExitRatio => _stressExitRatio;
 
@@ -163,6 +166,13 @@ public class GridController : MonoBehaviour, IGridService
         }
     }
 
+    public void NotifyClearVisualsCompleted()
+    {
+        if (!_hasActiveClearVisuals) return;
+        _hasActiveClearVisuals = false;
+        OnClearVisualsCompleted?.Invoke();
+    }
+
     public void RequestPreview(List<CellPlacementData> cells)
     {
         bool isValid = CanPlaceBlocks(cells);
@@ -245,6 +255,7 @@ public class GridController : MonoBehaviour, IGridService
             }
 
             List<Vector3> comboVFXPositions = GetComboVFXPositions(clearedRows, clearedCols);
+            _hasActiveClearVisuals = OnLinesCleared != null;
             OnLinesCleared?.Invoke(clearedRows, clearedCols, comboVFXPositions);
         }
 

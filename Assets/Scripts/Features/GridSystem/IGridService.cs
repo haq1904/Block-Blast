@@ -33,6 +33,7 @@ public interface IGridService
     int OccupiedCellCount { get; }
     float OccupancyRatio { get; }
     bool IsInStress => false;
+    bool HasActiveClearVisuals => false;
 
     // --- EVENTS (View listeners) ---
     event Action<bool, List<CellPlacementData>> OnPreviewStateChanged;
@@ -43,6 +44,7 @@ public interface IGridService
     event Action<List<CellPlacementData>> OnBoardInitialized { add { } remove { } }
     event Action<Vector2Int> OnCellReleased { add { } remove { } }
     event Action<bool> OnStressStateChanged { add { } remove { } }
+    event Action OnClearVisualsCompleted { add { } remove { } }
 
     // --- COMMANDS (Invoked by Block/Input) ---
     Vector2Int GetGridPositionFromWorld(Vector3 worldPos);
@@ -55,6 +57,7 @@ public interface IGridService
     bool IsCellClearing(int col, int row) => false;
     void ReleaseClearingCell(Vector2Int gridPos) { }
     void ReleaseAllClearingCells() { }
+    void NotifyClearVisualsCompleted() { }
     void RequestPreview(List<CellPlacementData> cells);
     void RequestPreview(List<Vector2Int> gridPositions);
     void PlaceBlocks(List<CellPlacementData> cells);

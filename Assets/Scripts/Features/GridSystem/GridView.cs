@@ -47,6 +47,7 @@ public class GridView : MonoBehaviour
     [SerializeField] private float lineClearDelay = 0.20f;
 
     private Tween lineClearDelayTween;
+    private readonly GridClearPresentationTracker clearTracker = new GridClearPresentationTracker();
 
     private void Start()
     {
@@ -57,6 +58,7 @@ public class GridView : MonoBehaviour
         ServiceLocator.TryGet<ISoundFXService>(out soundService);
         idleAnimator = GetComponent<GridIdleAnimator>() ?? gameObject.AddComponent<GridIdleAnimator>();
         idleAnimator.Initialize(gridService, blockService);
+        clearTracker.AllClearVisualsCompleted += HandleAllClearVisualsCompleted;
 
         if (gridService != null)
         {
@@ -93,8 +95,11 @@ public class GridView : MonoBehaviour
             gridService.OnPreviewLinesToClear -= HandlePreviewLinesToClear;
             gridService.OnBoardInitialized -= HandleBoardInitialized;
         }
+        clearTracker.AllClearVisualsCompleted -= HandleAllClearVisualsCompleted;
         CleanupTransientVisuals();
     }
+
+    private void HandleAllClearVisualsCompleted() => gridService?.NotifyClearVisualsCompleted();
 
     private void HandlePreview(bool isValid, List<CellPlacementData> positions)
     {
@@ -383,10 +388,12 @@ public class GridView : MonoBehaviour
 
         if (lineClearDelay > 0f)
         {
+            clearTracker.BeginDelay();
             lineClearDelayTween = DOVirtual.DelayedCall(lineClearDelay, () =>
             {
                 ExecuteLinesCleared(cachedRows, cachedCols, cachedCombos);
                 lineClearDelayTween = null;
+                clearTracker.EndDelay();
             }).SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
         else
@@ -397,6 +404,7 @@ public class GridView : MonoBehaviour
 
     private void ExecuteLinesCleared(List<int> rows, List<int> cols, List<Vector3> comboPositions)
     {
+        clearTracker.BeginWaveDispatch();
         int totalLines = (rows?.Count ?? 0) + (cols?.Count ?? 0);
         OnLineClearPresentationStarted?.Invoke(totalLines, ResolveClearFeedbackOrigin(comboPositions));
 
@@ -439,6 +447,7 @@ public class GridView : MonoBehaviour
         {
             soundService.PlaySound(theme.clearSound);
         }
+        clearTracker.EndWaveDispatch();
     }
 
     private void PlayClearedLine(List<ClearCellItem> lineCells, ResolvedClearFeedback feedback)
@@ -451,7 +460,9 @@ public class GridView : MonoBehaviour
             poolService: poolService,
             onCellGameplayReleased: ReleaseCellForPlacement,
             onCellVisualCompleted: CompleteCellVisual,
-            viewCamera: mainCamera);
+            viewCamera: mainCamera,
+            onSweeperStarted: clearTracker.RegisterSweeper,
+            onSweeperCompleted: clearTracker.CompleteSweeper);
     }
 
     private void TryQueueCellItem(int col, int row, int indexInLine, int totalInLine, List<ClearCellItem> list, ClearAnimationSO clearAnimation)
@@ -491,6 +502,7 @@ public class GridView : MonoBehaviour
                 canonicalRotation = originalRot,
                 clearAnimation = clearAnimation
             });
+            clearTracker.RegisterCell();
         }
 
         list.Add(new ClearCellItem
@@ -517,6 +529,7 @@ public class GridView : MonoBehaviour
             if (activeClearingBlocks[i].gridPos == gridPos)
             {
                 activeClearingBlocks.RemoveAt(i);
+                clearTracker.CompleteCell();
                 break;
             }
         }
@@ -548,6 +561,7 @@ public class GridView : MonoBehaviour
             }
         }
         activeClearingBlocks.Clear();
+        clearTracker.ClearActiveVisuals();
         gridService?.ReleaseAllClearingCells();
     }
 

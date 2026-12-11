@@ -52,7 +52,9 @@ public abstract class ClearStaggerSO : ScriptableObject
         IPoolService poolService,
         Action<Vector2Int> onCellGameplayReleased,
         Action<Vector2Int> onCellVisualCompleted = null,
-        Camera viewCamera = null)
+        Camera viewCamera = null,
+        Action onSweeperStarted = null,
+        Action onSweeperCompleted = null)
     {
         if (lineCells == null || lineCells.Count == 0) return;
 
@@ -140,7 +142,18 @@ public abstract class ClearStaggerSO : ScriptableObject
             timeline.visualExitPosition = sweeperData.ResolveVisualExitPosition(timeline);
             resolvedExit = timeline.visualExitPosition;
 
-            sweeperData.Play(timeline, poolService);
+            Sequence sweeperSeq = sweeperData.Play(timeline, poolService);
+            if (sweeperSeq != null && sweeperSeq.IsActive())
+            {
+                bool sweeperCompletedOnce = false;
+                onSweeperStarted?.Invoke();
+                sweeperSeq.OnKill(() =>
+                {
+                    if (sweeperCompletedOnce) return;
+                    sweeperCompletedOnce = true;
+                    onSweeperCompleted?.Invoke();
+                });
+            }
         }
 
         for (int i = 0; i < count; i++)
