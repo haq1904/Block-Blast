@@ -91,6 +91,10 @@ namespace BlockBlast.Features.WorldCustomization.Test
             _visualManager.PlayStressStateChanged(stress);
             Assert.AreEqual(1, _reactor.StressCallCount);
 
+            var themeChanged = new WorldThemeChangedContext("wood_crate", "pet_animals", 1, 0.65f);
+            _visualManager.PlayThemeChanged(themeChanged);
+            Assert.AreEqual(1, _reactor.ThemeChangedCallCount);
+
             _visualManager.PlayGameOver();
             Assert.AreEqual(1, _reactor.GameOverCallCount);
 
@@ -122,6 +126,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
             public int TableClearCallCount { get; private set; }
             public int ComboCallCount { get; private set; }
             public int StressCallCount { get; private set; }
+            public int ThemeChangedCallCount { get; private set; }
             public int GameOverCallCount { get; private set; }
             public int ResetCallCount { get; private set; }
 
@@ -129,6 +134,7 @@ namespace BlockBlast.Features.WorldCustomization.Test
             public void PlayTableClear(in WorldTableClearContext context) => TableClearCallCount++;
             public void PlayComboChanged(in WorldComboContext context) => ComboCallCount++;
             public void PlayStressStateChanged(in WorldStressContext context) => StressCallCount++;
+            public void PlayThemeChanged(in WorldThemeChangedContext context) => ThemeChangedCallCount++;
             public void PlayGameOver() => GameOverCallCount++;
             public void ResetPresentation() => ResetCallCount++;
         }

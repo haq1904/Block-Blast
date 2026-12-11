@@ -80,6 +80,7 @@ public class BlockView : MonoBehaviour
     private Tween liftScaleTween;
     private Tween placeTween;
     private Sequence spawnEntranceSequence;
+    private Sequence themeReskinSequence;
     private bool isLifting;
     private bool isPlacing;
 
@@ -98,6 +99,8 @@ public class BlockView : MonoBehaviour
             blockController.OnDragPositionUpdated += HandleDragPositionUpdated;
             blockController.OnBlockReset += HandleBlockReset;
             blockController.OnSpawnEntranceRequested += HandleSpawnEntranceRequested;
+            blockController.OnCellsRebuilt += RebuildCellsOnly;
+            blockController.OnThemeReskinRequested += HandleThemeReskinRequested;
         }
     }
 
@@ -144,6 +147,8 @@ public class BlockView : MonoBehaviour
             blockController.OnDragPositionUpdated -= HandleDragPositionUpdated;
             blockController.OnBlockReset -= HandleBlockReset;
             blockController.OnSpawnEntranceRequested -= HandleSpawnEntranceRequested;
+            blockController.OnCellsRebuilt -= RebuildCellsOnly;
+            blockController.OnThemeReskinRequested -= HandleThemeReskinRequested;
         }
 
         foreach (var cell in activeCells)
@@ -438,14 +443,46 @@ public class BlockView : MonoBehaviour
         });
     }
 
+    private void HandleThemeReskinRequested(
+        ThemeTransitionSO transition,
+        TrayThemeTransitionAnimationSO animation,
+        int orderIndex,
+        Vector3 trayPos,
+        Action onSwapVisuals,
+        Action onComplete)
+    {
+        KillSpawnEntrance();
+        KillLiftAndPlaceTweens();
+        KillTiltTweens();
+
+        Vector3 canonicalScale = new Vector3(0.75f, 0.75f, 0.75f);
+        themeReskinSequence = transition.PlayTrayReskinSequence(
+            animation,
+            transform,
+            orderIndex,
+            trayPos,
+            canonicalScale,
+            onSwapVisuals,
+            () =>
+            {
+                themeReskinSequence = null;
+                onComplete?.Invoke();
+            });
+    }
+
     private void KillSpawnEntrance()
     {
         if (spawnEntranceSequence != null && spawnEntranceSequence.IsActive())
         {
             spawnEntranceSequence.Kill();
         }
-
         spawnEntranceSequence = null;
+
+        if (themeReskinSequence != null && themeReskinSequence.IsActive())
+        {
+            themeReskinSequence.Kill();
+        }
+        themeReskinSequence = null;
     }
 
     private static int GetSpawnEntranceOrder(int slotIndex)
@@ -491,7 +528,20 @@ public class BlockView : MonoBehaviour
         if (blockService == null) ServiceLocator.TryGet<IBlockService>(out blockService);
 
         ClearShape();
+        SpawnShapeCells(offsets, center, variantIds, rotationsY);
+    }
 
+    private void RebuildCellsOnly(List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
+    {
+        if (poolService == null) ServiceLocator.TryGet<IPoolService>(out poolService);
+        if (blockService == null) ServiceLocator.TryGet<IBlockService>(out blockService);
+
+        ReturnActiveCellsToPool();
+        SpawnShapeCells(offsets, center, variantIds, rotationsY);
+    }
+
+    private void SpawnShapeCells(List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
+    {
         if (offsets == null) return;
 
         for (int i = 0; i < offsets.Count; i++)
@@ -526,7 +576,11 @@ public class BlockView : MonoBehaviour
         isDragging = false;
         isSettling = false;
         targetRotation = Quaternion.identity;
+        ReturnActiveCellsToPool();
+    }
 
+    private void ReturnActiveCellsToPool()
+    {
         if (poolService == null) return;
 
         foreach (var cell in activeCells)

@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5575e841881b75a419c2a4c28cb0655f, type: 3}
+  m_Name: Anim_JumpSpinY
+  m_EditorClassIdentifier: BlockBlast.Feature::JumpSpinYThemeAnimationSO
+  anticipationDuration: 0.07
+  anticipationScaleMultiplier: {x: 1.1, y: 0.84, z: 1.1}
+  jumpHeight: 1.35
+  riseDuration: 0.24
+  fallDuration: 0.24
+  landingSettleDuration: 0.12
+  landingSquashMultiplier: {x: 1.08, y: 0.9, z: 1.08}
+  fullSpinTurns: 2
+  spinEase: 12
+  swapNormalizedFlightTime: 0.28

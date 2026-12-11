@@ -343,6 +343,10 @@ namespace BlockBlast.Features.WorldCustomization
             BindGridService(grid);
             BindScoreService(score);
             BindSpawnService(spawn);
+            if (ServiceLocator.TryGet<IThemeRotationService>(out var themeRotation) && themeRotation != null)
+            {
+                BindThemeRotationService(themeRotation);
+            }
 
             SynchronizeActiveWorldVisuals();
 
@@ -379,6 +383,12 @@ namespace BlockBlast.Features.WorldCustomization
         {
             EnsureRouterInitialized();
             _gameplayVisualRouter.BindSpawnService(spawn);
+        }
+
+        public void BindThemeRotationService(IThemeRotationService themeRotation)
+        {
+            EnsureRouterInitialized();
+            _gameplayVisualRouter.BindThemeRotationService(themeRotation);
         }
 
         public void UnbindGameplayServices()

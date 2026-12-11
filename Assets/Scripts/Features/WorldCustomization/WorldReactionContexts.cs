@@ -80,4 +80,24 @@ namespace BlockBlast.Features.WorldCustomization
             GainedPoints = gainedPoints;
         }
     }
+
+    public readonly struct WorldThemeChangedContext
+    {
+        public string PreviousThemeId { get; }
+        public string NewThemeId { get; }
+        public int RotationCount { get; }
+        public float TransitionDuration { get; }
+
+        public WorldThemeChangedContext(
+            string previousThemeId,
+            string newThemeId,
+            int rotationCount,
+            float transitionDuration)
+        {
+            PreviousThemeId = previousThemeId ?? string.Empty;
+            NewThemeId = newThemeId ?? string.Empty;
+            RotationCount = rotationCount;
+            TransitionDuration = transitionDuration;
+        }
+    }
 }

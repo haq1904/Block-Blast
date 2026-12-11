@@ -129,6 +129,34 @@ namespace BlockBlast.Features.WorldCustomization.Test
             router.UnbindAll();
         }
 
+        [Test]
+        public void OnThemeRotated_ForwardsWorldThemeChangedContext()
+        {
+            var themeService = new FakeThemeRotationService();
+            _router.BindThemeRotationService(themeService);
+
+            themeService.TriggerThemeRotated("wood_crate", "pet_animals", 2, 0.72f);
+
+            Assert.AreEqual(1, _visualManager.ThemeChangedCalls);
+            Assert.AreEqual("wood_crate", _visualManager.LastThemeChangedContext.PreviousThemeId);
+            Assert.AreEqual("pet_animals", _visualManager.LastThemeChangedContext.NewThemeId);
+            Assert.AreEqual(2, _visualManager.LastThemeChangedContext.RotationCount);
+            Assert.AreEqual(0.72f, _visualManager.LastThemeChangedContext.TransitionDuration, 0.001f);
+        }
+
+        private sealed class FakeThemeRotationService : IThemeRotationService
+        {
+            public bool IsRotationPending => false;
+            public int RotationCount { get; private set; }
+            public event System.Action<ThemeRotatedEvent> OnThemeRotated;
+
+            public void TriggerThemeRotated(string prevId, string newId, int count, float duration)
+            {
+                RotationCount = count;
+                OnThemeRotated?.Invoke(new ThemeRotatedEvent(prevId, newId, count, duration));
+            }
+        }
+
         private sealed class FakeVisualManager : IWorldVisualManager
         {
             public int ScoreChangedCalls { get; private set; }
@@ -139,6 +167,8 @@ namespace BlockBlast.Features.WorldCustomization.Test
             public WorldLineClearContext LastLineClearContext { get; private set; }
             public int TableClearCalls { get; private set; }
             public WorldTableClearContext LastTableClearContext { get; private set; }
+            public int ThemeChangedCalls { get; private set; }
+            public WorldThemeChangedContext LastThemeChangedContext { get; private set; }
             public int GameOverCalls { get; private set; }
 
             public bool IsReadyFor(WorldContentPresentation presentation) => true;
@@ -165,6 +195,11 @@ namespace BlockBlast.Features.WorldCustomization.Test
                 LastComboContext = context;
             }
             public void PlayStressStateChanged(in WorldStressContext context) { }
+            public void PlayThemeChanged(in WorldThemeChangedContext context)
+            {
+                ThemeChangedCalls++;
+                LastThemeChangedContext = context;
+            }
             public void PlayGameOver() => GameOverCalls++;
             public void ResetPresentation() { }
         }

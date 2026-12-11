@@ -28,4 +28,14 @@ public interface IBlockService
         dragWorldPos = default;
         return false;
     }
+
+    bool IsInteractionLocked => false;
+    void AcquireInteractionLock() { }
+    void ReleaseInteractionLock() { }
+    void ReskinActiveBlocks(BlockModel[] updatedBatch, ThemeTransitionSO transition, Action onCompleted = null) => onCompleted?.Invoke();
+    void SpawnBatchWithThemeTransition(BlockModel[] batch, Vector3[] trayPositions, ThemeTransitionSO transition, Action onCompleted = null)
+    {
+        SpawnBatch(batch, trayPositions);
+        onCompleted?.Invoke();
+    }
 }

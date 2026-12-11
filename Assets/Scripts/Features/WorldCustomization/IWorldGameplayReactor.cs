@@ -7,6 +7,7 @@ namespace BlockBlast.Features.WorldCustomization
         void PlayComboChanged(in WorldComboContext context);
         void PlayGameOver();
         void PlayStressStateChanged(in WorldStressContext context);
+        void PlayThemeChanged(in WorldThemeChangedContext context) { }
         void ResetPresentation();
     }
 }

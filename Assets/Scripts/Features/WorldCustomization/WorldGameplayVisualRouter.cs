@@ -16,12 +16,14 @@ namespace BlockBlast.Features.WorldCustomization
         private IGridService _boundGrid;
         private IScoreService _boundScore;
         private ISpawnService _boundSpawn;
+        private IThemeRotationService _boundThemeRotation;
 
         private bool _hasTriggeredGameOverForCurrentRun;
 
         public IGridService BoundGrid => _boundGrid;
         public IScoreService BoundScore => _boundScore;
         public ISpawnService BoundSpawn => _boundSpawn;
+        public IThemeRotationService BoundThemeRotation => _boundThemeRotation;
 
         public WorldGameplayVisualRouter(Func<IWorldVisualManager> activeVisualManagerProvider)
         {
@@ -72,11 +74,24 @@ namespace BlockBlast.Features.WorldCustomization
             }
         }
 
+        public void BindThemeRotationService(IThemeRotationService themeRotation)
+        {
+            if (ReferenceEquals(_boundThemeRotation, themeRotation)) return;
+            UnbindThemeRotationService();
+
+            _boundThemeRotation = themeRotation;
+            if (_boundThemeRotation != null)
+            {
+                _boundThemeRotation.OnThemeRotated += HandleThemeRotated;
+            }
+        }
+
         public void UnbindAll()
         {
             UnbindGridService();
             UnbindScoreService();
             UnbindSpawnService();
+            UnbindThemeRotationService();
         }
 
         public void UnbindGridService()
@@ -107,6 +122,15 @@ namespace BlockBlast.Features.WorldCustomization
                 _boundSpawn.OnNoMovesLeft -= HandleGameOver;
                 _boundSpawn.OnBatchSpawned -= HandleBatchSpawned;
                 _boundSpawn = null;
+            }
+        }
+
+        public void UnbindThemeRotationService()
+        {
+            if (_boundThemeRotation != null)
+            {
+                _boundThemeRotation.OnThemeRotated -= HandleThemeRotated;
+                _boundThemeRotation = null;
             }
         }
 
@@ -164,6 +188,16 @@ namespace BlockBlast.Features.WorldCustomization
             if (_hasTriggeredGameOverForCurrentRun) return;
             _hasTriggeredGameOverForCurrentRun = true;
             ActiveVisualManager?.PlayGameOver();
+        }
+
+        private void HandleThemeRotated(ThemeRotatedEvent evt)
+        {
+            var context = new WorldThemeChangedContext(
+                evt.PreviousThemeId,
+                evt.NewThemeId,
+                evt.RotationCount,
+                evt.TransitionDuration);
+            ActiveVisualManager?.PlayThemeChanged(context);
         }
     }
 }

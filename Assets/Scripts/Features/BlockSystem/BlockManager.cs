@@ -20,6 +20,9 @@ public class BlockManager : MonoBehaviour, IBlockService
     private int activePointerId = -1;
     private bool hasCurrentDragWorldPos;
     private Vector3 currentDragWorldPos;
+    private int interactionLockCount;
+
+    public bool IsInteractionLocked => interactionLockCount > 0;
 
     public bool HasActiveBlocks =>
         activeBlocks[0] != null || activeBlocks[1] != null || activeBlocks[2] != null;
@@ -29,7 +32,7 @@ public class BlockManager : MonoBehaviour, IBlockService
 
     public bool TryAcquireDragLock(BlockController requester, int pointerId)
     {
-        if (requester == null) return false;
+        if (requester == null || IsInteractionLocked) return false;
 
         // Grant lock if no block is currently dragging
         if (currentDraggingBlock == null)
@@ -77,6 +80,98 @@ public class BlockManager : MonoBehaviour, IBlockService
 
         dragWorldPos = Vector3.zero;
         return false;
+    }
+
+    public void AcquireInteractionLock()
+    {
+        interactionLockCount++;
+    }
+
+    public void ReleaseInteractionLock()
+    {
+        if (interactionLockCount > 0)
+        {
+            interactionLockCount--;
+        }
+    }
+
+    public void ReskinActiveBlocks(BlockModel[] updatedBatch, ThemeTransitionSO transition, Action onCompleted = null)
+    {
+        if (updatedBatch == null)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        int activeCount = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (activeBlocks[i] != null && i < updatedBatch.Length && updatedBatch[i] != null)
+            {
+                activeCount++;
+            }
+        }
+
+        if (activeCount == 0)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        TrayThemeTransitionAnimationSO chosenAnim = transition != null ? transition.ResolveAnimation() : null;
+        int remaining = activeCount;
+        int orderIndex = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (activeBlocks[i] != null && i < updatedBatch.Length && updatedBatch[i] != null)
+            {
+                activeBlocks[i].ApplyThemeReskin(updatedBatch[i], transition, chosenAnim, orderIndex++, () =>
+                {
+                    if (--remaining <= 0)
+                    {
+                        onCompleted?.Invoke();
+                    }
+                });
+            }
+        }
+    }
+
+    public void SpawnBatchWithThemeTransition(BlockModel[] batch, Vector3[] trayPositions, ThemeTransitionSO transition, Action onCompleted = null)
+    {
+        if (batch == null || trayPositions == null || blockPrefab == null)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        if (poolService == null) poolService = ServiceLocator.Get<IPoolService>();
+        DespawnAll();
+
+        int spawnedCount = 0;
+        for (int i = 0; i < 3; i++)
+        {
+            if (i < batch.Length && batch[i] != null && i < trayPositions.Length)
+            {
+                BlockController block = poolService != null
+                    ? poolService.SpawnObject(blockPrefab, trayPositions[i], Quaternion.identity)
+                    : Instantiate(blockPrefab, trayPositions[i], Quaternion.identity, transform);
+
+                if (block != null)
+                {
+                    block.Setup(batch[i], trayPositions[i], i, playSpawnEntrance: false);
+                    activeBlocks[i] = block;
+                    spawnedCount++;
+                }
+            }
+        }
+
+        if (spawnedCount == 0)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        ReskinActiveBlocks(batch, transition, onCompleted);
     }
 
     private void Awake()

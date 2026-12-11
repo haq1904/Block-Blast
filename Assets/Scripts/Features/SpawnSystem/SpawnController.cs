@@ -10,6 +10,7 @@ public class SpawnController : MonoBehaviour, ISpawnService
     private SpawnModel model = new SpawnModel();
     private IGridService cachedGridService;
     private bool pendingLegacyRestart;
+    private bool hasDeferredThemeSpawn;
 
     public SpawnModel Model => model;
 
@@ -187,19 +188,25 @@ public class SpawnController : MonoBehaviour, ISpawnService
     {
         model.MarkSlotEmpty(slotIndex);
 
-        if (pendingLegacyRestart)
-        {
-            pendingLegacyRestart = false;
-            model.SetGenerationMode(OpeningGenerationMode.LegacyScenarioChain);
-            model.ResetScenario();
-            int currentScore = ServiceLocator.Get<IScoreService>()?.CurrentScore ?? 0;
-            SpawnBatch(currentScore);
-            return;
-        }
+        bool isThemeRotationPending = ServiceLocator.TryGet<IThemeRotationService>(out var themeService) &&
+                                      themeService != null &&
+                                      themeService.IsRotationPending;
 
-        // If tray is completely empty, spawn a new batch with current score
-        if (model.IsTrayEmpty())
+        if (pendingLegacyRestart || model.IsTrayEmpty())
         {
+            if (isThemeRotationPending)
+            {
+                hasDeferredThemeSpawn = true;
+                return;
+            }
+
+            if (pendingLegacyRestart)
+            {
+                pendingLegacyRestart = false;
+                model.SetGenerationMode(OpeningGenerationMode.LegacyScenarioChain);
+                model.ResetScenario();
+            }
+
             int currentScore = ServiceLocator.Get<IScoreService>()?.CurrentScore ?? 0;
             SpawnBatch(currentScore);
         }
@@ -207,6 +214,62 @@ public class SpawnController : MonoBehaviour, ISpawnService
         {
             // Check if remaining tray blocks can still be placed
             CheckGameOver();
+        }
+    }
+
+    public void ApplyNewThemeToTray(BlockTypeSO newTheme, ThemeTransitionSO transition, Action onCompleted = null)
+    {
+        if (newTheme == null)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        ServiceLocator.TryGet<IBlockService>(out var blockService);
+
+        if (hasDeferredThemeSpawn)
+        {
+            hasDeferredThemeSpawn = false;
+            if (pendingLegacyRestart)
+            {
+                pendingLegacyRestart = false;
+                model.SetGenerationMode(OpeningGenerationMode.LegacyScenarioChain);
+                model.ResetScenario();
+            }
+
+            int score = ServiceLocator.Get<IScoreService>()?.CurrentScore ?? 0;
+            ShapeDatabase db = config != null ? config.shapeDatabase : null;
+            IGridService gridService = cachedGridService ?? ServiceLocator.Get<IGridService>();
+
+            BlockModel[] newBatch = model.GenerationMode == OpeningGenerationMode.IntelligentOnly
+                ? BlockSpawnGenerator.GenerateIntelligentBatch(db, gridService, config, score)
+                : BlockSpawnGenerator.GenerateBatch(score, gridService, db, config, model);
+
+            BlockSpawnGenerator.AssignThemeVariants(newBatch, newTheme);
+            model.SetBatch(newBatch);
+
+            if (blockService != null)
+            {
+                blockService.SpawnBatchWithThemeTransition(model.CurrentBatch, model.TrayPositions, transition, onCompleted);
+            }
+            else
+            {
+                onCompleted?.Invoke();
+            }
+
+            OnBatchSpawned?.Invoke(model.CurrentBatch, model.TrayPositions);
+            CheckGameOver();
+            return;
+        }
+
+        BlockSpawnGenerator.AssignThemeVariants(model.CurrentBatch, newTheme);
+        if (blockService != null)
+        {
+            blockService.ReskinActiveBlocks(model.CurrentBatch, transition, onCompleted);
+        }
+        else
+        {
+            onCompleted?.Invoke();
         }
     }
 

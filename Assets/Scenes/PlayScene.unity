@@ -3227,6 +3227,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1007710620}
   - component: {fileID: 1007710621}
+  - component: {fileID: 1007710622}
   m_Layer: 0
   m_Name: GameplaySystems
   m_TagString: Untagged
@@ -3268,6 +3269,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 31c98c0b6d0902d4ba6da332f6537cc7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Ads.PlayAdsLifecycleController
+--- !u!114 &1007710622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1007710619}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27a2eb7d818c17a4b992619e91e763a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::ThemeRotationController
+  _profile: {fileID: 11400000, guid: 2f06704a96b24b3448882cbdbbb30135, type: 2}
 --- !u!1 &1012054216
 GameObject:
   m_ObjectHideFlags: 0

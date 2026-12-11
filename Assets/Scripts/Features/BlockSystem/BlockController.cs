@@ -29,6 +29,8 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public event Action<bool> OnDragEnded;
     public event Action OnBlockReset;
     public event Action<int, Vector3, Action> OnSpawnEntranceRequested;
+    public event Action<List<(int x, int y)>, Vector2, int[], int[]> OnCellsRebuilt;
+    public event Action<ThemeTransitionSO, TrayThemeTransitionAnimationSO, int, Vector3, Action, Action> OnThemeReskinRequested;
 
     private Vector2 CenterOffset => model != null ? model.CenterOffset : Vector2.zero;
 
@@ -146,6 +148,40 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         handler.Invoke(slotIndex, trayPosition, EnableInteraction);
     }
 
+    public void ApplyThemeReskin(
+        BlockModel newModel,
+        ThemeTransitionSO transition,
+        TrayThemeTransitionAnimationSO animation,
+        int orderIndex,
+        Action onComplete)
+    {
+        if (newModel == null)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        model = newModel;
+        isInteractionEnabled = false;
+
+        Action swapVisuals = () => OnCellsRebuilt?.Invoke(model.ShapeOffsets, model.CenterOffset, model.VariantIds, model.RotationsY);
+        Action finishReskin = () =>
+        {
+            EnableInteraction();
+            onComplete?.Invoke();
+        };
+
+        var handler = OnThemeReskinRequested;
+        if (transition == null || handler == null)
+        {
+            swapVisuals();
+            finishReskin();
+            return;
+        }
+
+        handler.Invoke(transition, animation, orderIndex, trayPosition, swapVisuals, finishReskin);
+    }
+
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (!isInteractionEnabled)
@@ -154,7 +190,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
 
         IBlockService activeBlockService = ResolveBlockService();
-        if (activeBlockService != null && !activeBlockService.TryAcquireDragLock(this, eventData.pointerId))
+        if (activeBlockService != null && (activeBlockService.IsInteractionLocked || !activeBlockService.TryAcquireDragLock(this, eventData.pointerId)))
         {
             // Another block is already actively dragging -> reject this drag attempt
             return;

@@ -237,6 +237,15 @@ namespace BlockBlast.Features.WorldCustomization
             }
         }
 
+        public void PlayThemeChanged(in WorldThemeChangedContext context)
+        {
+            EnsureInitialized();
+            for (int i = 0; i < _cachedReactors.Count; i++)
+            {
+                _cachedReactors[i]?.PlayThemeChanged(context);
+            }
+        }
+
         public void PlayGameOver()
         {
             EnsureInitialized();

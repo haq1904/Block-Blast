@@ -12,4 +12,5 @@ public interface ISpawnService
     void SpawnBatch(int score);
     void MarkSlotEmpty(int slotIndex);
     bool TryReviveWithPlayableBatch();
+    void ApplyNewThemeToTray(BlockTypeSO newTheme, ThemeTransitionSO transition, Action onCompleted = null) => onCompleted?.Invoke();
 }
