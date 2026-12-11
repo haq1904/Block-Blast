@@ -106,6 +106,29 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(templateSo.FindProperty("_titleText").objectReferenceValue, "Template TitleText must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_progressText").objectReferenceValue, "Template ProgressText must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_fillBar").objectReferenceValue, "Template FillBar must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_completedBadge").objectReferenceValue, "Template CompletedBadge must be wired.");
+        }
+
+        [Test]
+        public void GameCenterPanel_DimmerTabsAndScrollViews_AreConfiguredCorrectly()
+        {
+            var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
+            Assert.IsNotNull(panel);
+
+            Assert.IsNotNull(panel.DimmerButton, "DimmerButton must be wired for outside-tap close.");
+            var dimmerImg = panel.DimmerButton.GetComponent<Image>();
+            Assert.IsNotNull(dimmerImg);
+            Assert.IsTrue(dimmerImg.raycastTarget, "DimmerButton must block background input.");
+            Assert.AreEqual(0f, dimmerImg.color.a, 0.01f, "DimmerButton must be transparent (alpha 0) per design.");
+
+            Assert.IsNotNull(panel.StatsTabButton, "StatsTabButton must be wired.");
+            Assert.IsNotNull(panel.AchievementsTabButton, "AchievementsTabButton must be wired.");
+            Assert.GreaterOrEqual(panel.StatsTabButton.GetComponent<RectTransform>().rect.height, 88f, "StatsTabButton height >= 88.");
+            Assert.GreaterOrEqual(panel.AchievementsTabButton.GetComponent<RectTransform>().rect.height, 88f, "AchievementsTabButton height >= 88.");
+
+            Assert.IsNotNull(panel.StatsScrollRect, "StatsScrollRect must be wired.");
+            Assert.IsNotNull(panel.AchievementsScrollRect, "AchievementsScrollRect must be wired.");
+            Assert.IsNotNull(panel.StatusText, "StatusText must be wired.");
         }
 
         private static T FindInScene<T>(Scene scene) where T : Component

@@ -24,18 +24,30 @@ namespace BlockBlast.Features.Lobby
             _fadeTween?.Kill();
             gameObject.SetActive(true);
 
-            _canvasGroup.interactable = true;
-            _canvasGroup.blocksRaycasts = true;
-
             if (duration <= 0f)
             {
                 _canvasGroup.alpha = 1f;
+                _canvasGroup.interactable = true;
+                _canvasGroup.blocksRaycasts = true;
                 return;
             }
 
+            _canvasGroup.alpha = 0f;
+            _canvasGroup.interactable = false;
+            _canvasGroup.blocksRaycasts = false;
+
             _fadeTween = _canvasGroup.DOFade(1f, duration)
+                .SetUpdate(true)
                 .SetTarget(gameObject)
-                .SetLink(gameObject, LinkBehaviour.KillOnDisable);
+                .SetLink(gameObject, LinkBehaviour.KillOnDisable)
+                .OnComplete(() =>
+                {
+                    if (_canvasGroup != null)
+                    {
+                        _canvasGroup.interactable = true;
+                        _canvasGroup.blocksRaycasts = true;
+                    }
+                });
         }
 
         public virtual void Hide(float duration = 0.2f)
@@ -54,9 +66,17 @@ namespace BlockBlast.Features.Lobby
             }
 
             _fadeTween = _canvasGroup.DOFade(0f, duration)
+                .SetUpdate(true)
                 .SetTarget(gameObject)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable)
-                .OnComplete(() => gameObject.SetActive(false));
+                .OnComplete(() =>
+                {
+                    if (_canvasGroup != null)
+                    {
+                        _canvasGroup.alpha = 0f;
+                    }
+                    gameObject.SetActive(false);
+                });
         }
 
         public virtual void SetImmediate(bool isVisible)

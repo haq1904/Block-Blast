@@ -68,6 +68,12 @@ namespace BlockBlast.Features.Lobby.GameCenter
         }
     }
 
+    public enum GameCenterTab
+    {
+        Stats = 0,
+        Achievements = 1
+    }
+
     /// <summary>
     /// Presentation view component for the Player Center panel in Lobby.
     /// Exposes navigation events, manages panel visibility lifecycle,
@@ -80,6 +86,21 @@ namespace BlockBlast.Features.Lobby.GameCenter
         [Header("Controls")]
         [Tooltip("Header back button to return to Lobby home.")]
         [SerializeField] private Button _backButton;
+
+        [Tooltip("Full-screen transparent dimmer button closing the panel on outside tap.")]
+        [SerializeField] private Button _dimmerButton;
+
+        [Header("Tabs & Scroll Views")]
+        [SerializeField] private Button _statsTabButton;
+        [SerializeField] private Button _achievementsTabButton;
+        [SerializeField] private Image _statsTabBackground;
+        [SerializeField] private Image _achievementsTabBackground;
+        [SerializeField] private Sprite _activeTabSprite;
+        [SerializeField] private Sprite _inactiveTabSprite;
+        [SerializeField] private GameObject _statsTabContent;
+        [SerializeField] private GameObject _achievementsTabContent;
+        [SerializeField] private ScrollRect _statsScrollRect;
+        [SerializeField] private ScrollRect _achievementsScrollRect;
 
         [Header("Overview Stats")]
         [SerializeField] private TMP_Text _bestScoreText;
@@ -118,9 +139,16 @@ namespace BlockBlast.Features.Lobby.GameCenter
         [SerializeField] private AchievementRowBinding[] _achievementRows;
 
         [Header("Status")]
+        [SerializeField] private GameObject _syncStatusBadgeRoot;
         [SerializeField] private TMP_Text _statusText;
 
+        private static readonly Color ActiveTabBgColor = Color.white;
+        private static readonly Color InactiveTabBgColor = new Color(0.94f, 0.88f, 0.79f, 1f);
+        private static readonly Color ActiveTabTextColor = Color.white;
+        private static readonly Color InactiveTabTextColor = new Color(0.35f, 0.18f, 0.10f, 1f);
+
         private bool _isOpened;
+        private GameCenterTab _activeTab = GameCenterTab.Stats;
         private readonly List<AchievementRowView> _spawnedAchievementRows = new List<AchievementRowView>();
 
         public event Action BackRequested;
@@ -145,6 +173,13 @@ namespace BlockBlast.Features.Lobby.GameCenter
             }
         }
 
+        public Button DimmerButton => _dimmerButton;
+        public Button StatsTabButton => _statsTabButton;
+        public Button AchievementsTabButton => _achievementsTabButton;
+        public ScrollRect StatsScrollRect => _statsScrollRect;
+        public ScrollRect AchievementsScrollRect => _achievementsScrollRect;
+        public GameObject SyncStatusBadgeRoot => _syncStatusBadgeRoot;
+        public GameCenterTab ActiveTab => _activeTab;
         public TMP_Text BestScoreText => _bestScoreText;
         public TMP_Text StatsRowText => _statsRowText;
         public TMP_Text TotalGamesText => _totalGamesText;
@@ -187,6 +222,7 @@ namespace BlockBlast.Features.Lobby.GameCenter
 
         public override void Show(float duration = 0.25f)
         {
+            SelectTab(GameCenterTab.Stats, resetScroll: true);
             base.Show(duration);
             if (!_isOpened)
             {
@@ -218,6 +254,51 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 _isOpened = false;
                 Closed?.Invoke();
             }
+        }
+
+        public void SelectTab(GameCenterTab tab, bool resetScroll = true)
+        {
+            _activeTab = tab;
+            bool isStats = tab == GameCenterTab.Stats;
+
+            if (_statsTabContent != null) _statsTabContent.SetActive(isStats);
+            if (_achievementsTabContent != null) _achievementsTabContent.SetActive(!isStats);
+
+            UpdateTabVisual(_statsTabButton, _statsTabBackground, isStats);
+            UpdateTabVisual(_achievementsTabButton, _achievementsTabBackground, !isStats);
+
+            if (resetScroll)
+            {
+                ResetScrollPositions();
+            }
+        }
+
+        private void UpdateTabVisual(Button tabButton, Image background, bool isSelected)
+        {
+            if (background != null)
+            {
+                if (_activeTabSprite != null && _inactiveTabSprite != null)
+                {
+                    background.sprite = isSelected ? _activeTabSprite : _inactiveTabSprite;
+                }
+
+                background.color = isSelected ? ActiveTabBgColor : InactiveTabBgColor;
+            }
+
+            if (tabButton != null)
+            {
+                var label = tabButton.GetComponentInChildren<TMP_Text>(true);
+                if (label != null)
+                {
+                    label.color = isSelected ? ActiveTabTextColor : InactiveTabTextColor;
+                }
+            }
+        }
+
+        public void ResetScrollPositions()
+        {
+            if (_statsScrollRect != null) _statsScrollRect.verticalNormalizedPosition = 1f;
+            if (_achievementsScrollRect != null) _achievementsScrollRect.verticalNormalizedPosition = 1f;
         }
 
         public void RequestBack()
@@ -308,12 +389,11 @@ namespace BlockBlast.Features.Lobby.GameCenter
             if (_avgScoreChipText != null) _avgScoreChipText.text = $"AVG: {data.AverageScoreText}";
             if (_thisWeekScoreText != null) _thisWeekScoreText.text = $"THIS WEEK\n{data.CurrentWeekScoreText}";
             if (_lastWeekScoreText != null) _lastWeekScoreText.text = $"LAST WEEK\n{data.PreviousWeekScoreText}";
-            // The current panel has no dedicated, non-overlapping slot for this optional label.
-            // Keep the value in the DTO for a future layout revision, but do not render it over the weekly card.
             if (_performanceTrendText != null)
             {
-                _performanceTrendText.text = string.Empty;
-                _performanceTrendText.gameObject.SetActive(false);
+                bool hasTrend = !string.IsNullOrEmpty(data.PerformanceTrendText);
+                _performanceTrendText.gameObject.SetActive(hasTrend);
+                _performanceTrendText.text = hasTrend ? data.PerformanceTrendText : string.Empty;
             }
 
             // Core stats
@@ -324,12 +404,15 @@ namespace BlockBlast.Features.Lobby.GameCenter
             if (_recentInsightText != null) _recentInsightText.text = data.RecentInsightText;
 
             // Status
-            // The status placeholder currently overlaps the title artwork. Synchronization state remains
-            // available to the data layer until the panel receives a dedicated status slot.
             if (_statusText != null)
             {
-                _statusText.text = string.Empty;
-                _statusText.gameObject.SetActive(false);
+                bool hasStatus = !string.IsNullOrEmpty(data.SyncStatusText);
+                if (_syncStatusBadgeRoot != null)
+                {
+                    _syncStatusBadgeRoot.SetActive(hasStatus);
+                }
+                _statusText.gameObject.SetActive(hasStatus);
+                _statusText.text = hasStatus ? data.SyncStatusText : string.Empty;
             }
 
             // Recent 7 games bars
@@ -390,6 +473,7 @@ namespace BlockBlast.Features.Lobby.GameCenter
             {
                 var container = _achievementRowsContainer != null ? _achievementRowsContainer : _achievementRowTemplate.transform.parent;
 
+                int previousCount = _spawnedAchievementRows.Count;
                 while (_spawnedAchievementRows.Count < achievements.Count)
                 {
                     var newRow = Instantiate(_achievementRowTemplate, container);
@@ -410,13 +494,9 @@ namespace BlockBlast.Features.Lobby.GameCenter
                     }
                 }
 
-                if (container is RectTransform containerRect)
+                if (_spawnedAchievementRows.Count != previousCount && container is RectTransform containerRect)
                 {
                     LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
-                    if (containerRect.parent is RectTransform contentRect)
-                    {
-                        LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
-                    }
                 }
             }
             else if (_achievementRows != null)
@@ -448,6 +528,24 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 _backButton.onClick.RemoveListener(HandleBackClicked);
                 _backButton.onClick.AddListener(HandleBackClicked);
             }
+
+            if (_dimmerButton != null)
+            {
+                _dimmerButton.onClick.RemoveListener(HandleBackClicked);
+                _dimmerButton.onClick.AddListener(HandleBackClicked);
+            }
+
+            if (_statsTabButton != null)
+            {
+                _statsTabButton.onClick.RemoveListener(HandleStatsTabClicked);
+                _statsTabButton.onClick.AddListener(HandleStatsTabClicked);
+            }
+
+            if (_achievementsTabButton != null)
+            {
+                _achievementsTabButton.onClick.RemoveListener(HandleAchievementsTabClicked);
+                _achievementsTabButton.onClick.AddListener(HandleAchievementsTabClicked);
+            }
         }
 
         private void UnregisterListeners()
@@ -456,6 +554,31 @@ namespace BlockBlast.Features.Lobby.GameCenter
             {
                 _backButton.onClick.RemoveListener(HandleBackClicked);
             }
+
+            if (_dimmerButton != null)
+            {
+                _dimmerButton.onClick.RemoveListener(HandleBackClicked);
+            }
+
+            if (_statsTabButton != null)
+            {
+                _statsTabButton.onClick.RemoveListener(HandleStatsTabClicked);
+            }
+
+            if (_achievementsTabButton != null)
+            {
+                _achievementsTabButton.onClick.RemoveListener(HandleAchievementsTabClicked);
+            }
+        }
+
+        private void HandleStatsTabClicked()
+        {
+            SelectTab(GameCenterTab.Stats, resetScroll: false);
+        }
+
+        private void HandleAchievementsTabClicked()
+        {
+            SelectTab(GameCenterTab.Achievements, resetScroll: false);
         }
 
         private void HandleBackClicked()
