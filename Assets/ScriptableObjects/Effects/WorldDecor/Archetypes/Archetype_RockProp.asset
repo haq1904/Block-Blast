@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9c605ab1baeb5146ade3069521a85a7, type: 3}
+  m_Name: Archetype_RockProp
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorArchetypeSO
+  _category: 2
+  _participatesInReactions: 1
+  _enableIdleLoop: 1
+  _initialDelayRange: {x: 0.8, y: 3.5}
+  _idleIntervalRange: {x: 5.5, y: 9.5}
+  _weightedIdleMotions:
+  - motion: {fileID: 11400000, guid: 53b16674b13ee5147a729a6ae5940a7e, type: 2}
+    weight: 1
+  _singleLineMotion: {fileID: 11400000, guid: 53b16674b13ee5147a729a6ae5940a7e, type: 2}
+  _multiClear2Motion: {fileID: 11400000, guid: 9269d83f0c767864cb51fe5936023b77, type: 2}
+  _multiClear3Motion: {fileID: 11400000, guid: da5a3fb95cb8a214d942590733d65cd3, type: 2}
+  _megaClear4PlusMotion: {fileID: 11400000, guid: e02e54aa58330eb4cbf10a09a92724e9, type: 2}
+  _tableClearMotion: {fileID: 11400000, guid: e02e54aa58330eb4cbf10a09a92724e9, type: 2}
+  _gameOverMotion: {fileID: 11400000, guid: bc17d40a51e67e7418bb42474bd63e28, type: 2}

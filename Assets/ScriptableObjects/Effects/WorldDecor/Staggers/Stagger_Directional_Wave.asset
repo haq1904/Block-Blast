@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8fb1fc9b8ee1848aafbf0f5ee4ed26, type: 3}
+  m_Name: Stagger_Directional_Wave
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.DirectionalSweepWorldStaggerSO
+  _sweepDirectionXZ: {x: 0.86193424, y: 0.5070201}
+  _halfSpanMeters: 14
+  _sweepDuration: 0.45

@@ -370,13 +370,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 39055779}
   m_SourcePrefab: {fileID: 100100000, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
 --- !u!4 &39055777 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
   m_PrefabInstance: {fileID: 39055776}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &39055778 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+  m_PrefabInstance: {fileID: 39055776}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &39055779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 39055778}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &48934223
 GameObject:
   m_ObjectHideFlags: 0
@@ -538,13 +560,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 61032365}
   m_SourcePrefab: {fileID: 100100000, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
 --- !u!4 &61032363 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
   m_PrefabInstance: {fileID: 61032362}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &61032364 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+  m_PrefabInstance: {fileID: 61032362}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &61032365
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 61032364}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &112199356
 GameObject:
   m_ObjectHideFlags: 0
@@ -779,13 +823,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d3c5561ffd1b113438bc425d72cbb95b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 253189400}
   m_SourcePrefab: {fileID: 100100000, guid: d3c5561ffd1b113438bc425d72cbb95b, type: 3}
 --- !u!4 &253189398 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d3c5561ffd1b113438bc425d72cbb95b, type: 3}
   m_PrefabInstance: {fileID: 253189397}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &253189399 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: d3c5561ffd1b113438bc425d72cbb95b, type: 3}
+  m_PrefabInstance: {fileID: 253189397}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &253189400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 253189399}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &296446159
 GameObject:
   m_ObjectHideFlags: 0
@@ -904,13 +970,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 316477742}
   m_SourcePrefab: {fileID: 100100000, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
 --- !u!4 &316477740 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
   m_PrefabInstance: {fileID: 316477739}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &316477741 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+  m_PrefabInstance: {fileID: 316477739}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &316477742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 316477741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &348715279
 GameObject:
   m_ObjectHideFlags: 0
@@ -1028,13 +1116,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 416261943}
   m_SourcePrefab: {fileID: 100100000, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
 --- !u!4 &416261941 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
   m_PrefabInstance: {fileID: 416261940}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &416261942 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+  m_PrefabInstance: {fileID: 416261940}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &416261943
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 416261942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &423276404
 GameObject:
   m_ObjectHideFlags: 0
@@ -1135,13 +1245,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 520570410}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &520570408 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 520570407}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &520570409 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 520570407}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &520570410
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 520570409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &522181256
 GameObject:
   m_ObjectHideFlags: 0
@@ -1522,13 +1654,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 579365643}
   m_SourcePrefab: {fileID: 100100000, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
 --- !u!4 &579365641 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
   m_PrefabInstance: {fileID: 579365640}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &579365642 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+  m_PrefabInstance: {fileID: 579365640}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &579365643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 579365642}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &589133211
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1670,13 +1824,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 616446077}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &616446075 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 616446074}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &616446076 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 616446074}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &616446077
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 616446076}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!21 &632920842
 Material:
   serializedVersion: 8
@@ -1853,13 +2029,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 644876916}
   m_SourcePrefab: {fileID: 100100000, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
 --- !u!4 &644876914 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
   m_PrefabInstance: {fileID: 644876913}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &644876915 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
+  m_PrefabInstance: {fileID: 644876913}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &644876916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 644876915}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &675163304
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1927,13 +2125,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 675163307}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &675163305 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 675163304}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &675163306 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 675163304}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &675163307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 675163306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &786556618
 GameObject:
   m_ObjectHideFlags: 0
@@ -1945,6 +2165,8 @@ GameObject:
   - component: {fileID: 786556620}
   - component: {fileID: 786556619}
   - component: {fileID: 786556621}
+  - component: {fileID: 786556623}
+  - component: {fileID: 786556622}
   m_Layer: 0
   m_Name: WorldContentRoot
   m_TagString: Untagged
@@ -2003,7 +2225,35 @@ MonoBehaviour:
   _fogController: {fileID: 1447409286}
   _scoreView: {fileID: 2140842914}
   _pauseVisualReceiver: {fileID: 1269130113}
-  _reactorComponents: []
+  _reactorComponents:
+  - {fileID: 786556622}
+--- !u!114 &786556622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786556618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea34a007848ba9c41bb6a5ee991fa6ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldReactionController
+  _profile: {fileID: 11400000, guid: fcd9341e5bbfa764b8c5c0557a0b5f5d, type: 2}
+  _reactionView: {fileID: 786556623}
+--- !u!114 &786556623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786556618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc53401e39b626b46a9684012cf7c351, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldReactionView
+  _controller: {fileID: 786556622}
 --- !u!1001 &805514623
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2075,13 +2325,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 805514626}
   m_SourcePrefab: {fileID: 100100000, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
 --- !u!4 &805514624 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
   m_PrefabInstance: {fileID: 805514623}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &805514625 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+  m_PrefabInstance: {fileID: 805514623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &805514626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805514625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &809428623
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2149,13 +2421,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 809428626}
   m_SourcePrefab: {fileID: 100100000, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
 --- !u!4 &809428624 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
   m_PrefabInstance: {fileID: 809428623}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &809428625 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
+  m_PrefabInstance: {fileID: 809428623}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &809428626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 809428625}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &813088404
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2223,13 +2517,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 813088407}
   m_SourcePrefab: {fileID: 100100000, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
 --- !u!4 &813088405 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
   m_PrefabInstance: {fileID: 813088404}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &813088406 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+  m_PrefabInstance: {fileID: 813088404}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &813088407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 813088406}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &900218702
 GameObject:
   m_ObjectHideFlags: 0
@@ -2351,13 +2667,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 921498683}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &921498681 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 921498680}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &921498682 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 921498680}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &921498683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 921498682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &926483970
 GameObject:
   m_ObjectHideFlags: 0
@@ -2515,13 +2853,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 12782bc9a9415414284fb02f04a505d2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 928113367}
   m_SourcePrefab: {fileID: 100100000, guid: 12782bc9a9415414284fb02f04a505d2, type: 3}
 --- !u!4 &928113365 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 12782bc9a9415414284fb02f04a505d2, type: 3}
   m_PrefabInstance: {fileID: 928113364}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &928113366 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 12782bc9a9415414284fb02f04a505d2, type: 3}
+  m_PrefabInstance: {fileID: 928113364}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &928113367
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 928113366}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &937871769
 GameObject:
   m_ObjectHideFlags: 0
@@ -2933,13 +3293,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1050014890}
   m_SourcePrefab: {fileID: 100100000, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
 --- !u!4 &1050014888 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
   m_PrefabInstance: {fileID: 1050014887}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1050014889 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ec738edeb72cdcb4cb56400b7211b5d3, type: 3}
+  m_PrefabInstance: {fileID: 1050014887}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1050014890
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1050014889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &1064702302 stripped
 MeshRenderer:
   m_CorrespondingSourceObject: {fileID: -7511558181221131132, guid: ddaabf7278e067c48b707db6600c8962, type: 3}
@@ -3012,13 +3394,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1128357970}
   m_SourcePrefab: {fileID: 100100000, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
 --- !u!4 &1128357968 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
   m_PrefabInstance: {fileID: 1128357967}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1128357969 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+  m_PrefabInstance: {fileID: 1128357967}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1128357970
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1128357969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1192317110
 GameObject:
   m_ObjectHideFlags: 0
@@ -3180,13 +3584,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1198888677}
   m_SourcePrefab: {fileID: 100100000, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
 --- !u!4 &1198888675 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
   m_PrefabInstance: {fileID: 1198888674}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1198888676 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+  m_PrefabInstance: {fileID: 1198888674}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1198888677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1198888676}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1269130111
 GameObject:
   m_ObjectHideFlags: 0
@@ -3303,13 +3729,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1283974769}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1283974767 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1283974766}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1283974768 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1283974766}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1283974769
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1283974768}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1307335349
 GameObject:
   m_ObjectHideFlags: 0
@@ -3545,13 +3993,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1356452913}
   m_SourcePrefab: {fileID: 100100000, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
 --- !u!4 &1356452911 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
   m_PrefabInstance: {fileID: 1356452910}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1356452912 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 805cfb2816da3364fa0e62d58294824c, type: 3}
+  m_PrefabInstance: {fileID: 1356452910}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1356452913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1356452912}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1370676330
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3623,13 +4093,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1370676333}
   m_SourcePrefab: {fileID: 100100000, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
 --- !u!4 &1370676331 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
   m_PrefabInstance: {fileID: 1370676330}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1370676332 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 44acdfa129eeb5345861cca037c77fe1, type: 3}
+  m_PrefabInstance: {fileID: 1370676330}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1370676333
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1370676332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1372363505
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3697,13 +4189,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1372363508}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1372363506 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1372363505}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1372363507 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1372363505}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1372363508
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1372363507}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1392330443
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3771,13 +4285,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1392330446}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1392330444 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1392330443}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1392330445 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1392330443}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1392330446
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1392330445}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1417122361
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3845,13 +4381,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1417122364}
   m_SourcePrefab: {fileID: 100100000, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
 --- !u!4 &1417122362 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
   m_PrefabInstance: {fileID: 1417122361}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1417122363 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
+  m_PrefabInstance: {fileID: 1417122361}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1417122364
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1417122363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1447409284
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4028,13 +4586,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1448234648}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &1448234646 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 1448234645}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1448234647 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 1448234645}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1448234648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448234647}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1488901298
 GameObject:
   m_ObjectHideFlags: 0
@@ -4752,13 +5332,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1599699406}
   m_SourcePrefab: {fileID: 100100000, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
 --- !u!4 &1599699404 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
   m_PrefabInstance: {fileID: 1599699403}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1599699405 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+  m_PrefabInstance: {fileID: 1599699403}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1599699406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1599699405}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1600079965
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4826,13 +5428,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1600079968}
   m_SourcePrefab: {fileID: 100100000, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
 --- !u!4 &1600079966 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
   m_PrefabInstance: {fileID: 1600079965}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1600079967 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c491dc8065b710540ac6887ffb5a30cb, type: 3}
+  m_PrefabInstance: {fileID: 1600079965}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1600079968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1600079967}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1601783123
 GameObject:
   m_ObjectHideFlags: 0
@@ -4990,13 +5614,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 3dc770762e68dd8409383cd88153e1d2, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1613611297}
   m_SourcePrefab: {fileID: 100100000, guid: 3dc770762e68dd8409383cd88153e1d2, type: 3}
 --- !u!4 &1613611295 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 3dc770762e68dd8409383cd88153e1d2, type: 3}
   m_PrefabInstance: {fileID: 1613611294}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1613611296 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 3dc770762e68dd8409383cd88153e1d2, type: 3}
+  m_PrefabInstance: {fileID: 1613611294}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1613611297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1613611296}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1639813719
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5064,13 +5710,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1639813722}
   m_SourcePrefab: {fileID: 100100000, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
 --- !u!4 &1639813720 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
   m_PrefabInstance: {fileID: 1639813719}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1639813721 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: f7c265195989a154db6d179a5f52e8bc, type: 3}
+  m_PrefabInstance: {fileID: 1639813719}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1639813722
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1639813721}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1659651690
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5138,13 +5806,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1659651693}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1659651691 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1659651690}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1659651692 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1659651690}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1659651693
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1659651692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1661793418
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5286,13 +5976,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 604fbc4446ca1ad46b18ccf91fe67bfe, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1686229304}
   m_SourcePrefab: {fileID: 100100000, guid: 604fbc4446ca1ad46b18ccf91fe67bfe, type: 3}
 --- !u!4 &1686229302 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 604fbc4446ca1ad46b18ccf91fe67bfe, type: 3}
   m_PrefabInstance: {fileID: 1686229301}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1686229303 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 604fbc4446ca1ad46b18ccf91fe67bfe, type: 3}
+  m_PrefabInstance: {fileID: 1686229301}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1686229304
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1686229303}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &1722558400
 GameObject:
   m_ObjectHideFlags: 0
@@ -5520,13 +6232,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1725052111}
   m_SourcePrefab: {fileID: 100100000, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
 --- !u!4 &1725052109 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
   m_PrefabInstance: {fileID: 1725052108}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1725052110 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 11465813ae226ba49b7cca9ee8ce5bf7, type: 3}
+  m_PrefabInstance: {fileID: 1725052108}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1725052111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1725052110}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: e29cb672784ac9e46b1e3549a033c271, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1726656298
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5598,13 +6332,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1726656301}
   m_SourcePrefab: {fileID: 100100000, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
 --- !u!4 &1726656299 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
   m_PrefabInstance: {fileID: 1726656298}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1726656300 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+  m_PrefabInstance: {fileID: 1726656298}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1726656301
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1726656300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1765753347
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5672,13 +6428,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1765753350}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1765753348 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1765753347}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1765753349 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1765753347}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1765753350
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1765753349}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &1769649550
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6117,13 +6895,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1962474858}
   m_SourcePrefab: {fileID: 100100000, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
 --- !u!4 &1962474856 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
   m_PrefabInstance: {fileID: 1962474855}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1962474857 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ca1772808284d0a4ba69c30e1cf60c7b, type: 3}
+  m_PrefabInstance: {fileID: 1962474855}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1962474858
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1962474857}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &2010351069
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6350,13 +7150,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2021516240}
   m_SourcePrefab: {fileID: 100100000, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
 --- !u!4 &2021516238 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
   m_PrefabInstance: {fileID: 2021516237}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2021516239 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+  m_PrefabInstance: {fileID: 2021516237}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2021516240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2021516239}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &2022473597
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6428,13 +7250,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2022473600}
   m_SourcePrefab: {fileID: 100100000, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
 --- !u!4 &2022473598 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
   m_PrefabInstance: {fileID: 2022473597}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2022473599 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 2eaaf0ef1f8be41408d38dbc7f96035d, type: 3}
+  m_PrefabInstance: {fileID: 2022473597}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2022473600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2022473599}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 9fc6198efa48c564991a61d484bc0b05, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1001 &2072629730
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6572,13 +7416,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2072662976}
   m_SourcePrefab: {fileID: 100100000, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
 --- !u!4 &2072662974 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
   m_PrefabInstance: {fileID: 2072662973}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2072662975 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c6562e45a0c67b74aba5b23d21fd650d, type: 3}
+  m_PrefabInstance: {fileID: 2072662973}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2072662976
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2072662975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: d541cd9554e31ea48ad488ec8d9040af, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &2095950550
 GameObject:
   m_ObjectHideFlags: 0

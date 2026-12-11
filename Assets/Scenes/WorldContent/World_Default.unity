@@ -793,6 +793,8 @@ GameObject:
   - component: {fileID: 786556620}
   - component: {fileID: 786556619}
   - component: {fileID: 786556621}
+  - component: {fileID: 786556623}
+  - component: {fileID: 786556622}
   m_Layer: 0
   m_Name: WorldContentRoot
   m_TagString: Untagged
@@ -851,7 +853,35 @@ MonoBehaviour:
   _fogController: {fileID: 1447409286}
   _scoreView: {fileID: 2140842914}
   _pauseVisualReceiver: {fileID: 1269130113}
-  _reactorComponents: []
+  _reactorComponents:
+  - {fileID: 786556622}
+--- !u!114 &786556622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786556618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea34a007848ba9c41bb6a5ee991fa6ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldReactionController
+  _profile: {fileID: 11400000, guid: 5f7d191a6e4d5624385d7698473befa9, type: 2}
+  _reactionView: {fileID: 786556623}
+--- !u!114 &786556623
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 786556618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc53401e39b626b46a9684012cf7c351, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldReactionView
+  _controller: {fileID: 786556622}
 --- !u!1 &837933868
 GameObject:
   m_ObjectHideFlags: 0
@@ -44018,29 +44048,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2019634605580596498}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &2385517720424499522
 GameObject:
   m_ObjectHideFlags: 0
@@ -44138,29 +44150,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2104977552543934026}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &2455131168693785800
 GameObject:
   m_ObjectHideFlags: 0
@@ -44269,29 +44263,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2275476174050663158}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &2560638347501622575
 GameObject:
   m_ObjectHideFlags: 0
@@ -54250,29 +54226,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2003578295858863884}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &2842248346957028028
 GameObject:
   m_ObjectHideFlags: 0
@@ -54309,29 +54267,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1968105937640051640}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &2870829272015843623
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -59637,29 +59577,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 1704777132267541326}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!199 &3129158043713829567
 ParticleSystemRenderer:
   serializedVersion: 7
@@ -60355,29 +60277,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 925132856489637181}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &3479049650303245131
 GameObject:
   m_ObjectHideFlags: 0
@@ -70232,29 +70136,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2979611825252138604}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &3651807163841151447
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -70549,29 +70435,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 606651822571425446}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &3854694689722280351
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -70943,29 +70811,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 330111115382228489}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &4082506890209391598
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -71024,29 +70874,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2569028790284735035}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &4110022297711852598
 Transform:
   m_ObjectHideFlags: 0
@@ -71098,29 +70930,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 388067207203582169}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &4187533084597190563
 Transform:
   m_ObjectHideFlags: 0
@@ -71153,29 +70967,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 492392071677837133}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &4199556434120951877
 GameObject:
   m_ObjectHideFlags: 0
@@ -71435,29 +71231,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 69754140496551391}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &4355347665265834857
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -71516,29 +71294,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2842248346957028028}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &4369378036949512814
 Transform:
   m_ObjectHideFlags: 0
@@ -71563,29 +71323,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4028740897095330004}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &4398013634263793813
 Transform:
   m_ObjectHideFlags: 0
@@ -76562,29 +76304,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 2717208211122393539}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &4541648995442353709
 Transform:
   m_ObjectHideFlags: 0
@@ -76609,29 +76333,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 3768665294590557335}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!198 &4552596839180264672
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -132693,29 +132399,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6889105138535661280}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &7220733817957891563
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -133267,29 +132955,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6579738701136011609}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &7498015500343462667
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -147815,29 +147485,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6125665804022477592}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &7649945026685504876
 Transform:
   m_ObjectHideFlags: 0
@@ -147987,29 +147639,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6327749211652467139}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &7734817707022845853
 GameObject:
   m_ObjectHideFlags: 0
@@ -148667,29 +148301,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5540592873533545988}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &8077408170063850513
 GameObject:
   m_ObjectHideFlags: 0
@@ -148767,29 +148383,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7734817707022845853}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &8119525129995255883
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -154342,29 +153940,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5017893656209417031}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &8754359150863811711
 Transform:
   m_ObjectHideFlags: 0
@@ -154389,29 +153969,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8229884044479684293}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &8812124886262290145
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -154478,29 +154040,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7017101714950674390}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &8867593838439370916
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -154574,29 +154118,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8077408170063850513}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &8911818868887817817
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -154655,29 +154181,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 6966462223149510540}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!23 &8913772225502247316
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -159622,29 +159130,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4630922116279463068}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!198 &8996124720035107000
 ParticleSystem:
   m_ObjectHideFlags: 0
@@ -164716,29 +164206,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8509757367056509560}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!33 &9039512242648931278
 MeshFilter:
   m_ObjectHideFlags: 0
@@ -164756,29 +164228,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 4726183954269146833}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &9042901092458627806
 Transform:
   m_ObjectHideFlags: 0
@@ -164803,29 +164257,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8517720924224313444}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &9049542389938162384
 GameObject:
   m_ObjectHideFlags: 0
@@ -169675,29 +169111,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8449542588495838098}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &9122770692001251064
 Transform:
   m_ObjectHideFlags: 0
@@ -169771,29 +169189,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7323802504695904387}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &9150226236675182504
 GameObject:
   m_ObjectHideFlags: 0
@@ -169856,29 +169256,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 9166460586125958206}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &9167245529829259448
 GameObject:
   m_ObjectHideFlags: 0
@@ -169955,29 +169337,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8368231453874876188}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: cf87556fb05171643872f7efe8191bf2, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &9183430231518992510
 GameObject:
   m_ObjectHideFlags: 0
@@ -170145,29 +169509,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 7262017878711691794}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 15
-  _maxInterval: 20
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 0
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: ba2eaa39a3502b04fafcf1c4a6c0f965, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!1 &9212260356872381265
 GameObject:
   m_ObjectHideFlags: 0
@@ -170211,29 +169557,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 8404205408902476338}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 46ad204a9af811c4cb62577e718814c1, type: 3}
+  m_Script: {fileID: 11500000, guid: 4685605097b5a3a47b29c4a16c01e849, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorMotionView
-  _initialDelayMin: 0.2
-  _initialDelayMax: 3
-  _minInterval: 3.5
-  _maxInterval: 10
-  _selectionMode: 1
-  _enableScaleMotion: 1
-  _scaleMode: 0
-  _scaleUpMultiplier: 1.15
-  _scaleDownMultiplier: 0.85
-  _scaleDuration: 0.65
-  _scalePeakEase: 6
-  _scaleSettleEase: 27
-  _enableYSpinMotion: 1
-  _spinAngle: 360
-  _spinDuration: 1.25
-  _spinEase: 12
-  _randomizeSpinDirection: 1
-  _enableYSwayMotion: 1
-  _swayAngle: 14
-  _swayDuration: 0.85
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.WorldDecor.WorldDecorActorView
+  _archetype: {fileID: 11400000, guid: 6165a4bf33d5d7e44b11a2d1fcf1df6f, type: 2}
+  _motionPivot: {fileID: 0}
 --- !u!4 &9219397482960855579
 Transform:
   m_ObjectHideFlags: 0
