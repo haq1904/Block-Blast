@@ -47,7 +47,7 @@ public class SnapshotCompatibilityAndSizeTest
         long now = 1761465600L;
         var snapshot = StoredPlayerSnapshot.CreateDefault(now);
         snapshot.Revision = 999999L;
-        snapshot.LifetimeStats = new PlayerStatsContract(5000L, 50_000_000L, 750000, 15000L, 35000L, 18, 25L);
+        snapshot.LifetimeStats = new PlayerStatsContract(5000L, 50_000_000L, 750000, 15000L, 35000L, 18, 25L, 20L, 120L, 6);
         snapshot.CurrentWeek = new WeeklyPlayerStatsContract(now, 100L, 1_000_000L, 750000, 500L, 1200L, 3L);
         snapshot.PreviousWeek = new WeeklyPlayerStatsContract(now - UtcWeek.SecondsPerWeek, 120L, 1_200_000L, 700000, 600L, 1500L, 2L);
         snapshot.BestWeekLinesCleared = 600L;

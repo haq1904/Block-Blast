@@ -34,7 +34,10 @@ public sealed class PlayerProgressSnapshot
             ["player.games_played"] = 0,
             ["player.total_lines"] = 0,
             ["player.total_blocks"] = 0,
-            ["player.best_combo"] = 0
+            ["player.best_combo"] = 0,
+            ["player.all_clear_count"] = 0,
+            ["player.multi_line_clear_count"] = 0,
+            ["player.max_single_clear_lines"] = 0
         };
 
         return new PlayerProgressSnapshot(evaluatedGameCenterRevision, metrics);

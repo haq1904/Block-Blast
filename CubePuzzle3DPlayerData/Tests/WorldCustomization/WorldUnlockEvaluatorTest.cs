@@ -68,4 +68,32 @@ public sealed class WorldUnlockEvaluatorTest
         Assert.That(requirements[0].IsCompleted, Is.False);
         Assert.That(requirements[1].IsCompleted, Is.True);
     }
+
+    [Test]
+    public void Evaluate_ExtendedClearMetrics_EvaluatesCorrectly()
+    {
+        var reqs = new List<WorldCustomizationServerRequirement>
+        {
+            new("all_clear_2", "player.all_clear_count", 2),
+            new("multi_10", "player.multi_line_clear_count", 10),
+            new("max_single_4", "player.max_single_clear_lines", 4)
+        };
+        var def = new WorldCustomizationServerDefinition("toy_arena", 3, true, reqs);
+
+        var metrics = new Dictionary<string, long>
+        {
+            ["player.all_clear_count"] = 2,
+            ["player.multi_line_clear_count"] = 12,
+            ["player.max_single_clear_lines"] = 4
+        };
+        var progress = new PlayerProgressSnapshot(15, metrics);
+
+        var (isEligible, requirements) = WorldUnlockEvaluator.Evaluate(def, progress);
+
+        Assert.That(isEligible, Is.True);
+        Assert.That(requirements.Count, Is.EqualTo(3));
+        Assert.That(requirements[0].IsCompleted, Is.True);
+        Assert.That(requirements[1].IsCompleted, Is.True);
+        Assert.That(requirements[2].IsCompleted, Is.True);
+    }
 }

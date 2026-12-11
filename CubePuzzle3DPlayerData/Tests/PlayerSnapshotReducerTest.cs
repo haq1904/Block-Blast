@@ -336,4 +336,43 @@ public class PlayerSnapshotReducerTest
         Assert.That(snapshot.HasReceipt("session_001"), Is.False); // pushed out of ring
         Assert.That(snapshot.HasReceipt("session_260"), Is.True);
     }
+
+    [Test]
+    public void Reduce_ExtendedClearMetrics_AccumulateAndTrackMax()
+    {
+        var snapshot = StoredPlayerSnapshot.CreateDefault(BaseTime);
+        var req1 = new GameResultRequest
+        {
+            SchemaVersion = 1,
+            GameSessionId = "ext_session_1",
+            Score = 5000,
+            LinesCleared = 10,
+            BlocksPlaced = 40,
+            BestCombo = 3,
+            AllClearCount = 1,
+            MultiLineClearCount = 2,
+            MaxSingleClearLines = 4,
+            CompletedAtUnixSeconds = BaseTime + 10
+        };
+        var res1 = PlayerSnapshotReducer.Reduce(snapshot, req1, BaseTime + 10);
+
+        var req2 = new GameResultRequest
+        {
+            SchemaVersion = 1,
+            GameSessionId = "ext_session_2",
+            Score = 7000,
+            LinesCleared = 12,
+            BlocksPlaced = 45,
+            BestCombo = 4,
+            AllClearCount = 2,
+            MultiLineClearCount = 1,
+            MaxSingleClearLines = 3,
+            CompletedAtUnixSeconds = BaseTime + 20
+        };
+        var res2 = PlayerSnapshotReducer.Reduce(res1.Snapshot, req2, BaseTime + 20);
+
+        Assert.That(res2.Snapshot.LifetimeStats.AllClearCount, Is.EqualTo(3L));
+        Assert.That(res2.Snapshot.LifetimeStats.MultiLineClearCount, Is.EqualTo(3L));
+        Assert.That(res2.Snapshot.LifetimeStats.MaxSingleClearLines, Is.EqualTo(4));
+    }
 }

@@ -57,7 +57,10 @@ public sealed class GameCenterProgressSourceReader : IPlayerProgressSourceReader
             ["player.best_score"] = checked((long)lifetime.BestScore),
             ["player.total_lines"] = lifetime.TotalLinesCleared,
             ["player.total_blocks"] = lifetime.TotalBlocksPlaced,
-            ["player.best_combo"] = checked((long)lifetime.BestCombo)
+            ["player.best_combo"] = checked((long)lifetime.BestCombo),
+            ["player.all_clear_count"] = lifetime.AllClearCount,
+            ["player.multi_line_clear_count"] = lifetime.MultiLineClearCount,
+            ["player.max_single_clear_lines"] = checked((long)lifetime.MaxSingleClearLines)
         };
 
         var snapshot = new PlayerProgressSnapshot(storedSnapshot.Revision, metrics);

@@ -62,6 +62,15 @@ public sealed class PlayerStatsContract
     [JsonPropertyName("personalBestBreakCount")]
     public long PersonalBestBreakCount { get; set; }
 
+    [JsonPropertyName("allClearCount")]
+    public long AllClearCount { get; set; }
+
+    [JsonPropertyName("multiLineClearCount")]
+    public long MultiLineClearCount { get; set; }
+
+    [JsonPropertyName("maxSingleClearLines")]
+    public int MaxSingleClearLines { get; set; }
+
     public PlayerStatsContract() { }
 
     public PlayerStatsContract(
@@ -71,7 +80,10 @@ public sealed class PlayerStatsContract
         long totalLinesCleared,
         long totalBlocksPlaced,
         int bestCombo,
-        long personalBestBreakCount)
+        long personalBestBreakCount,
+        long allClearCount = 0L,
+        long multiLineClearCount = 0L,
+        int maxSingleClearLines = 0)
     {
         GamesPlayed = gamesPlayed;
         TotalScore = totalScore;
@@ -80,6 +92,9 @@ public sealed class PlayerStatsContract
         TotalBlocksPlaced = totalBlocksPlaced;
         BestCombo = bestCombo;
         PersonalBestBreakCount = personalBestBreakCount;
+        AllClearCount = allClearCount;
+        MultiLineClearCount = multiLineClearCount;
+        MaxSingleClearLines = maxSingleClearLines;
     }
 }
 

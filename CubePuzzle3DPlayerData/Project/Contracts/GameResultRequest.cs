@@ -24,4 +24,13 @@ public sealed class GameResultRequest
 
     [JsonPropertyName("completedAtUnixSeconds")]
     public long CompletedAtUnixSeconds { get; set; }
+
+    [JsonPropertyName("allClearCount")]
+    public int AllClearCount { get; set; }
+
+    [JsonPropertyName("multiLineClearCount")]
+    public int MultiLineClearCount { get; set; }
+
+    [JsonPropertyName("maxSingleClearLines")]
+    public int MaxSingleClearLines { get; set; }
 }

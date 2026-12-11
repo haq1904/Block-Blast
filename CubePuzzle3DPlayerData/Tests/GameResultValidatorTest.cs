@@ -178,4 +178,44 @@ public class GameResultValidatorTest
         var resFutureFail = GameResultValidator.Validate(ValidPlayerId, req, ServerNow);
         Assert.That(resFutureFail.ErrorCode, Is.EqualTo(PlayerDataConstants.RejectionCodes.TimestampOutOfRange));
     }
+
+    [TestCase(-1, 0, 0)]
+    [TestCase(0, -1, 0)]
+    [TestCase(0, 0, -1)]
+    [TestCase(10_000_001, 0, 0)]
+    [TestCase(0, 10_000_001, 0)]
+    [TestCase(0, 0, 17)]
+    public void Validate_ExtendedMetricsOutOfRange_ReturnsMetricOutOfRange(int allClear, int multiLine, int maxSingle)
+    {
+        var req = CreateValidRequest();
+        req.LinesCleared = 20;
+        req.AllClearCount = allClear;
+        req.MultiLineClearCount = multiLine;
+        req.MaxSingleClearLines = maxSingle;
+
+        var res = GameResultValidator.Validate(ValidPlayerId, req, ServerNow);
+        Assert.That(res.ErrorCode, Is.EqualTo(PlayerDataConstants.RejectionCodes.MetricOutOfRange));
+    }
+
+    [Test]
+    public void Validate_ExtendedMetricInvalidRelations_ReturnsInvalidMetricRelation()
+    {
+        var req = CreateValidRequest();
+        req.LinesCleared = 2;
+        req.AllClearCount = 3;
+        Assert.That(GameResultValidator.Validate(ValidPlayerId, req, ServerNow).ErrorCode,
+            Is.EqualTo(PlayerDataConstants.RejectionCodes.InvalidMetricRelation));
+
+        req = CreateValidRequest();
+        req.LinesCleared = 5;
+        req.MultiLineClearCount = 2; // 2 * 3 = 6 > 5
+        Assert.That(GameResultValidator.Validate(ValidPlayerId, req, ServerNow).ErrorCode,
+            Is.EqualTo(PlayerDataConstants.RejectionCodes.InvalidMetricRelation));
+
+        req = CreateValidRequest();
+        req.LinesCleared = 3;
+        req.MaxSingleClearLines = 4;
+        Assert.That(GameResultValidator.Validate(ValidPlayerId, req, ServerNow).ErrorCode,
+            Is.EqualTo(PlayerDataConstants.RejectionCodes.InvalidMetricRelation));
+    }
 }

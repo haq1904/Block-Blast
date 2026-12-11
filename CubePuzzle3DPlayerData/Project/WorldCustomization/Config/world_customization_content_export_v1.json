@@ -1,8 +1,85 @@
 {
   "exportSchemaVersion": 1,
-  "clientContentVersion": 2,
-  "contentHash": "1aaa4d2601539ed73f2d6b61a21ec31185305080a6f37024a464aaa0c601f82a",
+  "clientContentVersion": 3,
+  "contentHash": "08e9ddf2dd62ab31059fcd75b86ceec3cbca0ee5cbbb49045a894269012cc634",
   "worlds": [
+    {
+      "worldId": "candy_grove",
+      "minimumClientContentVersion": 3,
+      "requirements": [
+        {
+          "requirementId": "req_candy_all_clear",
+          "progressSourceId": "player.all_clear_count",
+          "targetValue": 4
+        },
+        {
+          "requirementId": "req_candy_best_combo",
+          "progressSourceId": "player.best_combo",
+          "targetValue": 9
+        },
+        {
+          "requirementId": "req_candy_best_score",
+          "progressSourceId": "player.best_score",
+          "targetValue": 650000
+        },
+        {
+          "requirementId": "req_candy_games_played",
+          "progressSourceId": "player.games_played",
+          "targetValue": 70
+        },
+        {
+          "requirementId": "req_candy_lifetime_score",
+          "progressSourceId": "player.lifetime_score",
+          "targetValue": 12000000
+        },
+        {
+          "requirementId": "req_candy_multi_line_clear",
+          "progressSourceId": "player.multi_line_clear_count",
+          "targetValue": 30
+        },
+        {
+          "requirementId": "req_candy_total_lines",
+          "progressSourceId": "player.total_lines",
+          "targetValue": 3500
+        }
+      ]
+    },
+    {
+      "worldId": "cloud_garden",
+      "minimumClientContentVersion": 3,
+      "requirements": [
+        {
+          "requirementId": "req_cloud_all_clear",
+          "progressSourceId": "player.all_clear_count",
+          "targetValue": 1
+        },
+        {
+          "requirementId": "req_cloud_best_combo",
+          "progressSourceId": "player.best_combo",
+          "targetValue": 6
+        },
+        {
+          "requirementId": "req_cloud_best_score",
+          "progressSourceId": "player.best_score",
+          "targetValue": 300000
+        },
+        {
+          "requirementId": "req_cloud_games_played",
+          "progressSourceId": "player.games_played",
+          "targetValue": 25
+        },
+        {
+          "requirementId": "req_cloud_lifetime_score",
+          "progressSourceId": "player.lifetime_score",
+          "targetValue": 3000000
+        },
+        {
+          "requirementId": "req_cloud_multi_line_clear",
+          "progressSourceId": "player.multi_line_clear_count",
+          "targetValue": 10
+        }
+      ]
+    },
     {
       "worldId": "default",
       "minimumClientContentVersion": 1,
@@ -10,8 +87,126 @@
     },
     {
       "worldId": "desert_oasis",
-      "minimumClientContentVersion": 2,
-      "requirements": []
+      "minimumClientContentVersion": 3,
+      "requirements": [
+        {
+          "requirementId": "req_desert_best_score",
+          "progressSourceId": "player.best_score",
+          "targetValue": 200000
+        },
+        {
+          "requirementId": "req_desert_games_played",
+          "progressSourceId": "player.games_played",
+          "targetValue": 10
+        },
+        {
+          "requirementId": "req_desert_multi_line_clear",
+          "progressSourceId": "player.multi_line_clear_count",
+          "targetValue": 3
+        },
+        {
+          "requirementId": "req_desert_total_blocks",
+          "progressSourceId": "player.total_blocks",
+          "targetValue": 3500
+        },
+        {
+          "requirementId": "req_desert_total_lines",
+          "progressSourceId": "player.total_lines",
+          "targetValue": 400
+        }
+      ]
+    },
+    {
+      "worldId": "little_harbor",
+      "minimumClientContentVersion": 3,
+      "requirements": [
+        {
+          "requirementId": "req_harbor_all_clear",
+          "progressSourceId": "player.all_clear_count",
+          "targetValue": 2
+        },
+        {
+          "requirementId": "req_harbor_best_score",
+          "progressSourceId": "player.best_score",
+          "targetValue": 450000
+        },
+        {
+          "requirementId": "req_harbor_games_played",
+          "progressSourceId": "player.games_played",
+          "targetValue": 45
+        },
+        {
+          "requirementId": "req_harbor_lifetime_score",
+          "progressSourceId": "player.lifetime_score",
+          "targetValue": 6500000
+        },
+        {
+          "requirementId": "req_harbor_max_single_clear",
+          "progressSourceId": "player.max_single_clear_lines",
+          "targetValue": 3
+        },
+        {
+          "requirementId": "req_harbor_total_blocks",
+          "progressSourceId": "player.total_blocks",
+          "targetValue": 15000
+        },
+        {
+          "requirementId": "req_harbor_total_lines",
+          "progressSourceId": "player.total_lines",
+          "targetValue": 1800
+        }
+      ]
+    },
+    {
+      "worldId": "toy_arena",
+      "minimumClientContentVersion": 3,
+      "requirements": [
+        {
+          "requirementId": "req_arena_all_clear",
+          "progressSourceId": "player.all_clear_count",
+          "targetValue": 8
+        },
+        {
+          "requirementId": "req_arena_best_combo",
+          "progressSourceId": "player.best_combo",
+          "targetValue": 12
+        },
+        {
+          "requirementId": "req_arena_best_score",
+          "progressSourceId": "player.best_score",
+          "targetValue": 1000000
+        },
+        {
+          "requirementId": "req_arena_games_played",
+          "progressSourceId": "player.games_played",
+          "targetValue": 120
+        },
+        {
+          "requirementId": "req_arena_lifetime_score",
+          "progressSourceId": "player.lifetime_score",
+          "targetValue": 25000000
+        },
+        {
+          "requirementId": "req_arena_max_single_clear",
+          "progressSourceId": "player.max_single_clear_lines",
+          "targetValue": 4
+        },
+        {
+          "requirementId": "req_arena_multi_line_clear",
+          "progressSourceId": "player.multi_line_clear_count",
+          "targetValue": 60
+        },
+        {
+          "requirementId": "req_arena_total_blocks",
+          "progressSourceId": "player.total_blocks",
+          "targetValue": 50000
+        },
+        {
+          "requirementId": "req_arena_total_lines",
+          "progressSourceId": "player.total_lines",
+          "targetValue": 6000
+        }
+      ]
     }
   ]
 }

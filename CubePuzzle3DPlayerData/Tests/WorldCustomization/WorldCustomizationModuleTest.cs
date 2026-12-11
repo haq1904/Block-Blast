@@ -123,14 +123,23 @@ public sealed class WorldCustomizationModuleTest
 
     private static StoredWorldCustomizationState CreateReconciledBaselineState(long nowUnixSeconds = 1700000000)
     {
-        var state = StoredWorldCustomizationState.CreateDefault(nowUnixSeconds, 2);
-        state.UnlockedWorlds.Add(new StoredUnlockedWorldRecord
+        return StoredWorldCustomizationState.CreateDefault(nowUnixSeconds, 3);
+    }
+
+    private static PlayerProgressSnapshot CreateDesertOasisQualifiedProgress(long revision = 2)
+    {
+        return new PlayerProgressSnapshot(revision, new Dictionary<string, long>(System.StringComparer.OrdinalIgnoreCase)
         {
-            WorldId = "desert_oasis",
-            UnlockedAtUnixSeconds = nowUnixSeconds
+            ["player.best_score"] = 200000,
+            ["player.lifetime_score"] = 500000,
+            ["player.games_played"] = 10,
+            ["player.total_lines"] = 400,
+            ["player.total_blocks"] = 3500,
+            ["player.best_combo"] = 4,
+            ["player.all_clear_count"] = 0,
+            ["player.multi_line_clear_count"] = 3,
+            ["player.max_single_clear_lines"] = 3
         });
-        state.UnlockedWorlds.Sort((a, b) => string.Compare(a.WorldId, b.WorldId, System.StringComparison.Ordinal));
-        return state;
     }
 
     [Test]
@@ -142,7 +151,7 @@ public sealed class WorldCustomizationModuleTest
         var request = new SyncWorldCustomizationRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 2
+            ClientContentVersion = 3
         };
 
         var response = await _module.SyncWorldCustomization(_context, null!, request);
@@ -161,7 +170,7 @@ public sealed class WorldCustomizationModuleTest
         var request = new SelectWorldRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 2,
+            ClientContentVersion = 3,
             WorldId = "default",
             ExpectedWorldStateRevision = 4 // Mismatch: 4 != 5
         };
@@ -186,7 +195,7 @@ public sealed class WorldCustomizationModuleTest
         var request = new SelectWorldRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 2,
+            ClientContentVersion = 3,
             WorldId = "default",
             ExpectedWorldStateRevision = 2
         };
@@ -198,36 +207,40 @@ public sealed class WorldCustomizationModuleTest
     }
 
     [Test]
-    public async Task SyncWorldCustomization_ActiveNoRequirementWorld_UnlocksDesertOasis()
+    public async Task SyncWorldCustomization_QualifiedProgress_UnlocksDesertOasisAtCatalogV3()
     {
         _stateStore.SimulateMissing = false;
         _stateStore.StoredState = StoredWorldCustomizationState.CreateDefault(1700000000, 1);
+        _progressReader.Snapshot = CreateDesertOasisQualifiedProgress();
 
         var request = new SyncWorldCustomizationRequest
         {
             ProtocolVersion = 1,
-            ClientContentVersion = 2
+            ClientContentVersion = 3
         };
 
         var response = await _module.SyncWorldCustomization(_context, null!, request);
 
         Assert.That(response.Status, Is.EqualTo(SyncWorldCustomizationStatus.Success));
         Assert.That(_stateStore.SaveCallCount, Is.EqualTo(1));
-        Assert.That(_stateStore.StoredState!.LastEvaluatedServerCatalogVersion, Is.EqualTo(2));
+        Assert.That(_stateStore.StoredState!.LastEvaluatedServerCatalogVersion, Is.EqualTo(3));
         Assert.That(_stateStore.StoredState.UnlockedWorlds.Exists(w => w.WorldId == "default"), Is.True);
         Assert.That(_stateStore.StoredState.UnlockedWorlds.Exists(w => w.WorldId == "desert_oasis"), Is.True);
+        Assert.That(_stateStore.StoredState.UnlockedWorlds.Exists(w => w.WorldId == "toy_arena"), Is.False);
     }
 
     [Test]
-    public async Task SelectWorld_ClientVersion2_SelectsDesertOasisThenReturnsToDefault()
+    public async Task SelectWorld_ClientVersion3_SelectsUnlockedDesertOasisThenReturnsToDefault()
     {
+        _progressReader.Snapshot = CreateDesertOasisQualifiedProgress();
+
         var syncResponse = await _module.SyncWorldCustomization(
             _context,
             null!,
             new SyncWorldCustomizationRequest
             {
                 ProtocolVersion = 1,
-                ClientContentVersion = 2
+                ClientContentVersion = 3
             });
 
         Assert.That(syncResponse.Status, Is.EqualTo(SyncWorldCustomizationStatus.Success));
@@ -239,7 +252,7 @@ public sealed class WorldCustomizationModuleTest
             new SelectWorldRequest
             {
                 ProtocolVersion = 1,
-                ClientContentVersion = 2,
+                ClientContentVersion = 3,
                 WorldId = "desert_oasis",
                 ExpectedWorldStateRevision = 1
             });
@@ -254,7 +267,7 @@ public sealed class WorldCustomizationModuleTest
             new SelectWorldRequest
             {
                 ProtocolVersion = 1,
-                ClientContentVersion = 2,
+                ClientContentVersion = 3,
                 WorldId = "default",
                 ExpectedWorldStateRevision = 2
             });

@@ -62,18 +62,25 @@ public static class GameResultValidator
         if (request.Score < 0 || request.Score > PlayerDataConstants.MaxScore ||
             request.LinesCleared < 0 || request.LinesCleared > PlayerDataConstants.MaxMetric ||
             request.BlocksPlaced < 0 || request.BlocksPlaced > PlayerDataConstants.MaxMetric ||
-            request.BestCombo < 0 || request.BestCombo > PlayerDataConstants.MaxMetric)
+            request.BestCombo < 0 || request.BestCombo > PlayerDataConstants.MaxMetric ||
+            request.AllClearCount < 0 || request.AllClearCount > PlayerDataConstants.MaxMetric ||
+            request.MultiLineClearCount < 0 || request.MultiLineClearCount > PlayerDataConstants.MaxMetric ||
+            request.MaxSingleClearLines < 0 || request.MaxSingleClearLines > 16)
         {
             return ValidationResult.Fail(PlayerDataConstants.RejectionCodes.MetricOutOfRange);
         }
 
-        if (request.BestCombo > request.LinesCleared)
+        if (request.BestCombo > request.LinesCleared ||
+            request.AllClearCount > request.LinesCleared ||
+            ((long)request.MultiLineClearCount * 3L) > request.LinesCleared ||
+            request.MaxSingleClearLines > request.LinesCleared)
         {
             return ValidationResult.Fail(PlayerDataConstants.RejectionCodes.InvalidMetricRelation);
         }
 
         if (request.BlocksPlaced == 0 &&
-            (request.Score != 0 || request.LinesCleared != 0 || request.BestCombo != 0))
+            (request.Score != 0 || request.LinesCleared != 0 || request.BestCombo != 0 ||
+             request.AllClearCount != 0 || request.MultiLineClearCount != 0 || request.MaxSingleClearLines != 0))
         {
             return ValidationResult.Fail(PlayerDataConstants.RejectionCodes.InvalidMetricRelation);
         }

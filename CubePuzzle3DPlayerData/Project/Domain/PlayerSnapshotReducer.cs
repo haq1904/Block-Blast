@@ -41,6 +41,9 @@ public static class PlayerSnapshotReducer
             long newTotalLines = current.LifetimeStats.TotalLinesCleared + request.LinesCleared;
             long newTotalBlocks = current.LifetimeStats.TotalBlocksPlaced + request.BlocksPlaced;
             int newBestCombo = Math.Max(current.LifetimeStats.BestCombo, request.BestCombo);
+            long newAllClearCount = current.LifetimeStats.AllClearCount + request.AllClearCount;
+            long newMultiLineClearCount = current.LifetimeStats.MultiLineClearCount + request.MultiLineClearCount;
+            int newMaxSingleClearLines = Math.Max(current.LifetimeStats.MaxSingleClearLines, request.MaxSingleClearLines);
 
             bool isFirstGame = current.LifetimeStats.GamesPlayed == 0L;
             bool isNewPersonalBest = false;
@@ -67,7 +70,10 @@ public static class PlayerSnapshotReducer
                 newTotalLines,
                 newTotalBlocks,
                 newBestCombo,
-                newPbBreakCount);
+                newPbBreakCount,
+                newAllClearCount,
+                newMultiLineClearCount,
+                newMaxSingleClearLines);
 
             // 2. Recent games (oldest -> newest, max 7)
             var newRecentGames = new List<RecentGameResultContract>(current.RecentGames ?? Enumerable.Empty<RecentGameResultContract>());

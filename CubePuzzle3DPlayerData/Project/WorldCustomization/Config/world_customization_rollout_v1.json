@@ -1,14 +1,30 @@
 {
   "exportSchemaVersion": 1,
-  "serverCatalogVersion": 2,
-  "expectedContentHash": "1aaa4d2601539ed73f2d6b61a21ec31185305080a6f37024a464aaa0c601f82a",
+  "serverCatalogVersion": 3,
+  "expectedContentHash": "08e9ddf2dd62ab31059fcd75b86ceec3cbca0ee5cbbb49045a894269012cc634",
   "worlds": [
+    {
+      "worldId": "candy_grove",
+      "isActive": true
+    },
+    {
+      "worldId": "cloud_garden",
+      "isActive": true
+    },
     {
       "worldId": "default",
       "isActive": true
     },
     {
       "worldId": "desert_oasis",
+      "isActive": true
+    },
+    {
+      "worldId": "little_harbor",
+      "isActive": true
+    },
+    {
+      "worldId": "toy_arena",
       "isActive": true
     }
   ]
