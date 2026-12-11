@@ -129,6 +129,9 @@ namespace BlockBlast.Features.PlayerData
                             dto.blocksPlaced,
                             dto.bestCombo,
                             dto.completedAtUnixSeconds,
+                            dto.allClearCount,
+                            dto.multiLineClearCount,
+                            dto.maxSingleClearLines,
                             dto.schemaVersion));
                     }
                 }
@@ -160,7 +163,10 @@ namespace BlockBlast.Features.PlayerData
                     linesCleared = item.LinesCleared,
                     blocksPlaced = item.BlocksPlaced,
                     bestCombo = item.BestCombo,
-                    completedAtUnixSeconds = item.CompletedAtUnixSeconds
+                    completedAtUnixSeconds = item.CompletedAtUnixSeconds,
+                    allClearCount = item.AllClearCount,
+                    multiLineClearCount = item.MultiLineClearCount,
+                    maxSingleClearLines = item.MaxSingleClearLines
                 });
             }
 
@@ -306,6 +312,9 @@ namespace BlockBlast.Features.PlayerData
             public int blocksPlaced;
             public int bestCombo;
             public long completedAtUnixSeconds;
+            public int allClearCount;
+            public int multiLineClearCount;
+            public int maxSingleClearLines;
         }
     }
 }

@@ -11,6 +11,9 @@ namespace BlockBlast.Features.WorldCustomization.Domain
         public const string TotalLines = "player.total_lines";
         public const string TotalBlocks = "player.total_blocks";
         public const string BestCombo = "player.best_combo";
+        public const string AllClearCount = "player.all_clear_count";
+        public const string MultiLineClearCount = "player.multi_line_clear_count";
+        public const string MaxSingleClearLines = "player.max_single_clear_lines";
 
         public static readonly IReadOnlyList<string> All = new[]
         {
@@ -19,7 +22,10 @@ namespace BlockBlast.Features.WorldCustomization.Domain
             GamesPlayed,
             TotalLines,
             TotalBlocks,
-            BestCombo
+            BestCombo,
+            AllClearCount,
+            MultiLineClearCount,
+            MaxSingleClearLines
         };
 
         public static bool IsValid(string progressSourceId)

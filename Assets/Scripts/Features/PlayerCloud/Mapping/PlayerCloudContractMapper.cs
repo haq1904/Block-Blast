@@ -23,7 +23,10 @@ namespace BlockBlast.Features.PlayerCloud.Mapping
                 LinesCleared = result.LinesCleared,
                 BlocksPlaced = result.BlocksPlaced,
                 BestCombo = result.BestCombo,
-                CompletedAtUnixSeconds = result.CompletedAtUnixSeconds
+                CompletedAtUnixSeconds = result.CompletedAtUnixSeconds,
+                AllClearCount = result.AllClearCount,
+                MultiLineClearCount = result.MultiLineClearCount,
+                MaxSingleClearLines = result.MaxSingleClearLines
             };
         }
 
@@ -54,7 +57,10 @@ namespace BlockBlast.Features.PlayerCloud.Mapping
                 contract.LifetimeStats.TotalLinesCleared,
                 contract.LifetimeStats.TotalBlocksPlaced,
                 contract.LifetimeStats.BestCombo,
-                contract.LifetimeStats.PersonalBestBreakCount);
+                contract.LifetimeStats.PersonalBestBreakCount,
+                contract.LifetimeStats.AllClearCount,
+                contract.LifetimeStats.MultiLineClearCount,
+                contract.LifetimeStats.MaxSingleClearLines);
 
             var currentWeek = new WeeklyPlayerStats(
                 contract.CurrentWeek.WeekStartUnixSeconds,
@@ -224,7 +230,8 @@ namespace BlockBlast.Features.PlayerCloud.Mapping
 
             if (contract.LifetimeStats.GamesPlayed < 0 || contract.LifetimeStats.TotalScore < 0 || contract.LifetimeStats.BestScore < 0 ||
                 contract.LifetimeStats.TotalLinesCleared < 0 || contract.LifetimeStats.TotalBlocksPlaced < 0 || contract.LifetimeStats.BestCombo < 0 ||
-                contract.LifetimeStats.PersonalBestBreakCount < 0)
+                contract.LifetimeStats.PersonalBestBreakCount < 0 || contract.LifetimeStats.AllClearCount < 0 ||
+                contract.LifetimeStats.MultiLineClearCount < 0 || contract.LifetimeStats.MaxSingleClearLines < 0)
             {
                 throw new FormatException("Lifetime stats metrics cannot be negative.");
             }

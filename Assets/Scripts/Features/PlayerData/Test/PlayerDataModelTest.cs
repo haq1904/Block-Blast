@@ -99,5 +99,23 @@ namespace BlockBlast.Features.PlayerData.Test
             Assert.IsTrue(AchievementCatalog.Definitions.ContainsKey(AchievementCatalog.NewHeights));
             Assert.AreEqual(1L, AchievementCatalog.Definitions[AchievementCatalog.NewHeights]);
         }
+
+        [Test]
+        public void GameResult_And_PlayerStats_ValidateNewClearMetrics()
+        {
+            var result = new GameResult("session_ext", 210000, 18, 80, 7, 1700000000L, 2, 3, 5, PlayerDataSchema.CurrentVersion);
+            Assert.AreEqual(2, result.AllClearCount);
+            Assert.AreEqual(3, result.MultiLineClearCount);
+            Assert.AreEqual(5, result.MaxSingleClearLines);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => new GameResult("s", 0, 0, 0, 0, 0, -1, 0, 0, 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new GameResult("s", 0, 0, 0, 0, 0, 0, -1, 0, 1));
+            Assert.Throws<ArgumentOutOfRangeException>(() => new GameResult("s", 0, 0, 0, 0, 0, 0, 0, -1, 1));
+
+            var stats = new PlayerStats(10, 500000, 200000, 100, 500, 6, 1, -3, -2, -1);
+            Assert.AreEqual(0L, stats.AllClearCount);
+            Assert.AreEqual(0L, stats.MultiLineClearCount);
+            Assert.AreEqual(0, stats.MaxSingleClearLines);
+        }
     }
 }

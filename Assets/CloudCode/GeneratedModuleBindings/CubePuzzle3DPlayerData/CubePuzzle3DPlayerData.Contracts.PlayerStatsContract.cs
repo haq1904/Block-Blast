@@ -13,6 +13,9 @@ namespace Unity.Services.CloudCode.GeneratedBindings.CubePuzzle3DPlayerData.Cont
         public long TotalBlocksPlaced;
         public int BestCombo;
         public long PersonalBestBreakCount;
+        public long AllClearCount;
+        public long MultiLineClearCount;
+        public int MaxSingleClearLines;
 
         [Preserve]
         public PlayerStatsContract ()

@@ -100,5 +100,29 @@ namespace BlockBlast.Features.PlayerData.Test
             Assert.Throws<FormatException>(() => _serializer.DeserializeGameResult("not json"));
             Assert.Throws<ArgumentException>(() => _serializer.DeserializeSnapshot(null));
         }
+
+        [Test]
+        public void GameResult_AndSnapshot_RoundTripNewMetrics_AndLegacyV1DefaultsToZero()
+        {
+            var originalResult = new GameResult("session_new", 220000, 20, 90, 6, 1712345678L, 2, 4, 5, PlayerDataSchema.CurrentVersion);
+            string resultJson = _serializer.SerializeGameResult(originalResult);
+            var restoredResult = _serializer.DeserializeGameResult(resultJson);
+            Assert.AreEqual(2, restoredResult.AllClearCount);
+            Assert.AreEqual(4, restoredResult.MultiLineClearCount);
+            Assert.AreEqual(5, restoredResult.MaxSingleClearLines);
+
+            string legacyJson = "{\"schemaVersion\":1,\"gameSessionId\":\"legacy_1\",\"score\":1200,\"linesCleared\":5,\"blocksPlaced\":20,\"bestCombo\":2,\"completedAtUnixSeconds\":1700000000}";
+            var legacyResult = _serializer.DeserializeGameResult(legacyJson);
+            Assert.AreEqual(0, legacyResult.AllClearCount);
+            Assert.AreEqual(0, legacyResult.MultiLineClearCount);
+            Assert.AreEqual(0, legacyResult.MaxSingleClearLines);
+
+            var lifetime = new PlayerStats(15, 2500000, 320000, 450, 3600, 7, 3, 5, 12, 4);
+            var snapshot = new GameCenterSnapshot(5L, 1711000000L, 1712000300L, lifetime, null, null, 80L, null, null, null);
+            var restoredSnapshot = _serializer.DeserializeSnapshot(_serializer.SerializeSnapshot(snapshot));
+            Assert.AreEqual(5L, restoredSnapshot.LifetimeStats.AllClearCount);
+            Assert.AreEqual(12L, restoredSnapshot.LifetimeStats.MultiLineClearCount);
+            Assert.AreEqual(4, restoredSnapshot.LifetimeStats.MaxSingleClearLines);
+        }
     }
 }

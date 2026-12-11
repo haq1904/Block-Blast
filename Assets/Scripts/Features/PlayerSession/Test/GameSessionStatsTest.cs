@@ -79,5 +79,30 @@ namespace BlockBlast.Features.PlayerSession.Test
             Assert.AreEqual(4, stats.BlocksPlaced);
             Assert.AreEqual(1, stats.LinesCleared);
         }
+
+        [Test]
+        public void RecordPlacement_TracksAllClearMultiLineClearAndMaxSingleClearLines()
+        {
+            var stats = new GameSessionStats("test_session_metrics");
+
+            // 2 lines does not count toward multi-line clear (>= 3); all-clear without cleared lines ignored
+            stats.RecordPlacement(4, 0, isAllClear: true);
+            stats.RecordPlacement(3, 2, isAllClear: false);
+            Assert.AreEqual(0, stats.AllClearCount);
+            Assert.AreEqual(0, stats.MultiLineClearCount);
+            Assert.AreEqual(2, stats.MaxSingleClearLines);
+
+            // 3+ lines increments MultiLineClearCount and updates MaxSingleClearLines; all-clear increments AllClearCount
+            stats.RecordPlacement(5, 3, isAllClear: false);
+            stats.RecordPlacement(4, 4, isAllClear: true);
+            Assert.AreEqual(1, stats.AllClearCount);
+            Assert.AreEqual(2, stats.MultiLineClearCount);
+            Assert.AreEqual(4, stats.MaxSingleClearLines);
+
+            var result = stats.Complete(250000, 7, 1700000010L);
+            Assert.AreEqual(1, result.AllClearCount);
+            Assert.AreEqual(2, result.MultiLineClearCount);
+            Assert.AreEqual(4, result.MaxSingleClearLines);
+        }
     }
 }

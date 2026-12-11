@@ -18,7 +18,10 @@ namespace BlockBlast.Features.PlayerData
                 linesCleared = result.LinesCleared,
                 blocksPlaced = result.BlocksPlaced,
                 bestCombo = result.BestCombo,
-                completedAtUnixSeconds = result.CompletedAtUnixSeconds
+                completedAtUnixSeconds = result.CompletedAtUnixSeconds,
+                allClearCount = result.AllClearCount,
+                multiLineClearCount = result.MultiLineClearCount,
+                maxSingleClearLines = result.MaxSingleClearLines
             };
 
             return JsonUtility.ToJson(dto);
@@ -50,6 +53,9 @@ namespace BlockBlast.Features.PlayerData
                 dto.blocksPlaced,
                 dto.bestCombo,
                 dto.completedAtUnixSeconds,
+                dto.allClearCount,
+                dto.multiLineClearCount,
+                dto.maxSingleClearLines,
                 dto.schemaVersion);
         }
 
@@ -204,7 +210,10 @@ namespace BlockBlast.Features.PlayerData
                 totalLinesCleared = stats.TotalLinesCleared,
                 totalBlocksPlaced = stats.TotalBlocksPlaced,
                 bestCombo = stats.BestCombo,
-                personalBestBreakCount = stats.PersonalBestBreakCount
+                personalBestBreakCount = stats.PersonalBestBreakCount,
+                allClearCount = stats.AllClearCount,
+                multiLineClearCount = stats.MultiLineClearCount,
+                maxSingleClearLines = stats.MaxSingleClearLines
             };
         }
 
@@ -218,7 +227,10 @@ namespace BlockBlast.Features.PlayerData
                 dto.totalLinesCleared,
                 dto.totalBlocksPlaced,
                 dto.bestCombo,
-                dto.personalBestBreakCount);
+                dto.personalBestBreakCount,
+                dto.allClearCount,
+                dto.multiLineClearCount,
+                dto.maxSingleClearLines);
         }
 
         private static WeeklyPlayerStatsDto ToDto(WeeklyPlayerStats stats)
@@ -259,6 +271,9 @@ namespace BlockBlast.Features.PlayerData
             public int blocksPlaced;
             public int bestCombo;
             public long completedAtUnixSeconds;
+            public int allClearCount;
+            public int multiLineClearCount;
+            public int maxSingleClearLines;
         }
 
         [Serializable]
@@ -271,6 +286,9 @@ namespace BlockBlast.Features.PlayerData
             public long totalBlocksPlaced;
             public int bestCombo;
             public long personalBestBreakCount;
+            public long allClearCount;
+            public long multiLineClearCount;
+            public int maxSingleClearLines;
         }
 
         [Serializable]

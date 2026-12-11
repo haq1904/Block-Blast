@@ -233,6 +233,28 @@ namespace BlockBlast.Features.PlayerCloud.Test
             Assert.AreEqual(CloudFailureKind.InvalidResponse, malformedResult.FailureKind);
         }
 
+        [Test]
+        public void Mapper_PreservesAndValidatesNewClearMetrics()
+        {
+            var result = new GameResult("session_metrics", 240000, 16, 60, 5, 1700000000L, 1, 3, 4, PlayerDataSchema.CurrentVersion);
+            var request = PlayerCloudContractMapper.ToGeneratedRequest(result);
+            Assert.AreEqual(1, request.AllClearCount);
+            Assert.AreEqual(3, request.MultiLineClearCount);
+            Assert.AreEqual(4, request.MaxSingleClearLines);
+
+            var contract = CreateValidContract();
+            contract.LifetimeStats.AllClearCount = 2L;
+            contract.LifetimeStats.MultiLineClearCount = 9L;
+            contract.LifetimeStats.MaxSingleClearLines = 4;
+            var domain = PlayerCloudContractMapper.ToDomainSnapshot(contract);
+            Assert.AreEqual(2L, domain.LifetimeStats.AllClearCount);
+            Assert.AreEqual(9L, domain.LifetimeStats.MultiLineClearCount);
+            Assert.AreEqual(4, domain.LifetimeStats.MaxSingleClearLines);
+
+            contract.LifetimeStats.AllClearCount = -1L;
+            Assert.Throws<FormatException>(() => PlayerCloudContractMapper.ToDomainSnapshot(contract));
+        }
+
         private static Generated.GameCenterSnapshotContract CreateValidContract()
         {
             return new Generated.GameCenterSnapshotContract

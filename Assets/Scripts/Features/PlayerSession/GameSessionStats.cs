@@ -5,10 +5,15 @@ namespace BlockBlast.Features.PlayerSession
 {
     public sealed class GameSessionStats : IGameSessionStats
     {
+        public const int MultiLineClearThreshold = 3;
+
         public string GameSessionId { get; }
         public int LinesCleared { get; private set; }
         public int BlocksPlaced { get; private set; }
         public int BestCombo { get; private set; }
+        public int AllClearCount { get; private set; }
+        public int MultiLineClearCount { get; private set; }
+        public int MaxSingleClearLines { get; private set; }
         public bool IsCompleted { get; private set; }
 
         public GameSessionStats(string gameSessionId = null)
@@ -18,7 +23,7 @@ namespace BlockBlast.Features.PlayerSession
                 : gameSessionId;
         }
 
-        public void RecordPlacement(int tilesPlaced, int totalLinesCleared)
+        public void RecordPlacement(int tilesPlaced, int totalLinesCleared, bool isAllClear = false)
         {
             if (IsCompleted)
             {
@@ -37,6 +42,21 @@ namespace BlockBlast.Features.PlayerSession
 
             BlocksPlaced += tilesPlaced;
             LinesCleared += totalLinesCleared;
+
+            if (totalLinesCleared >= MultiLineClearThreshold)
+            {
+                MultiLineClearCount++;
+            }
+
+            if (totalLinesCleared > MaxSingleClearLines)
+            {
+                MaxSingleClearLines = totalLinesCleared;
+            }
+
+            if (isAllClear && totalLinesCleared > 0)
+            {
+                AllClearCount++;
+            }
         }
 
         public GameResult Complete(int finalScore, int bestCombo, long completedAtUnixSeconds)
@@ -71,6 +91,9 @@ namespace BlockBlast.Features.PlayerSession
                 BlocksPlaced,
                 bestCombo,
                 completedAtUnixSeconds,
+                AllClearCount,
+                MultiLineClearCount,
+                MaxSingleClearLines,
                 PlayerDataSchema.CurrentVersion);
         }
     }

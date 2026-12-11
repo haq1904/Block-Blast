@@ -102,7 +102,7 @@ namespace BlockBlast.Features.PlayerSession
                 return;
             }
 
-            _sessionStats.RecordPlacement(tilesPlaced, totalLinesCleared);
+            _sessionStats.RecordPlacement(tilesPlaced, totalLinesCleared, isAllClear);
         }
 
         public void HandleNoMovesLeft()
