@@ -156,6 +156,10 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
                 _overlayView.ConfirmCancelled -= HandleConfirmCancelled;
                 _overlayView.ConfirmCancelled += HandleConfirmCancelled;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                _overlayView.DevUnlockToggleRequested -= HandleDevUnlockToggleRequested;
+                _overlayView.DevUnlockToggleRequested += HandleDevUnlockToggleRequested;
+#endif
             }
         }
 
@@ -180,6 +184,9 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 _overlayView.UseRequested -= HandleUseRequested;
                 _overlayView.ConfirmAccepted -= HandleConfirmAccepted;
                 _overlayView.ConfirmCancelled -= HandleConfirmCancelled;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                _overlayView.DevUnlockToggleRequested -= HandleDevUnlockToggleRequested;
+#endif
             }
         }
 
@@ -319,6 +326,14 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             }
         }
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private void HandleDevUnlockToggleRequested()
+        {
+            if (_isBusy || IsConfirmationPending) return;
+            SetDevUnlockBypassEnabled(!IsDevUnlockBypassEnabled);
+        }
+#endif
+
         public async Task<bool> ExecuteSelectionTransactionAsync(string targetWorldId)
         {
             if (_isBusy || string.IsNullOrWhiteSpace(targetWorldId) || _selectionApplier == null)
@@ -354,8 +369,15 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                                                currentState == null ||
                                                !currentState.HasAuthoritativeSnapshot ||
                                                currentState.SyncState == CloudSyncState.Offline);
+            bool isTargetServerUnlocked = currentState != null &&
+                                          currentState.HasAuthoritativeSnapshot &&
+                                          currentState.Snapshot != null &&
+                                          currentState.Snapshot.TryGetWorld(targetWorldId, out var targetSnapshotItem) &&
+                                          targetSnapshotItem != null &&
+                                          targetSnapshotItem.IsUnlocked;
+            bool isDevUnlockLocalBypass = GetIsDevUnlockBypassEnabled() && !isTargetServerUnlocked;
 
-            if (!isTargetLocalOnly && !isRestoringDefaultFromLocalOnly && !isOfflineZeroReqLocalApply)
+            if (!isTargetLocalOnly && !isRestoringDefaultFromLocalOnly && !isOfflineZeroReqLocalApply && !isDevUnlockLocalBypass)
             {
                 if (_cloudService == null || currentState == null || !currentState.HasAuthoritativeSnapshot)
                 {
@@ -373,7 +395,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
             try
             {
-                if (isTargetLocalOnly || isRestoringDefaultFromLocalOnly || isOfflineZeroReqLocalApply)
+                if (isTargetLocalOnly || isRestoringDefaultFromLocalOnly || isOfflineZeroReqLocalApply || isDevUnlockLocalBypass)
                 {
                     _activeBusyState = WorldCustomizationLobbyPresentationState.ApplyingLocalWorld;
                     RenderCurrent();
@@ -475,6 +497,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             var cloudState = _cloudService != null ? _cloudService.State : null;
             bool preferLocalSelection = _worldService != null && _worldService.HasPersistedSelection;
 
+            bool allowDevUnlockAll = GetIsDevUnlockBypassEnabled();
+
             var viewData = _mapper.Map(
                 _catalog,
                 cloudState,
@@ -484,9 +508,13 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 _activeBusyState,
                 _busyErrorMessage,
                 preferLocalSelection,
-                ResolveCachedLifetimeStats());
+                ResolveCachedLifetimeStats(),
+                allowDevUnlockAll);
 
             _overlayView.Render(viewData);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            _overlayView.SetDevUnlockState(allowDevUnlockAll);
+#endif
         }
     }
 }

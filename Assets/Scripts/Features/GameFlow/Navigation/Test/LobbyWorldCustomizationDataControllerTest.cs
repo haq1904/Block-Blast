@@ -139,6 +139,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         [TearDown]
         public void TearDown()
         {
+            PlayerPrefs.DeleteKey("world_customization.dev_unlock_all");
             UnityEngine.Object.DestroyImmediate(_holder);
             UnityEngine.Object.DestroyImmediate(_catalog);
         }
@@ -418,6 +419,41 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             _cloudService.RaiseStateChanged(WorldCustomizationCloudState.Synced(staleServerSnapshot));
             Assert.That(_worldService.SelectedWorldId, Is.EqualTo("desert_oasis"));
+        }
+
+        [Test]
+        public async Task DevUnlockBypass_AllowsSelectingLockedWorldLocallyAndPreservesSelectionAcrossSync()
+        {
+            var req = ScriptableObject.CreateInstance<WorldUnlockRequirementSO>();
+            req.SetData("req_score", "Score {0}", WorldCustomization.Domain.WorldProgressSourceIds.BestScore, 999999);
+            var lockedToyDef = new WorldDefinition("toy_arena", "Toy Arena", null, "Assets/Scenes/WorldContent/World_ToyArena.unity", 2, new[] { req });
+            _catalog.SetData(2, "default", new[] { _defaultDef, lockedToyDef });
+
+            var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+            var toyReq = new WorldCustomizationSnapshotRequirementItem("req_score", 0, 999999, false);
+            var lockedToyItem = new WorldCustomizationSnapshotItem("toy_arena", 2, false, new[] { toyReq });
+            var serverSnapshot = new WorldCustomizationSnapshot(1, 2, 5, 10, "default", 0, new[] { defaultItem, lockedToyItem });
+            _cloudService.State = WorldCustomizationCloudState.Synced(serverSnapshot);
+
+            try
+            {
+                _controller.SetDevUnlockBypassEnabled(true);
+                Assert.That(_controller.IsDevUnlockBypassEnabled, Is.True);
+
+                bool selected = await _controller.ExecuteSelectionTransactionAsync("toy_arena");
+                Assert.That(selected, Is.True);
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("toy_arena"));
+                Assert.That(_cloudService.SelectCallsCount, Is.EqualTo(0), "Dev bypass should apply locally without failing on server lock.");
+
+                _worldService.HasPersistedSelection = true;
+                _controller.ReconcileSelectionOnActivation();
+                Assert.That(_worldService.SelectedWorldId, Is.EqualTo("toy_arena"), "Dev bypass should preserve local selection across cloud reconciliation.");
+            }
+            finally
+            {
+                _controller.SetDevUnlockBypassEnabled(false);
+                UnityEngine.Object.DestroyImmediate(req);
+            }
         }
     }
 }

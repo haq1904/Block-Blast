@@ -291,5 +291,31 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 Object.DestroyImmediate(localCatalog);
             }
         }
+
+        [Test]
+        public void Map_WhenAllowDevUnlockAllTrue_UnlocksLockedWorldAndKeepsRequirementsVisible()
+        {
+            var reqItem = new WorldCustomizationSnapshotRequirementItem("score_100", 25, 100, false);
+            var desertItem = new WorldCustomizationSnapshotItem("world_desert", 1, false, new[] { reqItem });
+            var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+
+            var snapshot = new WorldCustomizationSnapshot(1, 1, 1, 1, "default", 0, new[] { defaultItem, desertItem });
+            var cloudState = WorldCustomizationCloudState.Failed(snapshot, hasAuthoritativeSnapshot: true, "OFFLINE");
+
+            var result = _mapper.Map(
+                _catalog,
+                cloudState,
+                "default",
+                1,
+                isBusy: false,
+                allowDevUnlockAll: true);
+
+            Assert.That(result.CurrentItem.WorldId, Is.EqualTo("world_desert"));
+            Assert.That(result.CurrentItem.IsUnlocked, Is.True);
+            Assert.That(result.CurrentItem.CanSelect, Is.True);
+            Assert.That(result.CurrentItem.Requirements.Count, Is.EqualTo(1));
+            Assert.That(result.CurrentItem.Requirements[0].CurrentValue, Is.EqualTo(25));
+            Assert.That(result.CurrentItem.Requirements[0].IsCompleted, Is.False);
+        }
     }
 }

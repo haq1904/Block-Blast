@@ -10,11 +10,54 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 {
     public sealed partial class LobbyWorldCustomizationDataController
     {
+        private const string DevUnlockPrefsKey = "world_customization.dev_unlock_all";
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        private bool? _isDevUnlockBypassEnabled;
+
+        public bool IsDevUnlockBypassEnabled
+        {
+            get
+            {
+                if (!_isDevUnlockBypassEnabled.HasValue)
+                {
+                    _isDevUnlockBypassEnabled = PlayerPrefs.GetInt(DevUnlockPrefsKey, 0) == 1;
+                }
+                return _isDevUnlockBypassEnabled.Value;
+            }
+        }
+
+        public void SetDevUnlockBypassEnabled(bool enabled)
+        {
+            _isDevUnlockBypassEnabled = enabled;
+            PlayerPrefs.SetInt(DevUnlockPrefsKey, enabled ? 1 : 0);
+            PlayerPrefs.Save();
+
+            if (_isOverlayOpen)
+            {
+                RenderCurrent();
+            }
+        }
+#endif
+
+        private bool GetIsDevUnlockBypassEnabled()
+        {
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            return IsDevUnlockBypassEnabled;
+#else
+            return false;
+#endif
+        }
+
         private bool IsUndeployedZeroRequirementWorld(string worldId, WorldCustomizationCloudState cloudState)
         {
             if (string.IsNullOrWhiteSpace(worldId) || _catalog == null || !_catalog.TryGetWorld(worldId, out var def) || def == null)
             {
                 return false;
+            }
+
+            if (GetIsDevUnlockBypassEnabled())
+            {
+                return true;
             }
 
             bool isDefault = string.Equals(_catalog.DefaultWorldId, def.Id, StringComparison.Ordinal) ||
@@ -38,6 +81,11 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             if (string.IsNullOrWhiteSpace(worldId) || _catalog == null || !_catalog.TryGetWorld(worldId, out var def) || def == null)
             {
                 return false;
+            }
+
+            if (GetIsDevUnlockBypassEnabled())
+            {
+                return true;
             }
 
             bool isDefault = string.Equals(_catalog.DefaultWorldId, def.Id, StringComparison.Ordinal) ||

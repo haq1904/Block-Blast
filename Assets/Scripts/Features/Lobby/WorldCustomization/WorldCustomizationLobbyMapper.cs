@@ -21,7 +21,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             WorldCustomizationLobbyPresentationState? busyState = null,
             string overrideErrorMessage = null,
             bool preferLocalAppliedSelection = false,
-            PlayerStats fallbackLifetimeStats = null)
+            PlayerStats fallbackLifetimeStats = null,
+            bool allowDevUnlockAll = false)
         {
             if (catalog == null || catalog.Worlds == null || catalog.Worlds.Count == 0)
             {
@@ -130,7 +131,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                     }
                 }
 
-                bool isUnlocked = isDefault ||
+                bool isUnlocked = allowDevUnlockAll ||
+                                  isDefault ||
                                   isUndeployedZeroReq ||
                                   (isPendingServerUpgrade
                                       ? allLocalRequirementsMet
@@ -139,8 +141,13 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 bool canBypassOfflineForLocal = preferLocalAppliedSelection && !hasLocalRequirements &&
                                                 state != WorldCustomizationLobbyPresentationState.ContentMismatch &&
                                                 state != WorldCustomizationLobbyPresentationState.UpdateRequired;
+                bool canBypassDevUnlock = allowDevUnlockAll &&
+                                          !isBusy &&
+                                          state != WorldCustomizationLobbyPresentationState.ContentMismatch &&
+                                          state != WorldCustomizationLobbyPresentationState.UpdateRequired;
                 bool itemActionable = isSystemActionable ||
                                       canBypassOfflineForLocal ||
+                                      canBypassDevUnlock ||
                                       ((isUndeployedZeroReq || isLocalSelectionUndeployed) && isLocalZeroReqActionable);
 
                 bool canSelect = isUnlocked && !isSelected && itemActionable;
