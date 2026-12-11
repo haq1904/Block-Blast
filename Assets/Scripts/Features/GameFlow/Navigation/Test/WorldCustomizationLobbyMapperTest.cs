@@ -240,5 +240,56 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 Object.DestroyImmediate(localCatalog);
             }
         }
+
+        [Test]
+        public void Map_FormatsThousandsWithInvariantCulture_AndUsesLocalProgressWhenServerVersionLags()
+        {
+            var reqScore = ScriptableObject.CreateInstance<WorldUnlockRequirementSO>();
+            var reqAllClear = ScriptableObject.CreateInstance<WorldUnlockRequirementSO>();
+            var localCatalog = ScriptableObject.CreateInstance<WorldCatalogSO>();
+            try
+            {
+                reqScore.SetData("req_desert_best_score", "Reach {0:N0} best score", WorldCustomization.Domain.WorldProgressSourceIds.BestScore, 200000);
+                reqAllClear.SetData("req_desert_all_clear", "Clear the entire board {0:N0} time", WorldCustomization.Domain.WorldProgressSourceIds.AllClearCount, 1);
+
+                var desertV3 = new WorldDefinition(
+                    "desert_oasis",
+                    "Desert Oasis",
+                    null,
+                    "Assets/Scenes/WorldContent/World_DesertOasis.unity",
+                    3,
+                    new[] { reqScore, reqAllClear });
+
+                localCatalog.SetData(3, "default", new[] { _defaultDef, desertV3 });
+
+                // Server is still v2 (0 requirements, erroneously marked IsUnlocked = true)
+                var defaultItem = new WorldCustomizationSnapshotItem("default", 1, true, null);
+                var desertServerV2 = new WorldCustomizationSnapshotItem("desert_oasis", 2, true, null);
+                var snapshot = new WorldCustomizationSnapshot(1, 2, 1, 1, "default", 0, new[] { defaultItem, desertServerV2 });
+                var cloudState = WorldCustomizationCloudState.Synced(snapshot);
+
+                // Partial progress locally -> stays locked, formats 200,000 cleanly, no ContentMismatch
+                var partialStats = new PlayerData.PlayerStats(5, 300000, 150000, 100, 1000, 3, 0, 0, 1, 2);
+                var partialView = _mapper.Map(localCatalog, cloudState, "default", 1, false, fallbackLifetimeStats: partialStats);
+                Assert.That(partialView.State, Is.EqualTo(WorldCustomizationLobbyPresentationState.Ready));
+                Assert.That(partialView.CurrentItem.IsUnlocked, Is.False);
+                Assert.That(partialView.CurrentItem.CanSelect, Is.False);
+                Assert.That(partialView.CurrentItem.Requirements[0].Description, Is.EqualTo("Reach 200,000 best score"));
+                Assert.That(partialView.CurrentItem.Requirements[0].CurrentValue, Is.EqualTo(150000L));
+                Assert.That(partialView.CurrentItem.Requirements[1].IsCompleted, Is.False);
+
+                // Full progress locally -> unlocks locally
+                var completeStats = new PlayerData.PlayerStats(10, 600000, 210000, 400, 3500, 5, 1, 1, 3, 3);
+                var unlockedView = _mapper.Map(localCatalog, cloudState, "default", 1, false, fallbackLifetimeStats: completeStats);
+                Assert.That(unlockedView.CurrentItem.IsUnlocked, Is.True);
+                Assert.That(unlockedView.CurrentItem.CanSelect, Is.True);
+            }
+            finally
+            {
+                Object.DestroyImmediate(reqScore);
+                Object.DestroyImmediate(reqAllClear);
+                Object.DestroyImmediate(localCatalog);
+            }
+        }
     }
 }

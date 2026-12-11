@@ -14,7 +14,7 @@ namespace BlockBlast.Features.Lobby
     /// Does not call services, calculate unlock requirements, or mutate persistence.
     /// </summary>
     [RequireComponent(typeof(CanvasGroup))]
-    public sealed class LobbyWorldCustomizationOverlayView : LobbyPanelView
+    public sealed partial class LobbyWorldCustomizationOverlayView : LobbyPanelView
     {
         [Header("Controls")]
         [Tooltip("Close button in the header.")]
@@ -85,6 +85,8 @@ namespace BlockBlast.Features.Lobby
         private bool _isCommandLocked;
         private bool _isConfirmationOpen;
         private Sequence _confirmationTween;
+        private ScrollRect _requirementsScrollRect;
+        private string _lastRenderedWorldId;
 
         public event Action Opened;
         public event Action Closed;
@@ -143,6 +145,7 @@ namespace BlockBlast.Features.Lobby
 
         public override void Show(float duration = 0.25f)
         {
+            _lastRenderedWorldId = null;
             HideConfirmation(immediate: true);
             base.Show(duration);
             Opened?.Invoke();
@@ -171,6 +174,8 @@ namespace BlockBlast.Features.Lobby
             }
 
             var item = data.CurrentItem;
+            bool worldChanged = !string.Equals(_lastRenderedWorldId, item.WorldId, StringComparison.Ordinal);
+            _lastRenderedWorldId = item.WorldId;
 
             if (_titleText != null)
             {
@@ -198,6 +203,10 @@ namespace BlockBlast.Features.Lobby
             if (hasRequirements && _requirementsContainer != null && _requirementTemplate != null)
             {
                 RenderRequirementRows(item.Requirements);
+                if (worldChanged)
+                {
+                    ResetRequirementsScrollPosition();
+                }
             }
             else
             {
@@ -225,133 +234,28 @@ namespace BlockBlast.Features.Lobby
             UpdateControlInteractability();
         }
 
-        public void ShowConfirmation(string worldDisplayName)
+        private void ResetRequirementsScrollPosition()
         {
-            _isConfirmationOpen = true;
+            if (_requirementsContainer == null) return;
 
-            if (_confirmationMessageText != null)
+            if (_requirementsContainer is RectTransform contentRect)
             {
-                string safeName = string.IsNullOrWhiteSpace(worldDisplayName) ? "this world" : worldDisplayName;
-                _confirmationMessageText.text = $"Switch to {safeName}?";
+                LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
+                Vector2 anchored = contentRect.anchoredPosition;
+                anchored.y = 0f;
+                contentRect.anchoredPosition = anchored;
             }
 
-            if (_confirmAcceptButton != null) _confirmAcceptButton.interactable = true;
-            if (_confirmCancelButton != null) _confirmCancelButton.interactable = true;
-            if (_confirmationDimmerButton != null) _confirmationDimmerButton.interactable = true;
-
-            UpdateControlInteractability();
-            PlayConfirmationShowTransition();
-        }
-
-        public void HideConfirmation(bool immediate = false)
-        {
-            _isConfirmationOpen = false;
-            _confirmationTween?.Kill();
-            _confirmationTween = null;
-
-            if (_confirmationModalRoot == null)
+            if (_requirementsScrollRect == null)
             {
-                UpdateControlInteractability();
-                return;
+                _requirementsScrollRect = _requirementsContainer.GetComponentInParent<ScrollRect>(true);
             }
 
-            if (immediate || !_confirmationModalRoot.activeInHierarchy)
+            if (_requirementsScrollRect != null)
             {
-                if (_confirmationCanvasGroup != null)
-                {
-                    _confirmationCanvasGroup.alpha = 0f;
-                    _confirmationCanvasGroup.interactable = false;
-                    _confirmationCanvasGroup.blocksRaycasts = false;
-                }
-
-                if (_confirmationCardRect != null)
-                {
-                    _confirmationCardRect.localScale = Vector3.one;
-                }
-
-                _confirmationModalRoot.SetActive(false);
-                UpdateControlInteractability();
-                return;
+                _requirementsScrollRect.StopMovement();
+                _requirementsScrollRect.verticalNormalizedPosition = 1f;
             }
-
-            if (_confirmationCanvasGroup != null)
-            {
-                _confirmationCanvasGroup.interactable = false;
-                _confirmationCanvasGroup.blocksRaycasts = false;
-            }
-
-            var seq = DOTween.Sequence();
-            seq.SetTarget(_confirmationModalRoot);
-            seq.SetLink(_confirmationModalRoot, LinkBehaviour.KillOnDisable);
-
-            if (_confirmationCanvasGroup != null)
-            {
-                seq.Join(_confirmationCanvasGroup.DOFade(0f, 0.14f).SetEase(Ease.InQuad));
-            }
-
-            if (_confirmationCardRect != null)
-            {
-                seq.Join(_confirmationCardRect.DOScale(0.92f, 0.14f).SetEase(Ease.InQuad));
-            }
-
-            seq.OnComplete(() =>
-            {
-                if (_confirmationCardRect != null)
-                {
-                    _confirmationCardRect.localScale = Vector3.one;
-                }
-
-                if (_confirmationModalRoot != null)
-                {
-                    _confirmationModalRoot.SetActive(false);
-                }
-            });
-
-            _confirmationTween = seq;
-            UpdateControlInteractability();
-        }
-
-        private void PlayConfirmationShowTransition()
-        {
-            if (_confirmationModalRoot == null) return;
-
-            _confirmationTween?.Kill();
-            _confirmationModalRoot.SetActive(true);
-
-            if (_confirmationCanvasGroup != null)
-            {
-                _confirmationCanvasGroup.alpha = 0f;
-                _confirmationCanvasGroup.interactable = true;
-                _confirmationCanvasGroup.blocksRaycasts = true;
-            }
-
-            if (_confirmationCardRect != null)
-            {
-                _confirmationCardRect.localScale = Vector3.one * 0.92f;
-            }
-
-            if (!gameObject.activeInHierarchy)
-            {
-                if (_confirmationCanvasGroup != null) _confirmationCanvasGroup.alpha = 1f;
-                if (_confirmationCardRect != null) _confirmationCardRect.localScale = Vector3.one;
-                return;
-            }
-
-            var seq = DOTween.Sequence();
-            seq.SetTarget(_confirmationModalRoot);
-            seq.SetLink(_confirmationModalRoot, LinkBehaviour.KillOnDisable);
-
-            if (_confirmationCanvasGroup != null)
-            {
-                seq.Join(_confirmationCanvasGroup.DOFade(1f, 0.18f).SetEase(Ease.OutQuad));
-            }
-
-            if (_confirmationCardRect != null)
-            {
-                seq.Join(_confirmationCardRect.DOScale(1f, 0.18f).SetEase(Ease.OutBack));
-            }
-
-            _confirmationTween = seq;
         }
 
         private void RenderRequirementRows(IReadOnlyList<WorldCustomizationRequirementRowViewData> reqs)
@@ -393,6 +297,7 @@ namespace BlockBlast.Features.Lobby
             if (_blockDimmer != null) _blockDimmer.SetActive(false);
             if (_unblockRequirementPanel != null) _unblockRequirementPanel.SetActive(false);
             if (_useButton != null) _useButton.gameObject.SetActive(false);
+            _lastRenderedWorldId = null;
             HideAllRows();
             UpdateControlInteractability();
         }
@@ -488,47 +393,6 @@ namespace BlockBlast.Features.Lobby
             }
 
             UseRequested?.Invoke();
-        }
-
-        private void HandleConfirmAcceptClicked()
-        {
-            if (_isCommandLocked || !_isConfirmationOpen) return;
-
-            if (_confirmAcceptButton != null) _confirmAcceptButton.interactable = false;
-            if (_confirmCancelButton != null) _confirmCancelButton.interactable = false;
-            if (_confirmationDimmerButton != null) _confirmationDimmerButton.interactable = false;
-
-            HideConfirmation(immediate: false);
-            ConfirmAccepted?.Invoke();
-        }
-
-        private void HandleConfirmCancelClicked()
-        {
-            if (_isCommandLocked || !_isConfirmationOpen) return;
-
-            HideConfirmation(immediate: false);
-            ConfirmCancelled?.Invoke();
-        }
-
-        public void SetConfirmationReferences(
-            GameObject modalRoot,
-            CanvasGroup canvasGroup,
-            RectTransform cardRect,
-            Button dimmerButton,
-            TextMeshProUGUI messageText,
-            Button confirmAcceptButton,
-            Button confirmCancelButton)
-        {
-            UnregisterButtonListeners();
-            _confirmationModalRoot = modalRoot;
-            _confirmationCanvasGroup = canvasGroup;
-            _confirmationCardRect = cardRect;
-            _confirmationDimmerButton = dimmerButton;
-            _confirmationMessageText = messageText;
-            _confirmAcceptButton = confirmAcceptButton;
-            _confirmCancelButton = confirmCancelButton;
-            RegisterButtonListeners();
-            HideConfirmation(immediate: true);
         }
 
         public void RequestClose() => HandleCloseClicked();

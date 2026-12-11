@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using BlockBlast.Features.CloudServices;
+using BlockBlast.Features.PlayerData;
 using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldCustomization.Cloud;
 using BlockBlast.Features.WorldCustomization.Content;
+using BlockBlast.Features.WorldCustomization.Domain;
 
 namespace BlockBlast.Features.Lobby.WorldCustomization
 {
@@ -17,7 +20,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
             bool isBusy,
             WorldCustomizationLobbyPresentationState? busyState = null,
             string overrideErrorMessage = null,
-            bool preferLocalAppliedSelection = false)
+            bool preferLocalAppliedSelection = false,
+            PlayerStats fallbackLifetimeStats = null)
         {
             if (catalog == null || catalog.Worlds == null || catalog.Worlds.Count == 0)
             {
@@ -109,7 +113,28 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 }
 
                 bool isUndeployedZeroReq = !hasLocalRequirements && snapshotItem == null;
-                bool isUnlocked = isDefault || isUndeployedZeroReq || (snapshotItem != null && snapshotItem.IsUnlocked);
+                bool isPendingServerUpgrade = snapshotItem == null || def.MinimumClientContentVersion > snapshotItem.MinimumClientContentVersion;
+                var requirementRowData = BuildRequirementRowData(def, snapshotItem, isPendingServerUpgrade, fallbackLifetimeStats);
+
+                bool allLocalRequirementsMet = !hasLocalRequirements;
+                if (hasLocalRequirements && requirementRowData.Count > 0)
+                {
+                    allLocalRequirementsMet = true;
+                    for (int r = 0; r < requirementRowData.Count; r++)
+                    {
+                        if (!requirementRowData[r].IsCompleted)
+                        {
+                            allLocalRequirementsMet = false;
+                            break;
+                        }
+                    }
+                }
+
+                bool isUnlocked = isDefault ||
+                                  isUndeployedZeroReq ||
+                                  (isPendingServerUpgrade
+                                      ? allLocalRequirementsMet
+                                      : snapshotItem.IsUnlocked);
                 bool isSelected = string.Equals(serverSelectedId, worldId, StringComparison.Ordinal);
                 bool canBypassOfflineForLocal = preferLocalAppliedSelection && !hasLocalRequirements &&
                                                 state != WorldCustomizationLobbyPresentationState.ContentMismatch &&
@@ -117,9 +142,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 bool itemActionable = isSystemActionable ||
                                       canBypassOfflineForLocal ||
                                       ((isUndeployedZeroReq || isLocalSelectionUndeployed) && isLocalZeroReqActionable);
-
-                // Build requirement row view data
-                var requirementRowData = BuildRequirementRowData(def, snapshotItem);
 
                 bool canSelect = isUnlocked && !isSelected && itemActionable;
 
@@ -211,6 +233,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 }
 
                 if (snapshotItem == null) continue;
+                if (def.MinimumClientContentVersion > snapshotItem.MinimumClientContentVersion) continue;
 
                 int localReqCount = def.Requirements != null ? def.Requirements.Count : 0;
                 int serverReqCount = snapshotItem.Requirements != null ? snapshotItem.Requirements.Count : 0;
@@ -250,7 +273,9 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
         private static IReadOnlyList<WorldCustomizationRequirementRowViewData> BuildRequirementRowData(
             WorldDefinition def,
-            WorldCustomizationSnapshotItem snapshotItem)
+            WorldCustomizationSnapshotItem snapshotItem,
+            bool isPendingServerUpgrade,
+            PlayerStats fallbackLifetimeStats)
         {
             if (def.Requirements == null || def.Requirements.Count == 0)
             {
@@ -264,7 +289,7 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 if (reqSO == null) continue;
 
                 WorldCustomizationSnapshotRequirementItem serverReq = null;
-                if (snapshotItem != null && snapshotItem.Requirements != null)
+                if (!isPendingServerUpgrade && snapshotItem != null && snapshotItem.Requirements != null)
                 {
                     for (int j = 0; j < snapshotItem.Requirements.Count; j++)
                     {
@@ -276,7 +301,16 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                     }
                 }
 
-                long currentValue = serverReq != null ? serverReq.CurrentValue : 0;
+                long currentValue = 0;
+                if (serverReq != null)
+                {
+                    currentValue = serverReq.CurrentValue;
+                }
+                else if (WorldLocalProgressEvaluator.TryGetProgressValue(fallbackLifetimeStats, reqSO.ProgressSourceId, out long localValue))
+                {
+                    currentValue = localValue;
+                }
+
                 long targetValue = serverReq != null ? serverReq.TargetValue : reqSO.TargetValue;
                 bool isCompleted = serverReq != null ? serverReq.IsCompleted : (targetValue > 0 && currentValue >= targetValue);
 
@@ -285,8 +319,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 {
                     formattedDesc = string.IsNullOrEmpty(reqSO.TitleTemplate)
                         ? reqSO.RequirementId
-                        : (reqSO.TitleTemplate.Contains("{0}")
-                            ? string.Format(reqSO.TitleTemplate, targetValue)
+                        : (reqSO.TitleTemplate.Contains("{0")
+                            ? string.Format(CultureInfo.InvariantCulture, reqSO.TitleTemplate, targetValue)
                             : reqSO.TitleTemplate);
                 }
                 catch
