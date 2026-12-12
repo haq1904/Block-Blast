@@ -278,6 +278,24 @@ namespace BlockBlast.Features.PlayerCloud.Test
             Assert.AreEqual(20L, _cache.Storage[scopeB].Revision);
         }
 
+        [Test]
+        public async Task LoadSnapshotAsync_WhenServerReturnsOlderRevisionThanCache_ReturnsCachedRevision()
+        {
+            var scope = new PlayerCloudCacheScope("development", "test_player");
+            _cache.Storage[scope] = CreateSnapshotWithRevision(10L);
+            var staleServerJson = _serializer.SerializeSnapshot(CreateSnapshotWithRevision(9L));
+            _protectedGateway.ResultToReturn = ProtectedPlayerDataReadResult.FoundResult(staleServerJson);
+
+            using var service = CreateService();
+            var result = await service.LoadSnapshotAsync();
+
+            Assert.IsTrue(result.IsSuccess);
+            Assert.IsNotNull(result.Value);
+            Assert.AreEqual(10L, result.Value.Revision);
+            Assert.AreEqual(10L, service.CachedSnapshot.Revision);
+            Assert.AreEqual(CloudSyncState.Ready, service.State);
+        }
+
         private PlayerCloudService CreateService()
         {
             return new PlayerCloudService(

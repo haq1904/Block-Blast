@@ -436,18 +436,20 @@ namespace BlockBlast.Features.PlayerCloud
                             }
                         }
 
+                        GameCenterSnapshot effectiveSnapshot;
                         lock (_syncRoot)
                         {
-                            if (snapshot.Revision >= CachedSnapshot.Revision)
+                            if (CachedSnapshot == null || snapshot.Revision >= CachedSnapshot.Revision)
                             {
                                 CachedSnapshot = snapshot;
                                 SaveToActiveScopeCache(scope, snapshot);
                             }
 
+                            effectiveSnapshot = CachedSnapshot;
                             State = CloudSyncState.Ready;
                         }
 
-                        return CloudOperationResult<GameCenterSnapshot>.Success(snapshot);
+                        return CloudOperationResult<GameCenterSnapshot>.Success(effectiveSnapshot);
                     }
                     catch (Exception ex)
                     {

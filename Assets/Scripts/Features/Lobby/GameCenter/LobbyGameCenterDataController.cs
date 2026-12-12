@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using BlockBlast.Core;
+using BlockBlast.Features.CloudServices;
 using BlockBlast.Features.PlayerCloud;
 using BlockBlast.Features.PlayerSession;
 using UnityEngine;
@@ -152,9 +153,22 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 if (loadResult.IsSuccess && loadResult.Value != null)
                 {
                     var snapshot = loadResult.Value;
+                    var cached = _cloudService.CachedSnapshot;
+                    bool isStaleServerRead = _cloudService.State != CloudSyncState.Uninitialized &&
+                        cached != null &&
+                        cached.Revision > snapshot.Revision;
+                    if (isStaleServerRead)
+                    {
+                        snapshot = cached;
+                    }
+
                     bool hasGames = snapshot.LifetimeStats != null && snapshot.LifetimeStats.GamesPlayed > 0;
-                    var state = hasGames ? GameCenterPresentationState.Ready : GameCenterPresentationState.Empty;
-                    string status = pendingCount > 0 ? $"Offline ({pendingCount} pending)" : "Synced";
+                    var state = isStaleServerRead
+                        ? GameCenterPresentationState.OfflineCached
+                        : (hasGames ? GameCenterPresentationState.Ready : GameCenterPresentationState.Empty);
+                    string status = isStaleServerRead
+                        ? (pendingCount > 0 ? $"Offline ({pendingCount} pending)" : "Cached (Pending sync)")
+                        : (pendingCount > 0 ? $"Offline ({pendingCount} pending)" : "Synced");
 
                     _panelView?.Render(GameCenterViewDataMapper.Map(
                         snapshot,

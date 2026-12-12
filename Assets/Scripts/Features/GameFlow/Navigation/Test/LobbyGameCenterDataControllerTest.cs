@@ -55,6 +55,9 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.AreEqual(1, _submissionService.FlushCallCount);
             Assert.AreEqual(1, _cloudService.LoadCallCount);
             Assert.AreEqual(5L, _cloudService.CachedSnapshot.Revision);
+            Assert.IsNotNull(_panelView.LastRenderedData);
+            Assert.AreEqual("9,999", _panelView.LastRenderedData.BestScoreText);
+            Assert.AreEqual("Offline (1 pending)", _panelView.LastRenderedData.SyncStatusText);
         }
 
         [Test]
@@ -71,10 +74,29 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             Assert.AreEqual(1, _cloudService.LoadCallCount);
             Assert.AreEqual(3L, _cloudService.CachedSnapshot.Revision);
+            Assert.IsNotNull(_panelView.LastRenderedData);
+            Assert.AreEqual(GameCenterPresentationState.OfflineCached, _panelView.LastRenderedData.State);
+            Assert.AreEqual("4,000", _panelView.LastRenderedData.BestScoreText);
         }
 
         [Test]
-        public async Task RefreshDataAsync_WhenNoCacheAndCloudFails_DoesNotThrow()
+        public async Task RefreshDataAsync_WhenServerReturnsOlderRevisionThanCache_DoesNotRegressOrMarkSynced()
+        {
+            var newerCached = CreateSnapshot(revision: 10L, bestScore: 15000);
+            var staleRead = CreateSnapshot(revision: 9L, bestScore: 12000);
+            _cloudService.CachedSnapshot = newerCached;
+            _cloudService.LoadOverride = Task.FromResult(CloudOperationResult<GameCenterSnapshot>.Success(staleRead));
+
+            await _controller.RefreshDataAsync();
+
+            Assert.IsNotNull(_panelView.LastRenderedData);
+            Assert.AreEqual("15,000", _panelView.LastRenderedData.BestScoreText);
+            Assert.AreEqual(GameCenterPresentationState.OfflineCached, _panelView.LastRenderedData.State);
+            Assert.AreNotEqual("Synced", _panelView.LastRenderedData.SyncStatusText);
+        }
+
+        [Test]
+        public async Task RefreshDataAsync_WhenNoCacheAndCloudFails_RendersErrorState()
         {
             _cloudService.CachedSnapshot = null;
             _cloudService.LoadResultToReturn = CloudOperationResult<GameCenterSnapshot>.Failure(
@@ -83,6 +105,10 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
                 "NETWORK_UNAVAILABLE");
 
             await _controller.RefreshDataAsync();
+
+            Assert.IsNotNull(_panelView.LastRenderedData);
+            Assert.AreEqual(GameCenterPresentationState.Error, _panelView.LastRenderedData.State);
+            Assert.AreEqual("0", _panelView.LastRenderedData.BestScoreText);
         }
 
         [Test]
