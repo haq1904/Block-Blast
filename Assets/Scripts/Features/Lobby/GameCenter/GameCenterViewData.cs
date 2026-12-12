@@ -33,12 +33,14 @@ namespace BlockBlast.Features.Lobby.GameCenter
         public int Score { get; }
         public float NormalizedFill { get; }
         public string Label { get; }
+        public bool IsPeak { get; }
 
-        public RecentGameBarViewData(int score, float normalizedFill, string label)
+        public RecentGameBarViewData(int score, float normalizedFill, string label, bool isPeak = false)
         {
             Score = score;
             NormalizedFill = normalizedFill;
             Label = label ?? string.Empty;
+            IsPeak = isPeak;
         }
     }
 
@@ -50,14 +52,25 @@ namespace BlockBlast.Features.Lobby.GameCenter
         public string ProgressText { get; }
         public float NormalizedFill { get; }
         public bool IsUnlocked { get; }
+        public string Description { get; }
+        public string Group { get; }
 
-        public AchievementRowViewData(string id, string title, string progressText, float normalizedFill, bool isUnlocked)
+        public AchievementRowViewData(
+            string id,
+            string title,
+            string progressText,
+            float normalizedFill,
+            bool isUnlocked,
+            string description = "",
+            string group = "")
         {
             Id = id ?? string.Empty;
             Title = title ?? string.Empty;
             ProgressText = progressText ?? string.Empty;
             NormalizedFill = normalizedFill;
             IsUnlocked = isUnlocked;
+            Description = description ?? string.Empty;
+            Group = group ?? string.Empty;
         }
     }
 
@@ -82,6 +95,10 @@ namespace BlockBlast.Features.Lobby.GameCenter
         public bool HasData { get; }
         public string CurrentWeekScoreText { get; }
         public string PreviousWeekScoreText { get; }
+        public int UnlockedAchievementsCount { get; }
+        public int TotalAchievementsCount { get; }
+        public string AchievementSummaryText { get; }
+        public float AchievementSummaryFill { get; }
 
         public GameCenterViewData(
             GameCenterPresentationState state,
@@ -101,7 +118,11 @@ namespace BlockBlast.Features.Lobby.GameCenter
             string syncStatusText,
             bool hasData,
             string currentWeekScoreText = "0",
-            string previousWeekScoreText = "0")
+            string previousWeekScoreText = "0",
+            int unlockedAchievementsCount = 0,
+            int totalAchievementsCount = 0,
+            string achievementSummaryText = "",
+            float achievementSummaryFill = 0f)
         {
             State = state;
             BestScoreText = bestScoreText ?? "0";
@@ -121,6 +142,12 @@ namespace BlockBlast.Features.Lobby.GameCenter
             HasData = hasData;
             CurrentWeekScoreText = currentWeekScoreText ?? "0";
             PreviousWeekScoreText = previousWeekScoreText ?? "0";
+            UnlockedAchievementsCount = unlockedAchievementsCount;
+            TotalAchievementsCount = totalAchievementsCount > 0 ? totalAchievementsCount : Achievements.Count;
+            AchievementSummaryText = string.IsNullOrEmpty(achievementSummaryText) && TotalAchievementsCount > 0
+                ? $"{UnlockedAchievementsCount} / {TotalAchievementsCount} UNLOCKED"
+                : (achievementSummaryText ?? string.Empty);
+            AchievementSummaryFill = achievementSummaryFill;
         }
 
         public GameCenterViewData(

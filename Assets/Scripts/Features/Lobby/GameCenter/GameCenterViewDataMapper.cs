@@ -23,7 +23,7 @@ namespace BlockBlast.Features.Lobby.GameCenter
             var bars = new RecentGameBarViewData[RecentGamesCount];
             for (int i = 0; i < RecentGamesCount; i++)
             {
-                bars[i] = new RecentGameBarViewData(0, 0f, "-");
+                bars[i] = new RecentGameBarViewData(0, 0f, "-", false);
             }
 
             var achMetas = GameCenterPresentationCatalog.Achievements;
@@ -31,7 +31,14 @@ namespace BlockBlast.Features.Lobby.GameCenter
             for (int i = 0; i < achMetas.Count; i++)
             {
                 var meta = achMetas[i];
-                achievements[i] = new AchievementRowViewData(meta.Id, meta.Title, $"0/{meta.DefaultTarget:N0}", 0f, false);
+                achievements[i] = new AchievementRowViewData(
+                    meta.Id,
+                    meta.Title,
+                    $"0 / {meta.DefaultTarget:N0}",
+                    0f,
+                    false,
+                    meta.Description,
+                    meta.Group);
             }
 
             var highlights = new List<InsightCardViewData>
@@ -57,7 +64,11 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 syncStatusText: statusText ?? string.Empty,
                 hasData: false,
                 currentWeekScoreText: "0",
-                previousWeekScoreText: "0");
+                previousWeekScoreText: "0",
+                unlockedAchievementsCount: 0,
+                totalAchievementsCount: achMetas.Count,
+                achievementSummaryText: $"0 / {achMetas.Count} UNLOCKED",
+                achievementSummaryFill: 0f);
         }
 
         public static GameCenterViewData Map(
@@ -114,21 +125,25 @@ namespace BlockBlast.Features.Lobby.GameCenter
             string currentWeekText = currentWeekScore.ToString("N0");
             string prevWeekText = prevWeekScore.ToString("N0");
 
-            // Performance trend calculation
+            // Performance trend calculation: compare weekly average score per game first;
+            // fall back to personal best notification only when week comparison is unavailable.
             string performanceTrendText = string.Empty;
-            if (currentWeekBest > 0 && currentWeekBest >= bestScore && gamesPlayed > 0)
+            if (prevWeekGames > 0 && currentWeekGames > 0)
+            {
+                double currAvg = (double)currentWeekScore / currentWeekGames;
+                double prevAvg = (double)prevWeekScore / prevWeekGames;
+                if (prevAvg > 0.0)
+                {
+                    double pct = ((currAvg - prevAvg) / prevAvg) * 100.0;
+                    performanceTrendText = $"{(pct >= 0.0 ? "+" : "")}{pct:0}% vs last week";
+                }
+            }
+
+            bool brokeBestThisWeek = snapshot.CurrentWeek != null &&
+                (snapshot.CurrentWeek.PersonalBestBreakCount > 0 || (currentWeekBest > 0 && currentWeekBest >= bestScore && gamesPlayed > 0));
+            if (string.IsNullOrEmpty(performanceTrendText) && brokeBestThisWeek)
             {
                 performanceTrendText = "New personal best this week";
-            }
-            else if (prevWeekGames > 0 && currentWeekGames > 0)
-            {
-                long currAvg = currentWeekScore / currentWeekGames;
-                long prevAvg = prevWeekScore / prevWeekGames;
-                if (prevAvg > 0)
-                {
-                    double pct = ((double)(currAvg - prevAvg) / prevAvg) * 100.0;
-                    performanceTrendText = $"{(pct >= 0 ? "+" : "")}{pct:0}% vs last week";
-                }
             }
 
             // Recent games chart normalization (normalized to max of recent window)
@@ -137,13 +152,15 @@ namespace BlockBlast.Features.Lobby.GameCenter
             int take = Math.Min(count, RecentGamesCount);
             int startIndex = count - take;
 
-            int maxRecentScore = 1;
+            int maxRecentScore = 0;
+            int peakSlot = -1;
             for (int i = 0; i < take; i++)
             {
                 int s = recentResults[startIndex + i].Score;
-                if (s > maxRecentScore)
+                if (s > 0 && s >= maxRecentScore)
                 {
                     maxRecentScore = s;
+                    peakSlot = i;
                 }
             }
 
@@ -157,12 +174,13 @@ namespace BlockBlast.Features.Lobby.GameCenter
                     int score = game.Score;
                     recentSum += score;
                     float fill = maxRecentScore > 0 ? Mathf.Clamp01((float)score / maxRecentScore) : 0f;
-                    string label = score > 0 ? score.ToString("N0") : "0";
-                    bars[slot] = new RecentGameBarViewData(score, fill, label);
+                    string label = FormatCompactBarLabel(score);
+                    bool isPeak = score > 0 && slot == peakSlot;
+                    bars[slot] = new RecentGameBarViewData(score, fill, label, isPeak);
                 }
                 else
                 {
-                    bars[slot] = new RecentGameBarViewData(0, 0f, "-");
+                    bars[slot] = new RecentGameBarViewData(0, 0f, "-", false);
                 }
             }
 
@@ -170,15 +188,17 @@ namespace BlockBlast.Features.Lobby.GameCenter
             string recentInsightText = "No recent games";
             if (take > 0)
             {
-                long recentAvg = recentSum / take;
-                if (avgScore > 0)
+                double recentAvgExact = (double)recentSum / take;
+                long recentAvgDisplay = (long)Math.Round(recentAvgExact, MidpointRounding.AwayFromZero);
+                double lifetimeAvgExact = gamesPlayed > 0 ? (double)totalScore / gamesPlayed : 0.0;
+                if (lifetimeAvgExact > 0.0)
                 {
-                    double diff = ((double)(recentAvg - avgScore) / avgScore) * 100.0;
-                    recentInsightText = $"Recent avg: {recentAvg:N0} ({(diff >= 0 ? "+" : "")}{diff:0}% vs lifetime)";
+                    double diff = ((recentAvgExact - lifetimeAvgExact) / lifetimeAvgExact) * 100.0;
+                    recentInsightText = $"Recent avg: {recentAvgDisplay:N0} ({(diff >= 0.0 ? "+" : "")}{diff:0}% vs lifetime)";
                 }
                 else
                 {
-                    recentInsightText = $"Recent avg: {recentAvg:N0}";
+                    recentInsightText = $"Recent avg: {recentAvgDisplay:N0}";
                 }
             }
 
@@ -222,23 +242,33 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 }
             }
 
+            int unlockedCount = 0;
             for (int i = 0; i < achMetas.Count; i++)
             {
                 var meta = achMetas[i];
                 if (lookup.TryGetValue(meta.Id, out var progress))
                 {
                     long target = progress.TargetValue > 0 ? progress.TargetValue : meta.DefaultTarget;
-                    long current = progress.CurrentValue;
+                    long current = Math.Max(0L, progress.CurrentValue);
+                    long shown = target > 0 ? Math.Min(current, target) : current;
                     bool isUnlocked = progress.IsUnlocked;
-                    float fill = target > 0 ? Mathf.Clamp01((float)current / target) : (isUnlocked ? 1f : 0f);
-                    string progText = isUnlocked ? "COMPLETED" : $"{current:N0}/{target:N0}";
-                    achievements[i] = new AchievementRowViewData(meta.Id, meta.Title, progText, fill, isUnlocked);
+                    if (isUnlocked)
+                    {
+                        unlockedCount++;
+                    }
+
+                    float fill = target > 0 ? Mathf.Clamp01((float)shown / target) : (isUnlocked ? 1f : 0f);
+                    string progText = $"{shown:N0} / {target:N0}";
+                    achievements[i] = new AchievementRowViewData(meta.Id, meta.Title, progText, fill, isUnlocked, meta.Description, meta.Group);
                 }
                 else
                 {
-                    achievements[i] = new AchievementRowViewData(meta.Id, meta.Title, $"0/{meta.DefaultTarget:N0}", 0f, false);
+                    achievements[i] = new AchievementRowViewData(meta.Id, meta.Title, $"0 / {meta.DefaultTarget:N0}", 0f, false, meta.Description, meta.Group);
                 }
             }
+
+            float summaryFill = achMetas.Count > 0 ? Mathf.Clamp01((float)unlockedCount / achMetas.Count) : 0f;
+            string summaryText = $"{unlockedCount} / {achMetas.Count} UNLOCKED";
 
             string syncStatus = statusOverride;
             if (string.IsNullOrEmpty(syncStatus))
@@ -278,7 +308,27 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 syncStatusText: syncStatus,
                 hasData: hasData,
                 currentWeekScoreText: currentWeekText,
-                previousWeekScoreText: prevWeekText);
+                previousWeekScoreText: prevWeekText,
+                unlockedAchievementsCount: unlockedCount,
+                totalAchievementsCount: achMetas.Count,
+                achievementSummaryText: summaryText,
+                achievementSummaryFill: summaryFill);
+        }
+
+        private static string FormatCompactBarLabel(int score)
+        {
+            if (score <= 0)
+            {
+                return "0";
+            }
+
+            if (score >= 1000)
+            {
+                long k = (long)Math.Round(score / 1000.0, MidpointRounding.AwayFromZero);
+                return $"{k}k";
+            }
+
+            return score.ToString("N0");
         }
 
         private static InsightCardViewData MapInsightCard(PlayerInsight insight)
@@ -293,15 +343,28 @@ namespace BlockBlast.Features.Lobby.GameCenter
                 case AchievementCatalog.Insights.NewPersonalBestThisWeek:
                     return new InsightCardViewData(insight.InsightId, "New Record", "New personal best score achieved this week!");
                 case AchievementCatalog.Insights.WeeklyAverageChange:
-                    return new InsightCardViewData(insight.InsightId, "Weekly Momentum", $"{(insight.CurrentValue >= 0 ? "+" : "")}{insight.CurrentValue:0}% average score vs last week");
+                {
+                    double pct = insight.PreviousValue > 0.0
+                        ? ((insight.CurrentValue - insight.PreviousValue) / insight.PreviousValue) * 100.0
+                        : insight.CurrentValue;
+                    return new InsightCardViewData(insight.InsightId, "Weekly Momentum", $"{(pct >= 0.0 ? "+" : "")}{pct:0}% avg score vs last week");
+                }
                 case AchievementCatalog.Insights.RecentAverage:
                     return new InsightCardViewData(insight.InsightId, "Recent Average", $"Averaging {insight.CurrentValue:N0} in recent matches");
                 case AchievementCatalog.Insights.RecentVsLifetimeAverage:
-                    return new InsightCardViewData(insight.InsightId, "Form Comparison", $"{(insight.CurrentValue >= 0 ? "+" : "")}{insight.CurrentValue:0}% vs lifetime average");
+                {
+                    double pct = insight.PreviousValue > 0.0
+                        ? ((insight.CurrentValue - insight.PreviousValue) / insight.PreviousValue) * 100.0
+                        : insight.CurrentValue;
+                    return new InsightCardViewData(insight.InsightId, "Form Comparison", $"{(pct >= 0.0 ? "+" : "")}{pct:0}% vs lifetime average");
+                }
                 case AchievementCatalog.Insights.BestComboNextGoal:
-                    return new InsightCardViewData(insight.InsightId, "Combo Goal", $"Aiming for {insight.CurrentValue:0}x combo");
+                {
+                    double goal = insight.PreviousValue > 0.0 ? insight.PreviousValue : insight.CurrentValue;
+                    return new InsightCardViewData(insight.InsightId, "Combo Goal", $"Aiming for {goal:0}x combo");
+                }
                 case AchievementCatalog.Insights.MostActiveWeek:
-                    return new InsightCardViewData(insight.InsightId, "Peak Week", $"{insight.CurrentValue:N0} games played in your most active week");
+                    return new InsightCardViewData(insight.InsightId, "Peak Week", $"{insight.CurrentValue:N0} lines cleared in your most active week");
                 case AchievementCatalog.Insights.PersonalBestBreakCount:
                     return new InsightCardViewData(insight.InsightId, "Record Breaker", $"Broken personal record {insight.CurrentValue:N0} times");
                 default:

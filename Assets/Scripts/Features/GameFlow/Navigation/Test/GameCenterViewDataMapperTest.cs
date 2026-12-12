@@ -69,7 +69,10 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.AreEqual("10,000", data.CurrentWeekScoreText);
             Assert.AreEqual("4,000", data.PreviousWeekScoreText);
             Assert.AreEqual("Synced", data.SyncStatusText);
-            Assert.AreEqual("New personal best this week", data.PerformanceTrendText);
+            Assert.AreEqual("+25% vs last week", data.PerformanceTrendText);
+            Assert.AreEqual(0, data.UnlockedAchievementsCount);
+            Assert.AreEqual(18, data.TotalAchievementsCount);
+            Assert.AreEqual("0 / 18 UNLOCKED", data.AchievementSummaryText);
         }
 
         [Test]
@@ -172,8 +175,8 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var stats = new PlayerStats(6, 12000, 4000, 30, 100, 4, 1);
             var insights = new[]
             {
-                new PlayerInsight(AchievementCatalog.Insights.WeeklyAverageChange, 25.0, 0.0),
-                new PlayerInsight(AchievementCatalog.Insights.BestComboNextGoal, 8.0, 4.0)
+                new PlayerInsight(AchievementCatalog.Insights.WeeklyAverageChange, 118.0, 100.0),
+                new PlayerInsight(AchievementCatalog.Insights.BestComboNextGoal, 14.0, 15.0)
             };
 
             var snapshot = new GameCenterSnapshot(
@@ -193,7 +196,60 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             Assert.AreEqual(2, data.Highlights.Count);
             Assert.AreEqual("Weekly Momentum", data.Highlights[0].Title);
+            Assert.AreEqual("+18% avg score vs last week", data.Highlights[0].Description);
             Assert.AreEqual("Combo Goal", data.Highlights[1].Title);
+            Assert.AreEqual("Aiming for 15x combo", data.Highlights[1].Description);
+        }
+
+        [Test]
+        public void Map_InsightFormulas_ComputePercentagesZeroBaselineAndLineUnits()
+        {
+            var stats = new PlayerStats(84, 4147920, 148920, 1420, 3550, 14, 3);
+            var recent = new[]
+            {
+                new RecentGameResult("g1", 38000, 100L),
+                new RecentGameResult("g2", 52000, 200L),
+                new RecentGameResult("g3", 41000, 300L),
+                new RecentGameResult("g4", 89000, 400L),
+                new RecentGameResult("g5", 49000, 500L),
+                new RecentGameResult("g6", 57000, 600L),
+                new RecentGameResult("g7", 52840, 700L)
+            };
+            var insights = new[]
+            {
+                new PlayerInsight(AchievementCatalog.Insights.WeeklyAverageChange, 80.0, 100.0),
+                new PlayerInsight(AchievementCatalog.Insights.MostActiveWeek, 420.0, 300.0)
+            };
+            var currentWeek = new WeeklyPlayerStats(1000L, 2, 10000, 148920, 40, 100, 1);
+
+            var snapshot = new GameCenterSnapshot(
+                revision: 5L,
+                createdAtUnixSeconds: 1000L,
+                updatedAtUnixSeconds: 1000L,
+                lifetimeStats: stats,
+                currentWeek: currentWeek,
+                previousWeek: null,
+                bestWeekLinesCleared: 420L,
+                recentGames: recent,
+                achievements: Array.Empty<AchievementProgress>(),
+                insights: insights,
+                schemaVersion: PlayerDataSchema.CurrentVersion);
+
+            var data = GameCenterViewDataMapper.Map(snapshot);
+
+            Assert.AreEqual("49,380", data.AverageScoreText);
+            Assert.AreEqual("16.9", data.LinesPerGameText);
+            Assert.AreEqual("0.4", data.LinesPerBlockText);
+            Assert.AreEqual("3,550", data.TotalBlocksText);
+            Assert.AreEqual("New personal best this week", data.PerformanceTrendText);
+            Assert.AreEqual("Recent avg: 54,120 (+10% vs lifetime)", data.RecentInsightText);
+            Assert.AreEqual("38k", data.RecentGames[0].Label);
+            Assert.AreEqual("89k", data.RecentGames[3].Label);
+            Assert.IsTrue(data.RecentGames[3].IsPeak);
+            Assert.IsFalse(data.RecentGames[0].IsPeak);
+            Assert.AreEqual("53k", data.RecentGames[6].Label);
+            Assert.AreEqual("-20% avg score vs last week", data.Highlights[0].Description);
+            Assert.AreEqual("420 lines cleared in your most active week", data.Highlights[1].Description);
         }
 
         [Test]
@@ -201,10 +257,13 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
         {
             var achievements = new[]
             {
-                // Unlocked (has UnlockedAtUnixSeconds > 0)
+                // Unlocked (has UnlockedAtUnixSeconds > 0), progress exceeds target -> capped to 5 / 5
+                new AchievementProgress(AchievementCatalog.FirstSteps, 84L, 5L, 1700000000L),
                 new AchievementProgress(AchievementCatalog.ScoreMaster, 500000L, 500000L, 1700000000L),
                 // Current value reached target, but server has NOT marked unlocked (UnlockedAtUnixSeconds == 0)
-                new AchievementProgress(AchievementCatalog.ComboCollector, 15L, 15L, 0L)
+                new AchievementProgress(AchievementCatalog.ComboCollector, 15L, 15L, 0L),
+                // Unknown ID should not alter catalog count or unlocked summary
+                new AchievementProgress("unknown_future_id", 10L, 10L, 1700000000L)
             };
 
             var snapshot = new GameCenterSnapshot(
@@ -223,12 +282,19 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var data = GameCenterViewDataMapper.Map(snapshot);
 
             Assert.AreEqual(18, data.Achievements.Count);
+            Assert.AreEqual(2, data.UnlockedAchievementsCount);
+            Assert.AreEqual("2 / 18 UNLOCKED", data.AchievementSummaryText);
+
+            var firstSteps = FindAchievement(data.Achievements, AchievementCatalog.FirstSteps);
+            Assert.IsNotNull(firstSteps);
+            Assert.AreEqual("5 / 5", firstSteps.Value.ProgressText);
+            Assert.IsTrue(firstSteps.Value.IsUnlocked);
 
             // Find Score Master
             var scoreMaster = FindAchievement(data.Achievements, AchievementCatalog.ScoreMaster);
             Assert.IsNotNull(scoreMaster);
             Assert.AreEqual("Score Master", scoreMaster.Value.Title);
-            Assert.AreEqual("COMPLETED", scoreMaster.Value.ProgressText);
+            Assert.AreEqual("500,000 / 500,000", scoreMaster.Value.ProgressText);
             Assert.AreEqual(1.0f, scoreMaster.Value.NormalizedFill, 0.001f);
             Assert.IsTrue(scoreMaster.Value.IsUnlocked);
 
@@ -236,7 +302,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var comboCollector = FindAchievement(data.Achievements, AchievementCatalog.ComboCollector);
             Assert.IsNotNull(comboCollector);
             Assert.AreEqual("Combo Collector", comboCollector.Value.Title);
-            Assert.AreEqual("15/15", comboCollector.Value.ProgressText);
+            Assert.AreEqual("15 / 15", comboCollector.Value.ProgressText);
             Assert.AreEqual(1.0f, comboCollector.Value.NormalizedFill, 0.001f);
             Assert.IsFalse(comboCollector.Value.IsUnlocked);
         }

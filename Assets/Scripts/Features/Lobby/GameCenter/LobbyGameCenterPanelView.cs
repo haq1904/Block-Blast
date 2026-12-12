@@ -42,28 +42,51 @@ namespace BlockBlast.Features.Lobby.GameCenter
     [Serializable]
     public sealed class RecentGameBarBinding
     {
+        private static readonly Color PeakBarColor = new Color(0.925f, 0.333f, 0.278f, 1f);
+        private static readonly Color NormalBarColor = new Color(1.0f, 0.824f, 0.235f, 1f);
+
         [SerializeField] private TMP_Text _scoreText;
         [SerializeField] private RectTransform _fillBar;
+        [SerializeField] private Image _fillImage;
 
         public TMP_Text ScoreText => _scoreText;
         public RectTransform FillBar => _fillBar;
 
         public RecentGameBarBinding() { }
 
-        public RecentGameBarBinding(TMP_Text scoreText, RectTransform fillBar)
+        public RecentGameBarBinding(TMP_Text scoreText, RectTransform fillBar, Image fillImage = null)
         {
             _scoreText = scoreText;
             _fillBar = fillBar;
+            _fillImage = fillImage;
         }
 
         public void Bind(RecentGameBarViewData data)
         {
             if (_scoreText != null) _scoreText.text = data.Label;
+
+            float fill = Mathf.Clamp01(data.NormalizedFill);
             if (_fillBar != null)
             {
-                var anchor = _fillBar.anchorMax;
-                anchor.y = Mathf.Clamp01(data.NormalizedFill);
-                _fillBar.anchorMax = anchor;
+                _fillBar.gameObject.SetActive(fill > 0f);
+                var minAnchor = _fillBar.anchorMin;
+                minAnchor.y = 0f;
+                _fillBar.anchorMin = minAnchor;
+                var maxAnchor = _fillBar.anchorMax;
+                maxAnchor.y = fill;
+                _fillBar.anchorMax = maxAnchor;
+                _fillBar.offsetMin = new Vector2(_fillBar.offsetMin.x, 0f);
+                _fillBar.offsetMax = new Vector2(_fillBar.offsetMax.x, 0f);
+                if (_fillImage == null)
+                {
+                    _fillImage = _fillBar.GetComponent<Image>();
+                }
+            }
+
+            if (_fillImage != null)
+            {
+                _fillImage.enabled = fill > 0f;
+                _fillImage.color = data.IsPeak ? PeakBarColor : NormalBarColor;
             }
         }
     }
@@ -81,7 +104,7 @@ namespace BlockBlast.Features.Lobby.GameCenter
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CanvasGroup))]
-    public sealed class LobbyGameCenterPanelView : LobbyPanelView
+    public sealed partial class LobbyGameCenterPanelView : LobbyPanelView
     {
         [Header("Controls")]
         [Tooltip("Header back button to return to Lobby home.")]
@@ -95,6 +118,8 @@ namespace BlockBlast.Features.Lobby.GameCenter
         [SerializeField] private Button _achievementsTabButton;
         [SerializeField] private Image _statsTabBackground;
         [SerializeField] private Image _achievementsTabBackground;
+        [SerializeField] private TMP_Text _statsTabLabel;
+        [SerializeField] private TMP_Text _achievementsTabLabel;
         [SerializeField] private Sprite _activeTabSprite;
         [SerializeField] private Sprite _inactiveTabSprite;
         [SerializeField] private GameObject _statsTabContent;
@@ -134,22 +159,32 @@ namespace BlockBlast.Features.Lobby.GameCenter
         [SerializeField] private TMP_Text _highlight2Desc;
 
         [Header("Achievements Data-Driven")]
+        [SerializeField] private TMP_Text _achievementSummaryCountText;
+        [SerializeField] private RectTransform _achievementSummaryFillBar;
+        [SerializeField] private Sprite _achievementStarIcon;
+        [SerializeField] private Sprite _achievementCalendarIcon;
+        [SerializeField] private Sprite _achievementBlocksIcon;
+        [SerializeField] private Sprite _achievementTrophyIcon;
         [SerializeField] private Transform _achievementRowsContainer;
         [SerializeField] private AchievementRowView _achievementRowTemplate;
         [SerializeField] private AchievementRowBinding[] _achievementRows;
 
         [Header("Status")]
         [SerializeField] private GameObject _syncStatusBadgeRoot;
+        [SerializeField] private Image _syncStatusBadgeImage;
+        [SerializeField] private Image _syncStatusDotImage;
         [SerializeField] private TMP_Text _statusText;
 
         private static readonly Color ActiveTabBgColor = Color.white;
-        private static readonly Color InactiveTabBgColor = new Color(0.94f, 0.88f, 0.79f, 1f);
-        private static readonly Color ActiveTabTextColor = Color.white;
-        private static readonly Color InactiveTabTextColor = new Color(0.35f, 0.18f, 0.10f, 1f);
+        private static readonly Color InactiveTabBgColor = new Color(0.961f, 0.886f, 0.765f, 1f);
+        private static readonly Color ActiveTabTextColor = new Color(0.314f, 0.173f, 0.118f, 1f);
+        private static readonly Color InactiveTabTextColor = new Color(0.314f, 0.173f, 0.118f, 1f);
 
         private bool _isOpened;
         private GameCenterTab _activeTab = GameCenterTab.Stats;
         private readonly List<AchievementRowView> _spawnedAchievementRows = new List<AchievementRowView>();
+
+        public GameCenterViewData LastRenderedData { get; private set; }
 
         public event Action BackRequested;
         public event Action Opened;
@@ -264,34 +299,12 @@ namespace BlockBlast.Features.Lobby.GameCenter
             if (_statsTabContent != null) _statsTabContent.SetActive(isStats);
             if (_achievementsTabContent != null) _achievementsTabContent.SetActive(!isStats);
 
-            UpdateTabVisual(_statsTabButton, _statsTabBackground, isStats);
-            UpdateTabVisual(_achievementsTabButton, _achievementsTabBackground, !isStats);
+            UpdateTabVisual(_statsTabButton, _statsTabBackground, _statsTabLabel, isStats);
+            UpdateTabVisual(_achievementsTabButton, _achievementsTabBackground, _achievementsTabLabel, !isStats);
 
             if (resetScroll)
             {
                 ResetScrollPositions();
-            }
-        }
-
-        private void UpdateTabVisual(Button tabButton, Image background, bool isSelected)
-        {
-            if (background != null)
-            {
-                if (_activeTabSprite != null && _inactiveTabSprite != null)
-                {
-                    background.sprite = isSelected ? _activeTabSprite : _inactiveTabSprite;
-                }
-
-                background.color = isSelected ? ActiveTabBgColor : InactiveTabBgColor;
-            }
-
-            if (tabButton != null)
-            {
-                var label = tabButton.GetComponentInChildren<TMP_Text>(true);
-                if (label != null)
-                {
-                    label.color = isSelected ? ActiveTabTextColor : InactiveTabTextColor;
-                }
             }
         }
 
@@ -367,147 +380,6 @@ namespace BlockBlast.Features.Lobby.GameCenter
             _highlight2Desc = highlight2Desc;
             _achievementRowsContainer = achievementContainer;
             _achievementRowTemplate = achievementTemplate;
-        }
-
-        public void Render(GameCenterViewData data)
-        {
-            if (data == null)
-            {
-                return;
-            }
-
-            // Overview stats
-            if (_bestScoreText != null) _bestScoreText.text = data.BestScoreText;
-            if (_statsRowText != null) _statsRowText.text = $"{data.TotalGamesText} GAMES      {data.TotalLinesText} LINES      x{data.BestComboText} COMBO";
-            if (_totalGamesText != null) _totalGamesText.text = data.TotalGamesText;
-            if (_totalLinesText != null) _totalLinesText.text = data.TotalLinesText;
-            if (_totalBlocksText != null) _totalBlocksText.text = data.TotalBlocksText;
-            if (_bestComboText != null) _bestComboText.text = data.BestComboText;
-
-            // Chips & weekly
-            if (_personalBestChipText != null) _personalBestChipText.text = $"BEST: {data.BestScoreText}";
-            if (_avgScoreChipText != null) _avgScoreChipText.text = $"AVG: {data.AverageScoreText}";
-            if (_thisWeekScoreText != null) _thisWeekScoreText.text = $"THIS WEEK\n{data.CurrentWeekScoreText}";
-            if (_lastWeekScoreText != null) _lastWeekScoreText.text = $"LAST WEEK\n{data.PreviousWeekScoreText}";
-            if (_performanceTrendText != null)
-            {
-                bool hasTrend = !string.IsNullOrEmpty(data.PerformanceTrendText);
-                _performanceTrendText.gameObject.SetActive(hasTrend);
-                _performanceTrendText.text = hasTrend ? data.PerformanceTrendText : string.Empty;
-            }
-
-            // Core stats
-            if (_linesPerGameText != null) _linesPerGameText.text = data.LinesPerGameText;
-            if (_linesPerBlockText != null) _linesPerBlockText.text = data.LinesPerBlockText;
-
-            // Recent insight
-            if (_recentInsightText != null) _recentInsightText.text = data.RecentInsightText;
-
-            // Status
-            if (_statusText != null)
-            {
-                bool hasStatus = !string.IsNullOrEmpty(data.SyncStatusText);
-                if (_syncStatusBadgeRoot != null)
-                {
-                    _syncStatusBadgeRoot.SetActive(hasStatus);
-                }
-                _statusText.gameObject.SetActive(hasStatus);
-                _statusText.text = hasStatus ? data.SyncStatusText : string.Empty;
-            }
-
-            // Recent 7 games bars
-            if (_recentBars != null && data.RecentGames != null)
-            {
-                int count = Mathf.Min(_recentBars.Length, data.RecentGames.Count);
-                for (int i = 0; i < count; i++)
-                {
-                    _recentBars[i]?.Bind(data.RecentGames[i]);
-                }
-            }
-
-            // Highlights
-            RenderHighlights(data.Highlights);
-
-            // Achievements data-driven list
-            RenderAchievements(data.Achievements);
-        }
-
-        private void RenderHighlights(IReadOnlyList<InsightCardViewData> highlights)
-        {
-            if (highlights != null && highlights.Count > 0)
-            {
-                if (_highlight1Card != null)
-                {
-                    _highlight1Card.SetActive(true);
-                    if (_highlight1Title != null) _highlight1Title.text = highlights[0].Title;
-                    if (_highlight1Desc != null) _highlight1Desc.text = highlights[0].Description;
-                }
-
-                if (_highlight2Card != null)
-                {
-                    if (highlights.Count > 1)
-                    {
-                        _highlight2Card.SetActive(true);
-                        if (_highlight2Title != null) _highlight2Title.text = highlights[1].Title;
-                        if (_highlight2Desc != null) _highlight2Desc.text = highlights[1].Description;
-                    }
-                    else
-                    {
-                        _highlight2Card.SetActive(false);
-                    }
-                }
-            }
-            else
-            {
-                if (_highlight1Card != null) _highlight1Card.SetActive(false);
-                if (_highlight2Card != null) _highlight2Card.SetActive(false);
-            }
-        }
-
-        private void RenderAchievements(IReadOnlyList<AchievementRowViewData> achievements)
-        {
-            if (achievements == null) return;
-
-            // If we have an instantiated row template, use data-driven 18 rows
-            if (_achievementRowTemplate != null)
-            {
-                var container = _achievementRowsContainer != null ? _achievementRowsContainer : _achievementRowTemplate.transform.parent;
-
-                int previousCount = _spawnedAchievementRows.Count;
-                while (_spawnedAchievementRows.Count < achievements.Count)
-                {
-                    var newRow = Instantiate(_achievementRowTemplate, container);
-                    newRow.gameObject.SetActive(true);
-                    _spawnedAchievementRows.Add(newRow);
-                }
-
-                for (int i = 0; i < _spawnedAchievementRows.Count; i++)
-                {
-                    if (i < achievements.Count)
-                    {
-                        _spawnedAchievementRows[i].gameObject.SetActive(true);
-                        _spawnedAchievementRows[i].Bind(achievements[i]);
-                    }
-                    else
-                    {
-                        _spawnedAchievementRows[i].gameObject.SetActive(false);
-                    }
-                }
-
-                if (_spawnedAchievementRows.Count != previousCount && container is RectTransform containerRect)
-                {
-                    LayoutRebuilder.ForceRebuildLayoutImmediate(containerRect);
-                }
-            }
-            else if (_achievementRows != null)
-            {
-                // Fallback to static array bindings
-                int count = Mathf.Min(_achievementRows.Length, achievements.Count);
-                for (int i = 0; i < count; i++)
-                {
-                    _achievementRows[i]?.Bind(achievements[i]);
-                }
-            }
         }
 
         public void SetInteractable(bool interactable)
