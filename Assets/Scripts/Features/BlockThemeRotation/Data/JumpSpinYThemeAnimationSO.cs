@@ -102,14 +102,23 @@ public sealed class JumpSpinYThemeAnimationSO : TrayThemeTransitionAnimationSO
         seq.Append(target.DOScale(canonicalScale, landingSettleDuration * 0.55f)
             .SetEase(Ease.OutBack));
 
-        seq.OnComplete(() =>
+        bool completed = false;
+        void FinishOnce(bool resetTransform)
         {
-            SwapOnce();
-            target.position = trayPos;
-            target.localScale = canonicalScale;
-            target.localRotation = Quaternion.identity;
+            if (completed) return;
+            completed = true;
+            if (resetTransform && target != null && target.gameObject.activeInHierarchy)
+            {
+                SwapOnce();
+                target.position = trayPos;
+                target.localScale = canonicalScale;
+                target.localRotation = Quaternion.identity;
+            }
             onComplete?.Invoke();
-        });
+        }
+
+        seq.OnComplete(() => FinishOnce(true));
+        seq.OnKill(() => FinishOnce(false));
 
         return seq;
     }

@@ -51,8 +51,11 @@ public sealed class ThemeRotationControllerTest
     }
 
     [Test]
-    public void AllClear_DefersRotationAndLocksInput_UntilClearVisualsComplete()
+    public void AllClear_AfterPlacement_StartsTrayRotationImmediately_AndKeepsLockUntilBothComplete_ClearFirst()
     {
+        _profile.startTiming = ThemeRotationStartTiming.AfterPlacement;
+        _spawn.DeferCompletedCallback = true;
+
         int rotatedEvents = 0;
         ThemeRotatedEvent lastEvent = default;
         _controller.OnThemeRotated += evt =>
@@ -66,6 +69,72 @@ public sealed class ThemeRotationControllerTest
 
         _grid.HasActiveClearVisuals = true;
         _grid.RaisePlacementResolved(tilesPlaced: 4, totalLinesCleared: 1, isAllClear: true);
+
+        // Pending until CommitPendingAfterPlacement() runs right after MarkSlotEmpty
+        Assert.IsTrue(_controller.IsRotationPending);
+        Assert.IsTrue(_block.IsInteractionLocked);
+        Assert.AreEqual(0, _spawn.ApplyNewThemeCallCount);
+
+        _controller.CommitPendingAfterPlacement();
+
+        // New theme starts rotating immediately while board clear visuals are still active
+        Assert.IsFalse(_controller.IsRotationPending);
+        Assert.AreSame(_themeB, _block.CurrentBlockType);
+        Assert.AreEqual(1, _spawn.ApplyNewThemeCallCount);
+        Assert.AreEqual(1, rotatedEvents);
+        Assert.AreEqual("wood_crate", lastEvent.PreviousThemeId);
+        Assert.AreEqual("pet_animals", lastEvent.NewThemeId);
+        Assert.AreEqual(1, lastEvent.RotationCount);
+        Assert.IsTrue(_block.IsInteractionLocked, "Must remain locked until both clear visuals and tray transition complete.");
+
+        // Clear visuals finish first -> still locked while tray transition is running
+        _grid.HasActiveClearVisuals = false;
+        _grid.RaiseClearVisualsCompleted();
+        Assert.IsTrue(_block.IsInteractionLocked, "Must stay locked while tray transition is still in flight.");
+
+        // Tray transition finishes -> lock releases
+        _spawn.CompleteLastTransition();
+        Assert.IsFalse(_block.IsInteractionLocked);
+    }
+
+    [Test]
+    public void AllClear_AfterPlacement_KeepsLockUntilBothComplete_TrayFirst()
+    {
+        _profile.startTiming = ThemeRotationStartTiming.AfterPlacement;
+        _spawn.DeferCompletedCallback = true;
+
+        _grid.HasActiveClearVisuals = true;
+        _grid.RaisePlacementResolved(tilesPlaced: 4, totalLinesCleared: 1, isAllClear: true);
+        _controller.CommitPendingAfterPlacement();
+
+        // Tray finishes before clear visuals -> still locked
+        _spawn.CompleteLastTransition();
+        Assert.IsTrue(_block.IsInteractionLocked, "Must stay locked until clear visuals finish.");
+
+        // Clear visuals finish -> lock releases
+        _grid.HasActiveClearVisuals = false;
+        _grid.RaiseClearVisualsCompleted();
+        Assert.IsFalse(_block.IsInteractionLocked);
+    }
+
+    [Test]
+    public void AllClear_AfterClearVisuals_DefersRotationAndLocksInput_UntilClearVisualsComplete()
+    {
+        _profile.startTiming = ThemeRotationStartTiming.AfterClearVisuals;
+
+        int rotatedEvents = 0;
+        ThemeRotatedEvent lastEvent = default;
+        _controller.OnThemeRotated += evt =>
+        {
+            rotatedEvents++;
+            lastEvent = evt;
+        };
+
+        Assert.AreSame(_themeA, _block.CurrentBlockType);
+
+        _grid.HasActiveClearVisuals = true;
+        _grid.RaisePlacementResolved(tilesPlaced: 4, totalLinesCleared: 1, isAllClear: true);
+        _controller.CommitPendingAfterPlacement();
 
         // Must stay on old theme and keep interaction locked while clear visuals are active
         Assert.IsTrue(_controller.IsRotationPending);
@@ -171,6 +240,8 @@ public sealed class ThemeRotationControllerTest
 
     private sealed class FakeSpawnService : ISpawnService
     {
+        private Action _pendingCompleted;
+        public bool DeferCompletedCallback { get; set; }
         public int ApplyNewThemeCallCount { get; private set; }
         public BlockTypeSO LastAppliedTheme { get; private set; }
 
@@ -187,7 +258,21 @@ public sealed class ThemeRotationControllerTest
         {
             ApplyNewThemeCallCount++;
             LastAppliedTheme = newTheme;
-            onCompleted?.Invoke();
+            if (DeferCompletedCallback)
+            {
+                _pendingCompleted = onCompleted;
+            }
+            else
+            {
+                onCompleted?.Invoke();
+            }
+        }
+
+        public void CompleteLastTransition()
+        {
+            var cb = _pendingCompleted;
+            _pendingCompleted = null;
+            cb?.Invoke();
         }
     }
 }

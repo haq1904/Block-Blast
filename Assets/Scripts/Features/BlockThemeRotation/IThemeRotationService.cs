@@ -21,4 +21,5 @@ public interface IThemeRotationService
     bool IsRotationPending { get; }
     int RotationCount { get; }
     event Action<ThemeRotatedEvent> OnThemeRotated;
+    void CommitPendingAfterPlacement();
 }

@@ -383,7 +383,7 @@ public class GridView : MonoBehaviour
         var cachedRows = rows != null ? new List<int>(rows) : null;
         var cachedCols = cols != null ? new List<int>(cols) : null;
         var cachedCombos = comboPositions != null ? new List<Vector3>(comboPositions) : null;
-
+        BlockTypeSO capturedTheme = blockService?.CurrentBlockType;
         lineClearDelayTween?.Kill();
 
         if (lineClearDelay > 0f)
@@ -391,24 +391,24 @@ public class GridView : MonoBehaviour
             clearTracker.BeginDelay();
             lineClearDelayTween = DOVirtual.DelayedCall(lineClearDelay, () =>
             {
-                ExecuteLinesCleared(cachedRows, cachedCols, cachedCombos);
+                ExecuteLinesCleared(cachedRows, cachedCols, cachedCombos, capturedTheme);
                 lineClearDelayTween = null;
                 clearTracker.EndDelay();
             }).SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
         else
         {
-            ExecuteLinesCleared(cachedRows, cachedCols, cachedCombos);
+            ExecuteLinesCleared(cachedRows, cachedCols, cachedCombos, capturedTheme);
         }
     }
 
-    private void ExecuteLinesCleared(List<int> rows, List<int> cols, List<Vector3> comboPositions)
+    private void ExecuteLinesCleared(List<int> rows, List<int> cols, List<Vector3> comboPositions, BlockTypeSO capturedTheme = null)
     {
         clearTracker.BeginWaveDispatch();
         int totalLines = (rows?.Count ?? 0) + (cols?.Count ?? 0);
         OnLineClearPresentationStarted?.Invoke(totalLines, ResolveClearFeedbackOrigin(comboPositions));
 
-        var theme = blockService?.CurrentBlockType;
+        var theme = capturedTheme != null ? capturedTheme : blockService?.CurrentBlockType;
         bool hasRows = rows != null && rows.Count > 0;
         bool hasCols = cols != null && cols.Count > 0;
         ResolvedClearFeedback rowFeedback = default;

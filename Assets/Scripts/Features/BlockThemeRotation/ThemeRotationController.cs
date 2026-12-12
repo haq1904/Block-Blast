@@ -16,6 +16,10 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
     private Func<int, int> _randomRange;
     private bool _ownsInteractionLock;
     private bool _isBound;
+    private bool _isSlotProcessed;
+    private bool _isClearVisualsCompleted;
+    private bool _isTrayTransitionCompleted;
+    private int _rotationGeneration;
 
     public bool IsRotationPending => _model.IsRotationPending;
     public int RotationCount => _model.RotationCount;
@@ -48,12 +52,14 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
 
     private void OnDisable()
     {
+        ResetPendingCoordination();
         ReleaseOwnedInteractionLock();
     }
 
     private void OnDestroy()
     {
         UnsubscribeEvents();
+        ResetPendingCoordination();
         ReleaseOwnedInteractionLock();
         ServiceLocator.Unregister<IThemeRotationService>(this);
     }
@@ -66,6 +72,7 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
         Func<int, int> randomRange = null)
     {
         UnsubscribeEvents();
+        ResetPendingCoordination();
         ReleaseOwnedInteractionLock();
 
         _profile = profile;
@@ -126,27 +133,62 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
         if (!_model.IsRotationPending)
         {
             _model.MarkPending();
+            _rotationGeneration++;
+            _isSlotProcessed = false;
+            _isTrayTransitionCompleted = false;
             AcquireInteractionLockOnce();
         }
 
-        if (_gridService == null || !_gridService.HasActiveClearVisuals)
+        _isClearVisualsCompleted = (_gridService == null || !_gridService.HasActiveClearVisuals);
+
+        if (_profile.startTiming == ThemeRotationStartTiming.AfterClearVisuals && _isClearVisualsCompleted)
         {
-            CommitPendingThemeRotation();
+            CommitPendingThemeRotation(_rotationGeneration);
+        }
+    }
+
+    /// <summary>
+    /// Triggered by SpawnController right after MarkSlotEmpty processes the placed tray slot,
+    /// allowing tray transition to start in parallel with board clear visuals when configured.
+    /// </summary>
+    public void CommitPendingAfterPlacement()
+    {
+        if (!_model.IsRotationPending) return;
+
+        _isSlotProcessed = true;
+        if (_profile == null ||
+            _profile.startTiming == ThemeRotationStartTiming.AfterPlacement ||
+            _isClearVisualsCompleted)
+        {
+            CommitPendingThemeRotation(_rotationGeneration);
         }
     }
 
     private void HandleClearVisualsCompleted()
     {
-        if (!_model.IsRotationPending) return;
-        CommitPendingThemeRotation();
+        _isClearVisualsCompleted = true;
+
+        if (_model.IsRotationPending &&
+            (_profile == null ||
+             _profile.startTiming == ThemeRotationStartTiming.AfterClearVisuals ||
+             _isSlotProcessed))
+        {
+            CommitPendingThemeRotation(_rotationGeneration);
+        }
+        else
+        {
+            TryReleaseLockWhenAllDone();
+        }
     }
 
-    private void CommitPendingThemeRotation()
+    private void CommitPendingThemeRotation(int generation)
     {
+        if (!_model.IsRotationPending || generation != _rotationGeneration) return;
+
         if (_profile == null || !_profile.enabled)
         {
             _model.ClearPending();
-            ReleaseOwnedInteractionLock();
+            OnTrayTransitionFinished(generation);
             return;
         }
 
@@ -158,7 +200,7 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
 
         if (nextTheme == null)
         {
-            ReleaseOwnedInteractionLock();
+            OnTrayTransitionFinished(generation);
             return;
         }
 
@@ -175,12 +217,36 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
 
         if (_spawnService != null)
         {
-            _spawnService.ApplyNewThemeToTray(nextTheme, transition, ReleaseOwnedInteractionLock);
+            _spawnService.ApplyNewThemeToTray(nextTheme, transition, () => OnTrayTransitionFinished(generation));
         }
         else
         {
+            OnTrayTransitionFinished(generation);
+        }
+    }
+
+    private void OnTrayTransitionFinished(int generation)
+    {
+        if (generation != _rotationGeneration) return;
+        _isTrayTransitionCompleted = true;
+        TryReleaseLockWhenAllDone();
+    }
+
+    private void TryReleaseLockWhenAllDone()
+    {
+        if (_isClearVisualsCompleted && _isTrayTransitionCompleted && !_model.IsRotationPending)
+        {
             ReleaseOwnedInteractionLock();
         }
+    }
+
+    private void ResetPendingCoordination()
+    {
+        _model.ClearPending();
+        _isSlotProcessed = false;
+        _isClearVisualsCompleted = false;
+        _isTrayTransitionCompleted = false;
+        _rotationGeneration++;
     }
 
     private void AcquireInteractionLockOnce()

@@ -150,6 +150,8 @@ namespace BlockBlast.Features.WorldCustomization.Test
             public int RotationCount { get; private set; }
             public event System.Action<ThemeRotatedEvent> OnThemeRotated;
 
+            public void CommitPendingAfterPlacement() { }
+
             public void TriggerThemeRotated(string prevId, string newId, int count, float duration)
             {
                 RotationCount = count;

@@ -92,14 +92,23 @@ public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnim
             RotateMode.FastBeyond360).SetEase(settleBackEase));
         seq.Join(target.DOScale(canonicalScale, settleBackDuration).SetEase(Ease.OutQuad));
 
-        seq.OnComplete(() =>
+        bool completed = false;
+        void FinishOnce(bool resetTransform)
         {
-            SwapOnce();
-            target.position = trayPos;
-            target.localScale = canonicalScale;
-            target.localRotation = Quaternion.identity;
+            if (completed) return;
+            completed = true;
+            if (resetTransform && target != null && target.gameObject.activeInHierarchy)
+            {
+                SwapOnce();
+                target.position = trayPos;
+                target.localScale = canonicalScale;
+                target.localRotation = Quaternion.identity;
+            }
             onComplete?.Invoke();
-        });
+        }
+
+        seq.OnComplete(() => FinishOnce(true));
+        seq.OnKill(() => FinishOnce(false));
 
         return seq;
     }

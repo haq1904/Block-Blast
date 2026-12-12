@@ -1,6 +1,12 @@
 using System;
 using UnityEngine;
 
+public enum ThemeRotationStartTiming
+{
+    AfterPlacement = 0,
+    AfterClearVisuals = 1
+}
+
 [Serializable]
 public struct ThemeRotationEntry
 {
@@ -19,6 +25,9 @@ public sealed class ThemeRotationProfileSO : ScriptableObject
 
     [Tooltip("Exclude only the currently active theme when picking the next theme.")]
     public bool avoidImmediateRepeat = true;
+
+    [Tooltip("Controls when tray theme rotation starts after an all-clear placement.")]
+    public ThemeRotationStartTiming startTiming = ThemeRotationStartTiming.AfterPlacement;
 
     [Tooltip("Candidate block themes and their selection weights.")]
     public ThemeRotationEntry[] entries;

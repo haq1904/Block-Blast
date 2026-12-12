@@ -197,6 +197,7 @@ public class SpawnController : MonoBehaviour, ISpawnService
             if (isThemeRotationPending)
             {
                 hasDeferredThemeSpawn = true;
+                themeService.CommitPendingAfterPlacement();
                 return;
             }
 
@@ -212,6 +213,12 @@ public class SpawnController : MonoBehaviour, ISpawnService
         }
         else
         {
+            if (isThemeRotationPending)
+            {
+                themeService.CommitPendingAfterPlacement();
+                return;
+            }
+
             // Check if remaining tray blocks can still be placed
             CheckGameOver();
         }
@@ -271,6 +278,8 @@ public class SpawnController : MonoBehaviour, ISpawnService
         {
             onCompleted?.Invoke();
         }
+
+        CheckGameOver();
     }
 
     private void CheckGameOver()

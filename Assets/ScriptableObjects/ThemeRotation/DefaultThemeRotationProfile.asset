@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlockBlast.Feature::ThemeRotationProfileSO
   enabled: 1
   avoidImmediateRepeat: 1
+  startTiming: 0
   entries:
   - theme: {fileID: 11400000, guid: 8f7cc78eab759604684453250400d987, type: 2}
     weight: 1
