@@ -104,9 +104,11 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
 
             var templateSo = new SerializedObject(templateObj);
             Assert.IsNotNull(templateSo.FindProperty("_titleText").objectReferenceValue, "Template TitleText must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_descriptionText").objectReferenceValue, "Template DescriptionText must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_progressText").objectReferenceValue, "Template ProgressText must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_fillBar").objectReferenceValue, "Template FillBar must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_completedBadge").objectReferenceValue, "Template CompletedBadge must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_iconImage").objectReferenceValue, "Template IconImage must be wired.");
         }
 
         [Test]
@@ -129,6 +131,35 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(panel.StatsScrollRect, "StatsScrollRect must be wired.");
             Assert.IsNotNull(panel.AchievementsScrollRect, "AchievementsScrollRect must be wired.");
             Assert.IsNotNull(panel.StatusText, "StatusText must be wired.");
+        }
+
+        [Test]
+        public void GameCenterPanel_MergedIntoSharedLobbySettingsCanvas_AndNoLegacyCanvasRemains()
+        {
+            var roots = _loadedScene.GetRootGameObjects();
+            bool hasLegacyCanvas = false;
+            bool hasSharedCanvas = false;
+            foreach (var r in roots)
+            {
+                if (r.name == "Canvas_GameCenter") hasLegacyCanvas = true;
+                if (r.name == "Canvas_LobbySettingsCamera") hasSharedCanvas = true;
+            }
+
+            Assert.IsFalse(hasLegacyCanvas, "Legacy Canvas_GameCenter must be removed after canvas merge.");
+            Assert.IsTrue(hasSharedCanvas, "Canvas_LobbySettingsCamera must exist.");
+
+            var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
+            Assert.IsNotNull(panel);
+            Assert.AreEqual("Canvas_LobbySettingsCamera", panel.transform.parent.name, "GameCenterPanel must be parented under Canvas_LobbySettingsCamera.");
+            var rt = panel.GetComponent<RectTransform>();
+            Assert.AreEqual(Vector2.zero, rt.anchorMin);
+            Assert.AreEqual(Vector2.one, rt.anchorMax);
+
+            var panelSo = new SerializedObject(panel);
+            Assert.IsNotNull(panelSo.FindProperty("_achievementSummaryCountText").objectReferenceValue);
+            Assert.IsNotNull(panelSo.FindProperty("_achievementSummaryFillBar").objectReferenceValue);
+            Assert.IsNotNull(panelSo.FindProperty("_statsTabLabel").objectReferenceValue);
+            Assert.IsNotNull(panelSo.FindProperty("_achievementsTabLabel").objectReferenceValue);
         }
 
         private static T FindInScene<T>(Scene scene) where T : Component
