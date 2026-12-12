@@ -1,67 +1,19 @@
-# Block Blast - Blender Tool & Addon Optimization Guidelines
+# Block Blast - Blender Python Tool & Addon Guidelines
 
-Quy chuẩn hiệu năng, quản lý bộ nhớ và kiến trúc cho Blender Python addons và công cụ tự động hóa (`block_tools.py` và các tool tương lai).
+## 1. Truy cập Dữ liệu & Quản lý Mode
+* **CẤM gọi `bpy.ops` trong vòng lặp** (push undo & depsgraph gây đơ Blender):
+  * Đọc/ghi hàng loạt (`10,000+` đỉnh): dùng `foreach_get` / `foreach_set` kết hợp NumPy.
+  * Sửa topology, selection, UV/Color layers: dùng `bmesh`.
+  * `bpy.ops` chỉ dùng cho thao tác vĩ mô 1 lần (`export_scene.fbx`, `mode_set`).
+* **Hạn chế đổi Mode**: Đang ở Edit Mode thì dùng `bm = bmesh.from_edit_mesh(obj.data)` → sửa → `bmesh.update_edit_mesh(obj.data)` 1 lần cuối. Ở Object/Headless Mode dùng `bm = bmesh.new()` → `from_mesh` → `to_mesh` → **`bm.free()`** ngay lập tức.
 
----
+## 2. Color Attributes & UV (Blender 3.4+)
+* Kiểm tra cả `bm.loops.layers.float_color` (`FLOAT_COLOR` linear) và `bm.loops.layers.color` (`BYTE_COLOR` sRGB) theo tên chuẩn `"BT_TIER_COLORS"` trước khi `.new()` để không đẻ layer trùng `.001`, `.002` (xóa các layer `.001/.002` khi chuẩn hóa).
+* `bm.loops.layers.color.active` là **READ-ONLY**; gán layer active qua `obj.data.color_attributes.active_color = target_ca`.
+* FBX lượng tử hóa vertex color về sRGB 8-bit: khi đọc khôi phục phải so khớp cả Linear lẫn sRGB ($c^{2.2}$) với dung sai `0.38`.
 
-## 1. Phân cấp Truy cập Dữ liệu & Hiệu năng
-* **Nguyên tắc Vàng**: **CẤM TUYỆT ĐỐI gọi `bpy.ops` trong vòng lặp** (`for v in verts: bpy.ops...` gây đơ viewport vì push undo và trigger depsgraph liên tục).
-  * Thao tác dữ liệu trực tiếp qua `bmesh` hoặc mảng `mesh.vertices/polygons`.
-  * Chỉ dùng `bpy.ops` cho thao tác vĩ mô một lần (`bpy.ops.export_scene.fbx`, `bpy.ops.object.mode_set`).
-* **Ma trận Lựa chọn Kỹ thuật**:
-  * **Đọc/ghi tọa độ hàng loạt (10,000+ verts)**: `foreach_get` / `foreach_set` với NumPy (nhanh nhất, copy trực tiếp bộ nhớ C).
-  * **Chỉnh sửa topology, selections, UV/Color layers**: `bmesh` (`bmesh.from_edit_mesh` hoặc `bmesh.new()`).
-  * **Macro actions một lần**: `bpy.ops`.
-
----
-
-## 2. Quản lý Context & Chuyển đổi Chế độ (Mode Management)
-Hạn chế tối đa chuyển đổi mode (`bpy.ops.object.mode_set`):
-* **Edit Mode**: Nếu người dùng đang ở Edit Mode, dùng `bm = bmesh.from_edit_mesh(obj.data)`, thao tác trực tiếp, gọi `bmesh.update_edit_mesh(obj.data)` một lần khi kết thúc. Không chuyển sang Object Mode trừ khi thêm/xóa attribute yêu cầu bắt buộc.
-* **Headless / Object Mode**: Tạo `bm = bmesh.new()`, nạp bằng `bm.from_mesh(obj.data)`, thao tác, ghi bằng `bm.to_mesh(obj.data)` và lập tức giải phóng bằng `bm.free()`.
-
----
-
-## 3. Kiến trúc Color Attributes & UV (Blender 3.4+)
-* **`FLOAT_COLOR` vs `BYTE_COLOR`**:
-  * `FLOAT_COLOR` (linear HDR): Nằm trong `bm.loops.layers.float_color`.
-  * `BYTE_COLOR` (legacy sRGB 8-bit): Nằm trong `bm.loops.layers.color`.
-* **Mẫu hàm chuẩn tránh sinh layer trùng (`.001`, `.002`)**:
-  ```python
-  def get_or_create_bmesh_color_layer(bm, name="BT_TIER_COLORS"):
-      layer = bm.loops.layers.float_color.get(name)
-      if layer is not None: return layer, 'FLOAT_COLOR'
-      layer = bm.loops.layers.color.get(name)
-      if layer is not None: return layer, 'BYTE_COLOR'
-      return bm.loops.layers.float_color.new(name), 'FLOAT_COLOR'
-  ```
-* **Cảnh báo Read-Only**: `bm.loops.layers.color.active` là READ-ONLY. Gán layer active trên Object Data: `obj.data.color_attributes.active_color = target_ca`.
-* **Xóa Duplicate Layers**: Giữ duy nhất attribute canonical `BT_TIER_COLORS`; xóa bỏ các layer đánh số `.001`, `.002` khi chuẩn hóa.
-* **Color Space Matching**: FBX lượng tử hóa vertex color sang sRGB 8-bit. Khi đọc lại (`try_restore_tiers_from_colors`), phải kiểm tra cả Linear và sRGB ($c^{2.2}$) với ngưỡng dung sai (tolerance) $0.38$.
-
----
-
-## 4. Hình học Tính toán & Tối ưu Thuật toán
-* **Bọc Hộp Tối thiểu (2D Convex Hull)**: Khi model bị xoay góc yaw ngẫu nhiên ($15^\circ, 33.7^\circ, 45^\circ$):
-  1. Chiếu đỉnh 3D xuống mặt phẳng 2D XY.
-  2. Tính 2D Convex Hull qua thuật toán Andrew's Monotone Chain ($O(N \log N)$).
-  3. Đánh giá diện tích bounding box căn theo cạnh bao (Freeman & Shapira).
-  4. Xoay mesh một góc $-\theta$ để đưa 4 vách về trực giao hoàn hảo với trục X và Y ($0.00^\circ$ sai số, $< 5\text{ms}$).
-* **Truy vấn Không gian (KDTree / BVHTree)**: Tìm kiếm đỉnh gần nhất hoặc raycast snapping: dùng `mathutils.kdtree.KDTree` (tránh vòng lặp lồng $O(N \times M)$).
-
----
-
-## 5. UI Panel & Khả năng Phản hồi
-* **CẤM tính toán nặng trong `draw()`**: `Panel.draw()` chạy liên tục mỗi khi rê chuột. Tuyệt đối KHÔNG duyệt đỉnh/mặt hay tính bounding box trong `draw()`. Lưu kết quả tính toán vào `PropertyGroup` (`BlockToolsSettings`) trong lúc `execute()`, và chỉ hiển thị giá trị đã cache trong `draw()`.
-* **Non-destructive Baseline**: Lưu tọa độ/UV gốc vào custom vertex layers (`BT_ORIGINAL_CO`, `BT_ORIGINAL_UV`) để có thể reset.
-
----
-
-## 6. Đăng ký Class & An toàn Trạng thái
-* **Unregister**: Hủy đăng ký class theo thứ tự đảo ngược `reversed(classes)`; xóa các thuộc tính đã gắn vào `bpy.types.Scene.<prop_name>`.
-* **Undo & Transaction**: Operator thay đổi mesh/scene phải khai báo `bl_options = {'REGISTER', 'UNDO'}`. Bọc file I/O trong `try...except` và báo lỗi qua `self.report({'ERROR'}, message)`.
-
----
-
-## 7. Quét Dọn Mã Thừa (Dead Code Elimination)
-Tuân thủ nghiêm ngặt [standards.md](standards.md) Mục 7: Quét sạch mã cũ, xóa bỏ các hàm helper không dùng, operator lỗi thời và các nhánh fallback khi triển khai giải pháp mới.
+## 3. Thuật toán Hình học, UI Panel & Lifecycle
+* **Căn trục Bounding Box tối thiểu (`< 5ms`)**: Chiếu đỉnh xuống 2D XY → tính Convex Hull bằng Andrew's Monotone Chain ($O(N \log N)$) → tìm hộp bao diện tích nhỏ nhất theo cạnh → xoay $-\theta$ về trực giao trục X/Y.
+* **Truy vấn không gian**: Dùng `mathutils.kdtree.KDTree` / `BVHTree` thay vì vòng lặp lồng $O(N \times M)$.
+* **UI & Non-destructive**: **CẤM** duyệt mesh/tính bbox trong `Panel.draw()`; phải tính trong `execute()` rồi cache vào `PropertyGroup`. Lưu tọa độ/UV gốc vào `BT_ORIGINAL_CO` và `BT_ORIGINAL_UV` để hỗ trợ reset.
+* **Đăng ký & An toàn**: `unregister()` theo `reversed(classes)` và xóa prop trên `bpy.types.Scene`; operator sửa dữ liệu phải có `bl_options = {'REGISTER', 'UNDO'}`; bọc I/O trong `try...except` + `self.report({'ERROR'}, msg)`; dọn sạch dead code/operator cũ.

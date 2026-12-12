@@ -1,28 +1,14 @@
 # Block Blast - Event Communication Guidelines
 
-Mô hình giao tiếp sự kiện 2 tầng; Pure C# là mặc định, GameEvent SO là ngoại lệ cần duyệt.
+Mô hình sự kiện 2 tầng: **Pure C# Event là mặc định bắt buộc**; **GameEvent SO là ngoại lệ phải xin duyệt**.
 
----
+## 1. Phân định Sử dụng
+* **Pure C# Event (`event Action<...>`) — Mặc định (không cần xin duyệt)**:
+  * Bắt buộc dùng cho: sự kiện mang payload (`struct`, `class`, `List`), tần suất cao/streaming, giao tiếp nội bộ feature (`Controller -> View`), logic có EditMode Unit Tests, và giao tiếp liên hệ thống qua `ServiceLocator`.
+  * *Lưu ý GC*: Pure C# event không tự động zero-GC; phải kiểm soát cấp phát từ closure, list hoặc payload.
+* **GameEvent SO — Ngoại lệ (BẮT BUỘC người dùng duyệt trước khi tạo/dùng)**:
+  * Chỉ dùng cho tín hiệu không payload ở cấp macro game flow (`OnGameStart`, `OnGameOver`, `OnGamePause`, `OnGameResume`, `OnRevive`), giao tiếp cross-scene hoặc gắn `UnityEvent` plug-and-play cho Game Juice trên Inspector. Cấm dùng cho luồng tần suất cao hoặc đối tượng cần EditMode unit test.
 
-## 1. Ma trận Quyết định
-
-| Tiêu chí | Pure C# Event | GameEvent SO |
-| :--- | :---: | :---: |
-| Chứa payload dữ liệu (struct, class, list)? | **Bắt buộc** | Tránh |
-| Tần suất cao / streaming liên tục? | **Bắt buộc** | Cấm |
-| Giao tiếp nội bộ feature (`Controller -> View`)? | **Bắt buộc** | Cấm |
-| Được bao phủ bởi EditMode Unit Tests? | **Bắt buộc** | Cấm |
-| Trao đổi dữ liệu liên hệ thống qua Service Locator? | **Bắt buộc** | Tránh |
-| Chuyển trạng thái macro (`OnGameOver`, `OnGameStart`)? | Tùy chọn | **Khuyên dùng** |
-| Plug & Play Game Juice (VFX, Shake, SFX)? | Hạn chế | **Khuyên dùng** |
-| Giao tiếp cross-scene (`Bootstrap` $\leftrightarrow$ `GamePlay`)? | Service Locator | **Khuyên dùng** |
-| **Yêu cầu phê duyệt từ người dùng trước khi dùng?** | **Không (Mặc định)** | **BẮT BUỘC** |
-
-Pure C# event phục vụ type safety và EditMode test mà không phụ thuộc Unity Editor/Object; nó **không tự bảo đảm zero GC**. Mọi allocation từ payload, list, closure hoặc subscriber phải được kiểm tra riêng.
-
-GameEvent SO chỉ dành cho macro game flow (`OnGameStart`, `OnGameOver`, `OnGamePause`, `OnGameResume`, `OnRevive`), signal-only, plug-and-play 1-nhiều, cross-scene hoặc Inspector `UnityEvent` binding.
-
-## 2. Quy tắc Nghiêm ngặt
-
-* **Approval gate**: CẤM tạo mới, tích hợp hoặc chuyển tính năng sang GameEvent SO khi chưa được người dùng phê duyệt rõ ràng; phải đề xuất và chờ xác nhận.
-* **Model**: CẤM phát bất kỳ event nào. Model là pure C# class chỉ giữ và biến đổi trạng thái nội bộ.
+## 2. Ràng buộc Kiến trúc
+* **Approval Gate**: Cấm tạo mới hoặc chuyển sang `GameEvent SO` khi chưa đề xuất và được user xác nhận rõ ràng.
+* **Model**: CẤM phát bất kỳ loại event nào (Model chỉ giữ và biến đổi state nội bộ).

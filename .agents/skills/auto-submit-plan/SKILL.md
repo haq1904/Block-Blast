@@ -5,48 +5,27 @@ description: Reads a user-provided Markdown implementation plan for the Block Bl
 
 # Auto-submit plan for Block Blast
 
-Use this skill when the user provides a plan path or explicitly asks to run a
-prepared plan.
+Use when the user invokes `/auto-submit-plan plans/<plan-name>.md` or asks to execute a prepared plan directly. If no path is given, ask for the relative path under `plans/`.
 
-## Invocation
+## Execution & Quota Discipline
 
-From the Antigravity prompt:
+1. Resolve the plan path relative to workspace root and read the plan before editing.
+2. Read `AGENTS.md`, `.agents/rules/standards.md`, and **only** the scoped `.agents/rules/` documents required by the plan (do not cascade-load unrelated rules).
+3. Execute continuously in the current workspace without pausing for mid-flight edit/command approvals.
+4. **Batch Unity operations** per `.agents/rules/tools.md`:
+   - Apply all C# edits for a phase before calling `refresh_unity(compile="request", mode="if_dirty")` once.
+   - Write `unityMCP:execute_code` scripts in C# 6 `codedom` syntax (no `using` directives, fully-qualified types, load assets after `OpenScene(..., Single)`).
+   - Pass `init_timeout: 45000` to `unityMCP:run_tests` in sequential batches of `<= 50` tests.
+   - Clean up temporary screenshots and test `PlayerPrefs` before the final check.
+5. Never create a Git branch, checkpoint, commit, stash, reset, revert, or push, and never discard existing user changes.
 
-```text
-/auto-submit-plan plans/<plan-name>.md
-```
+## Project Guardrails
 
-If no path is provided, ask for the relative path under `plans/`.
+- Keep Unity `6000.4.3f1` unless the plan explicitly changes it; preserve `.meta` files and GUIDs.
+- Never modify `Library/`, `Temp/`, `Logs/`, `obj/`, or `UserSettings/` directly.
+- Follow `Core/` vs `Features/` and `Model/Controller/View` (`<= 600` lines per `.cs` file).
+- Run EditMode unit tests only for Model, Controller, algorithm, or data-model changes; verify View/UI/VFX/shader/DOTween changes via `read_console` and Editor/PlayMode inspection.
 
-## Execution
+## Completion Report
 
-1. Resolve the plan path relative to the workspace root.
-2. Read the complete plan before editing anything.
-3. Read `AGENTS.md` and all applicable documents in `.agents/rules/`.
-4. Execute the plan continuously in the current workspace.
-5. Do not pause for approval of file edits or terminal commands.
-6. Do not create a Git branch, checkpoint, commit, stash, reset, revert, or push.
-7. Do not create persistent automation logs; report progress in the agent panel.
-8. Do not discard or roll back existing user changes.
-
-## Block Blast rules
-
-- Keep Unity version `6000.4.3f1` unless the plan explicitly changes it.
-- Preserve `.meta` files and existing GUIDs.
-- Do not modify `Library/`, `Temp/`, `Logs/`, `obj/`, or `UserSettings/` directly.
-- Follow the Core/Features and Model/Controller/View architecture.
-- Follow applicable event, DOTween, shader, visual-effects, and asset rules.
-- Run Unity Test Framework tests when the plan changes Model, Controller,
-  algorithms, data models, or other test-covered gameplay logic.
-- For View, UI, VFX, shader, audio, or DOTween-only changes, use appropriate
-  compiler, Editor, or PlayMode verification instead of forcing unit tests.
-- Do not commit or push when the plan is complete.
-
-## Completion report
-
-Report briefly:
-
-- files changed;
-- commands and Unity validation performed;
-- compile/test result;
-- unresolved warnings or limitations.
+Report concisely: files changed, Unity/test validations performed (honest `pass`/`pending`/`blocked` status), unresolved warnings/limitations, and ask whether to delete the completed plan file.

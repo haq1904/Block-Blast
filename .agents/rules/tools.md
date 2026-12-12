@@ -1,27 +1,26 @@
-# Block Blast - Quy chuẩn Tổ chức & Bảo trì Công cụ (Tools)
+# Block Blast - Quy chuẩn Công cụ (`Tools/`) & Vận hành Unity MCP
 
-Quy định cấu trúc, đặt tên, tài liệu và bảo trì cho các công cụ phát triển bên ngoài (`Tools/`) của dự án Block Blast. (Đi kèm với [plans_and_tools.md](plans_and_tools.md)).
+## 1. Vị trí & Đặt tên Công cụ Bên ngoài (`Tools/`)
+* **Vị trí**: Mọi script phát triển bên ngoài (Python, PowerShell, automation) đặt trong `Tools/` hoặc `Tools/<Domain>/` (`Tools/Blender/`, `Tools/UIAssets/`...).
+* **Đặt tên**: Tiếng Anh `snake_case` rõ hành động và đối tượng: `<action>_<subject>.<ext>` (ví dụ `generate_pet_clear_props.py`); cấm tên mơ hồ (`tool.py`, `helper.py`, `temp.py`).
+* **Tách biệt với Unity**: Script C# do Unity biên dịch bắt buộc đặt trong `Assets/` (Editor tool đặt trong `Assets/.../Editor/`), cấm đưa vào `Tools/`. Không để script tạm tại project root.
 
----
+## 2. Tài liệu & Đường dẫn `Tools/`
+* Tạo/cập nhật `README.md` trong thư mục tool (mục đích, điều kiện chạy, lệnh chạy từ project root, tham số, input/output, ví dụ verify).
+* Giải quyết đường dẫn tương đối từ vị trí script hoặc project root; không hardcode ổ đĩa cá nhân.
+* Asset sinh ra đặt đúng chỗ trong `Assets/` và bảo toàn `.meta`; không lưu log/cache tạm vào `Tools/`.
 
-## 1. Vị trí & Đặt tên Công cụ (Tool Locations & Naming)
-* **Vị trí**: Mọi công cụ phát triển bên ngoài (Python, PowerShell, scripts tự động hóa) BẮT BUỘC lưu trong thư mục `Tools/` ở project root (hoặc thư mục con theo domain như `Tools/Blender/`, `Tools/Audio/`).
-* **Quy ước đặt tên**: Tên file dùng tiếng Anh lowercase snake_case mô tả rõ hành động và đối tượng: `<action>_<task_or_subject>.<ext>`
-  * Ví dụ chuẩn: `Tools/Blender/generate_pet_clear_props.py`, `Tools/validate_lobby_scene_references.py`.
-  * **Nghiêm cấm**: Cấm đặt tên mơ hồ (`tool.py`, `script.ps1`, `helper.py`, `temp.py`).
-* **Mã biên dịch Unity**: Scripts cần Unity biên dịch BẮT BUỘC đặt trong `Assets/` (runtime code theo [architecture.md](architecture.md); công cụ Editor đặt trong `Assets/.../Editor/`). **Tuyệt đối KHÔNG đưa vào `Tools/`** vì Unity sẽ không import.
-* **Cấm để script rác tại Project Root**: Các script kiểm tra tạm thời một lần phải dùng thư mục tạm OS hoặc dọn dẹp ngay sau khi chạy.
+## 3. Bảo trì & An toàn
+* Ưu tiên tái sử dụng/mở rộng tool sẵn có trước khi viết mới.
+* Công cụ không được tự chạy lệnh phá hủy dữ liệu, bypass cổng duyệt, tự commit hay can thiệp lượt Editor của chat khác.
 
----
-
-## 2. Tài liệu Hóa & Đường dẫn (Documentation & Paths)
-* **Tài liệu `README.md`**: Cung cấp hoặc cập nhật `README.md` trong thư mục công cụ chứa: mục đích, điều kiện tiên quyết, câu lệnh chạy từ project root, tham số, đường dẫn input/output, và ví dụ kiểm chứng.
-* **Đường dẫn độc lập môi trường**: Giải quyết đường dẫn từ vị trí script hoặc project root; không phụ thuộc CWD cố định, không hardcode đường dẫn ổ đĩa cá nhân.
-* **Đầu ra**: Asset game xuất ra phải đưa vào đúng thư mục trong `Assets/` kèm file `.meta`. Log/cache tạm thời không lưu vào source tree của `Tools/`.
-
----
-
-## 3. Bảo trì & An toàn Vận hành
-* Tái sử dụng hoặc mở rộng công cụ hiện có trước khi tạo mới.
-* Áp dụng [asset_optimization.md](asset_optimization.md) và [blender_tools.md](blender_tools.md) cho công cụ và asset tạo ra.
-* Việc tạo công cụ không cấp quyền chạy lệnh phá hủy dữ liệu, không bypass cổng duyệt, không commit và không can thiệp phiên Editor của chat khác.
+## 4. Quy tắc Vận hành `unityMCP` Tiết kiệm Quota
+1. **`execute_code` dùng backend `codedom` (C# 6)**:
+   * Chỉ viết phần thân hàm C# 6: **CẤM đặt `using` ở đầu script**, cấm local functions, value tuples và cú pháp C# 7+. Dùng `System.Action`/`System.Func` và ghi đầy đủ namespace (`UnityEngine.Object`, `TMPro.TMP_Text`, `UnityEditor.SceneManagement.EditorSceneManager`).
+   * Khi gọi `EditorSceneManager.OpenScene(..., OpenSceneMode.Single)`, các `ScriptableObject`/`Sprite` không tham chiếu bởi scene mới có thể bị unload — luôn gọi `AssetDatabase.LoadAssetAtPath` **sau** lệnh `OpenScene`.
+2. **Gom Batch trước khi `refresh_unity`**:
+   * Hoàn thành toàn bộ chỉnh sửa file `.cs` của bước hiện tại rồi mới gọi `refresh_unity(compile="request", mode="if_dirty")` một lần; chỉ dùng `mode="force"` khi import asset ngoài hoặc kẹt cache.
+3. **Chạy Unit Test ổn định**:
+   * Luôn truyền `init_timeout: 45000` cho `run_tests` (chia batch `≤ 50` tests) và đợi bằng `get_test_job(wait_timeout=45)` để tránh lỗi timeout giả `15000ms` sau PlayMode.
+4. **Vệ sinh Screenshot & Scene State**:
+   * Xóa các file ảnh chụp kiểm tra tạm thời (`screenshot-*.png` + `.meta`) trong `Assets/Screenshots/` trước lần refresh cuối (giữ nguyên các file đã được Git track), khôi phục scene gốc (`BoostrapScene.unity`) và xóa các key `PlayerPrefs` test tạm sau khi thoát PlayMode.
