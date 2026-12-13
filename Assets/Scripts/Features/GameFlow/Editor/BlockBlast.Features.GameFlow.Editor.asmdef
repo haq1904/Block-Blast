@@ -2,6 +2,7 @@
     "name": "BlockBlast.Features.GameFlow.Editor",
     "rootNamespace": "",
     "references": [
+        "BlockBlast.Core",
         "BlockBlast.Feature",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
