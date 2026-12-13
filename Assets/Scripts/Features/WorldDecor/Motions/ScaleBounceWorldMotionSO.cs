@@ -69,8 +69,8 @@ namespace BlockBlast.Features.WorldDecor
             Transform target = rig.Target;
             WorldDecorRig capturedRig = rig;
 
-            seq.Append(target.DOScale(peakScale, riseDuration).SetEase(_riseEase).SetTarget(target));
-            seq.Append(target.DOScale(canonical, settleDuration).SetEase(_settleEase).SetTarget(target));
+            seq.Append(target.DOScale(peakScale, riseDuration).SetEase(_riseEase));
+            seq.Append(target.DOScale(canonical, settleDuration).SetEase(_settleEase));
             ScheduleLocalBurstVfx(seq, target, poolService, riseDuration);
             seq.OnComplete(() => RestoreTransform(in capturedRig));
             return totalDuration;

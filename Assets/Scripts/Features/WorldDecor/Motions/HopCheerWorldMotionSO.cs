@@ -54,20 +54,20 @@ namespace BlockBlast.Features.WorldDecor
             WorldDecorRig capturedRig = rig;
 
             // 1. Anticipation squash
-            seq.Append(target.DOScale(squashScale, tAnticipate).SetEase(Ease.OutQuad).SetTarget(target));
+            seq.Append(target.DOScale(squashScale, tAnticipate).SetEase(Ease.OutQuad));
 
             // 2. Leap upward with stretch and playful tilt
-            seq.Append(target.DOLocalMoveY(basePos.y + jumpHeight, tUp).SetEase(Ease.OutQuad).SetTarget(target));
-            seq.Join(target.DOScale(stretchScale, tUp).SetEase(Ease.OutQuad).SetTarget(target));
-            seq.Join(target.DOLocalRotateQuaternion(airRot, tUp).SetEase(Ease.OutSine).SetTarget(target));
+            seq.Append(target.DOLocalMoveY(basePos.y + jumpHeight, tUp).SetEase(Ease.OutQuad));
+            seq.Join(target.DOScale(stretchScale, tUp).SetEase(Ease.OutQuad));
+            seq.Join(target.DOLocalRotateQuaternion(airRot, tUp).SetEase(Ease.OutSine));
 
             // 3. Fall back to ground and land squash
-            seq.Append(target.DOLocalMoveY(basePos.y, tDown).SetEase(Ease.InQuad).SetTarget(target));
-            seq.Join(target.DOLocalRotateQuaternion(baseRot, tDown).SetEase(Ease.InSine).SetTarget(target));
-            seq.Join(target.DOScale(squashScale, tDown).SetEase(Ease.InQuad).SetTarget(target));
+            seq.Append(target.DOLocalMoveY(basePos.y, tDown).SetEase(Ease.InQuad));
+            seq.Join(target.DOLocalRotateQuaternion(baseRot, tDown).SetEase(Ease.InSine));
+            seq.Join(target.DOScale(squashScale, tDown).SetEase(Ease.InQuad));
 
             // 4. Settle back to canonical
-            seq.Append(target.DOScale(baseScale, tSettle).SetEase(Ease.OutBack).SetTarget(target));
+            seq.Append(target.DOScale(baseScale, tSettle).SetEase(Ease.OutBack));
 
             ScheduleLocalBurstVfx(seq, target, poolService, tAnticipate + tUp);
             seq.OnComplete(() => RestoreTransform(in capturedRig));

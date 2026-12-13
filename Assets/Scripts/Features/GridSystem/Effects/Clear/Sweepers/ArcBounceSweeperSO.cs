@@ -124,8 +124,6 @@ public class ArcBounceSweeperSO : ClearSweeperBase
         {
             float halfEntry = entryDur * 0.5f;
             Sequence arcSeq = DOTween.Sequence();
-            arcSeq.SetTarget(sweeper);
-            arcSeq.SetLink(sweeper.gameObject, LinkBehaviour.KillOnDisable);
             arcSeq.Append(visual.DOLocalMoveY(restLocalPos.y + arcHeight, halfEntry).SetEase(Ease.OutSine));
             arcSeq.Append(visual.DOLocalMoveY(restLocalPos.y, halfEntry).SetEase(Ease.InSine));
             seq.Join(arcSeq);
@@ -154,8 +152,6 @@ public class ArcBounceSweeperSO : ClearSweeperBase
             float halfBounce = singleBounceDuration * 0.5f;
 
             Sequence bounceSeq = DOTween.Sequence();
-            bounceSeq.SetTarget(sweeper);
-            bounceSeq.SetLink(sweeper.gameObject, LinkBehaviour.KillOnDisable);
             for (int b = 0; b < bounces; b++)
             {
                 bounceSeq.Append(visual.DOLocalMoveY(restLocalPos.y + bounceHeight, halfBounce).SetEase(Ease.OutSine));

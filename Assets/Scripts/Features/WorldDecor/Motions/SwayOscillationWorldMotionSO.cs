@@ -52,13 +52,11 @@ namespace BlockBlast.Features.WorldDecor
                 float angle = amp * Mathf.Max(0.3f, decay) * sign * ((i % 2 == 0) ? 1f : -1f);
                 Quaternion stepRot = baseRot * Quaternion.AngleAxis(angle, axis);
                 seq.Append(target.DOLocalRotateQuaternion(stepRot, stepDuration)
-                    .SetEase(i == 0 ? Ease.OutQuad : Ease.InOutSine)
-                    .SetTarget(target));
+                    .SetEase(i == 0 ? Ease.OutQuad : Ease.InOutSine));
             }
 
             seq.Append(target.DOLocalRotateQuaternion(baseRot, stepDuration)
-                .SetEase(Ease.OutQuad)
-                .SetTarget(target));
+                .SetEase(Ease.OutQuad));
             ScheduleLocalBurstVfx(seq, target, poolService, stepDuration * 0.6f);
             seq.OnComplete(() => RestoreTransform(in capturedRig));
             return totalDuration;

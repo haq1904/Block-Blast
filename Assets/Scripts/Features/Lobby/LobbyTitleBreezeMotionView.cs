@@ -397,7 +397,7 @@ namespace BlockBlast.Features.Lobby
             for (int i = 0; i < _environmentalClouds.Length; i++)
             {
                 Transform cloud = _environmentalClouds[i];
-                if (cloud == null) continue;
+                if (cloud == null || !cloud.gameObject.activeInHierarchy) continue;
 
                 Vector3 basePos = _canonicalCloudPositions[i];
                 cloud.DOKill();

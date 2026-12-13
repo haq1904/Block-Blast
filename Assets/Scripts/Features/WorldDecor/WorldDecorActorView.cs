@@ -18,7 +18,6 @@ namespace BlockBlast.Features.WorldDecor
         [SerializeField] private Transform _motionPivot;
 
         private WorldReactionView _reactionView;
-        private IPoolService _cachedPoolService;
         private WorldDecorRig _rig;
         private bool _isCanonicalCached;
 
@@ -88,9 +87,10 @@ namespace BlockBlast.Features.WorldDecor
         private void OnDestroy()
         {
             KillTimers();
-            if (_rig.IsValid)
+            if (_rig.IsValid && _rig.Target.gameObject.scene.isLoaded)
             {
                 DOTween.Kill(_rig.Target, complete: false);
+                _rig.Target.DOKill(complete: false);
             }
         }
 
@@ -122,7 +122,7 @@ namespace BlockBlast.Features.WorldDecor
             _pendingContext = context;
             _pendingPoolService = poolService;
             _reactionDelayTween = DOVirtual.DelayedCall(delaySeconds, _executePendingReactionCallback)
-                .SetTarget(_rig.Target)
+                .SetTarget(this)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
 
@@ -151,7 +151,7 @@ namespace BlockBlast.Features.WorldDecor
 
             EnsureCallbacksInitialized();
             _idleTimerTween = DOVirtual.DelayedCall(Mathf.Max(0.05f, waitTime), _triggerIdleCallback)
-                .SetTarget(_rig.Target)
+                .SetTarget(this)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
 
@@ -175,7 +175,8 @@ namespace BlockBlast.Features.WorldDecor
             in WorldMotionContext context,
             IPoolService poolService)
         {
-            float duration = motion.Play(in _rig, in context, poolService);
+            IPoolService livePool = WorldDecorMotionSO.ResolveLivePoolService(poolService);
+            float duration = motion.Play(in _rig, in context, livePool);
             ScheduleResumeIdle(duration + 0.05f);
         }
 
@@ -194,10 +195,7 @@ namespace BlockBlast.Features.WorldDecor
                 return;
             }
 
-            if (_cachedPoolService == null)
-            {
-                ServiceLocator.TryGet(out _cachedPoolService);
-            }
+            IPoolService livePool = WorldDecorMotionSO.ResolveLivePoolService();
 
             _seedCounter++;
             var context = new WorldMotionContext(
@@ -211,7 +209,7 @@ namespace BlockBlast.Features.WorldDecor
                 1,
                 _seedCounter);
 
-            float duration = idleMotion.Play(in _rig, in context, _cachedPoolService);
+            float duration = idleMotion.Play(in _rig, in context, livePool);
             ScheduleResumeIdle(Mathf.Max(0.1f, duration) + 0.05f);
         }
 
@@ -220,7 +218,7 @@ namespace BlockBlast.Features.WorldDecor
             _idleTimerTween?.Kill();
             EnsureCallbacksInitialized();
             _idleTimerTween = DOVirtual.DelayedCall(Mathf.Max(0.05f, delaySeconds), _resumeIdleCallback)
-                .SetTarget(_rig.Target)
+                .SetTarget(this)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
 
@@ -254,7 +252,7 @@ namespace BlockBlast.Features.WorldDecor
             _pendingMotion = null;
             _pendingPoolService = null;
 
-            if (_rig.IsValid)
+            if (_rig.IsValid && _rig.Target.gameObject.scene.isLoaded)
             {
                 DOTween.Kill(_rig.Target, complete: false);
                 _rig.Target.DOKill(complete: false);

@@ -51,18 +51,18 @@ namespace BlockBlast.Features.WorldDecor
                     ampAngle * 0.3f * decay * -dir,
                     ampAngle * decay * dir);
 
-                seq.Append(target.DOLocalRotateQuaternion(rot, stepTime).SetEase(Ease.Linear).SetTarget(target));
+                seq.Append(target.DOLocalRotateQuaternion(rot, stepTime).SetEase(Ease.Linear));
                 if (ampPos > 0.001f)
                 {
                     Vector3 offsetPos = basePos + new Vector3(ampPos * decay * dir, 0f, ampPos * 0.5f * decay * -dir);
-                    seq.Join(target.DOLocalMove(offsetPos, stepTime).SetEase(Ease.Linear).SetTarget(target));
+                    seq.Join(target.DOLocalMove(offsetPos, stepTime).SetEase(Ease.Linear));
                 }
             }
 
-            seq.Append(target.DOLocalRotateQuaternion(baseRot, stepTime).SetEase(Ease.OutQuad).SetTarget(target));
+            seq.Append(target.DOLocalRotateQuaternion(baseRot, stepTime).SetEase(Ease.OutQuad));
             if (ampPos > 0.001f)
             {
-                seq.Join(target.DOLocalMove(basePos, stepTime).SetEase(Ease.OutQuad).SetTarget(target));
+                seq.Join(target.DOLocalMove(basePos, stepTime).SetEase(Ease.OutQuad));
             }
 
             ScheduleLocalBurstVfx(seq, target, poolService, stepTime);

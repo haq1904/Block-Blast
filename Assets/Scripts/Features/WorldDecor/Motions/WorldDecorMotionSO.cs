@@ -41,9 +41,30 @@ namespace BlockBlast.Features.WorldDecor
             return root;
         }
 
+        public static bool IsLivePoolService(IPoolService poolService)
+        {
+            if (poolService == null) return false;
+            return !(poolService is UnityEngine.Object unityObj) || unityObj != null;
+        }
+
+        public static IPoolService ResolveLivePoolService(IPoolService preferred = null)
+        {
+            if (IsLivePoolService(preferred))
+            {
+                return preferred;
+            }
+
+            if (ServiceLocator.TryGet<IPoolService>(out var located) && IsLivePoolService(located))
+            {
+                return located;
+            }
+
+            return null;
+        }
+
         public void KillAndRestore(in WorldDecorRig rig)
         {
-            if (!rig.IsValid) return;
+            if (!rig.IsValid || !rig.Target.gameObject.scene.isLoaded) return;
 
             DOTween.Kill(rig.Target, complete: false);
             rig.Target.DOKill(complete: false);
@@ -52,7 +73,7 @@ namespace BlockBlast.Features.WorldDecor
 
         public static void RestoreTransform(in WorldDecorRig rig)
         {
-            if (!rig.IsValid) return;
+            if (!rig.IsValid || !rig.Target.gameObject.scene.isLoaded) return;
 
             rig.Target.localPosition = rig.CanonicalLocalPosition;
             rig.Target.localRotation = rig.CanonicalLocalRotation;
@@ -74,7 +95,7 @@ namespace BlockBlast.Features.WorldDecor
             IPoolService poolService,
             float triggerTimeSeconds)
         {
-            if (seq == null || target == null || poolService == null || localBurstVfxPrefab == null)
+            if (seq == null || target == null || localBurstVfxPrefab == null)
             {
                 return;
             }
@@ -83,9 +104,15 @@ namespace BlockBlast.Features.WorldDecor
             GameObject prefab = localBurstVfxPrefab;
             seq.InsertCallback(Mathf.Max(0f, triggerTimeSeconds), () =>
             {
-                if (target != null && target.gameObject.activeInHierarchy)
+                if (target == null || !target.gameObject.activeInHierarchy || !target.gameObject.scene.isLoaded)
                 {
-                    poolService.SpawnObject(prefab, target.position + burstOffset, Quaternion.identity, PoolType.ParticleSystem);
+                    return;
+                }
+
+                IPoolService livePool = ResolveLivePoolService(poolService);
+                if (livePool != null)
+                {
+                    livePool.SpawnObject(prefab, target.position + burstOffset, Quaternion.identity, PoolType.ParticleSystem);
                 }
             });
         }

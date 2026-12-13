@@ -135,8 +135,6 @@ public class PetTreatFlightSweeperSO : ClearSweeperBase
                 float halfCycle = (sweepDuration / cycles) * 0.5f;
 
                 Sequence bobSeq = DOTween.Sequence();
-                bobSeq.SetTarget(sweeper);
-                bobSeq.SetLink(sweeper.gameObject, LinkBehaviour.KillOnDisable);
                 for (int c = 0; c < cycles; c++)
                 {
                     bobSeq.Append(visual.DOLocalMoveY(restLocalPos.y + bobAmplitude, halfCycle).SetEase(Ease.InOutSine));
@@ -152,8 +150,6 @@ public class PetTreatFlightSweeperSO : ClearSweeperBase
                 float halfTilt = sweepDuration / (tilts * 2f);
 
                 Sequence tiltSeq = DOTween.Sequence();
-                tiltSeq.SetTarget(sweeper);
-                tiltSeq.SetLink(sweeper.gameObject, LinkBehaviour.KillOnDisable);
                 for (int t = 0; t < tilts; t++)
                 {
                     tiltSeq.Append(visual.DOLocalRotate(new Vector3(orbitAngle, 0f, 0f), halfTilt, RotateMode.LocalAxisAdd).SetEase(Ease.InOutSine));

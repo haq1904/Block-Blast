@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using BlockBlast.Features.WorldCustomization;
 using BlockBlast.Features.WorldDecor;
+using DG.Tweening;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -287,6 +288,37 @@ namespace BlockBlast.Features.WorldCustomization.Test
             Assert.AreEqual(0, _model.CurrentCombo);
             Assert.IsFalse(_model.IsInStress);
             Assert.AreEqual(WorldReactionTier.None, _model.ActiveTier);
+        }
+
+        [Test]
+        public void WorldDecorMotion_WhenPoolServiceDestroyedBeforeCallback_DoesNotThrowMissingReference()
+        {
+            ServiceLocator.ClearAll();
+
+            var poolGo = new GameObject("TempPool_Test");
+            IPoolService destroyedPool = poolGo.AddComponent<ObjectPoolingManager>();
+            Object.DestroyImmediate(poolGo);
+
+            Assert.IsFalse(WorldDecorMotionSO.IsLivePoolService(destroyedPool));
+            Assert.IsNull(WorldDecorMotionSO.ResolveLivePoolService(destroyedPool));
+
+            var vfxPrefab = Track(new GameObject("FakeBurstVfx"));
+            var actorGo = Track(new GameObject("DecorTarget"));
+            var rig = new WorldDecorRig(actorGo.transform, Vector3.zero, Quaternion.identity, Vector3.one);
+
+            var motionCtx = new WorldMotionContext(WorldReactionTier.None, 1f, 1f, 0, false, Vector3.zero, 0, 1, 0);
+            _motionSingle.localBurstVfxPrefab = vfxPrefab;
+            try
+            {
+                _motionSingle.Play(in rig, in motionCtx, destroyedPool);
+                Assert.DoesNotThrow(() => DOTween.Complete(actorGo.transform, true));
+            }
+            finally
+            {
+                DOTween.Kill(actorGo.transform, false);
+                _motionSingle.localBurstVfxPrefab = null;
+                ServiceLocator.ClearAll();
+            }
         }
     }
 }

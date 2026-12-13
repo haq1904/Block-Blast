@@ -46,18 +46,15 @@ namespace BlockBlast.Features.WorldDecor
             WorldDecorRig capturedRig = rig;
 
             seq.Join(target.DOLocalRotate(targetEuler, totalDuration, RotateMode.FastBeyond360)
-                .SetEase(_spinEase)
-                .SetTarget(target));
+                .SetEase(_spinEase));
 
             if (_popScaleMultiplier > 1.01f)
             {
                 Vector3 popScale = rig.CanonicalLocalScale * (1f + (_popScaleMultiplier - 1f) * intensity);
-                Sequence popSeq = DOTween.Sequence();
-                popSeq.SetTarget(target);
-                popSeq.SetLink(target.gameObject, LinkBehaviour.KillOnDisable);
-                popSeq.Append(target.DOScale(popScale, totalDuration * 0.28f).SetEase(Ease.OutQuad).SetTarget(target));
-                popSeq.Append(target.DOScale(rig.CanonicalLocalScale, totalDuration * 0.72f).SetEase(Ease.OutBack).SetTarget(target));
-                seq.Join(popSeq);
+                float popUpDur = totalDuration * 0.28f;
+                float popDownDur = totalDuration * 0.72f;
+                seq.Insert(0f, target.DOScale(popScale, popUpDur).SetEase(Ease.OutQuad));
+                seq.Insert(popUpDur, target.DOScale(rig.CanonicalLocalScale, popDownDur).SetEase(Ease.OutBack));
             }
 
             ScheduleLocalBurstVfx(seq, target, poolService, totalDuration * 0.25f);

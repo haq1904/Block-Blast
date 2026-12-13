@@ -170,8 +170,8 @@ namespace BlockBlast.Features.WorldDecor
             if (payload.Profile == null) return;
 
             WorldTierDirective directive = payload.Profile.GetDirective(payload.Tier);
-            bool hasSfx = directive.sfxClip != null && _soundFxService != null;
-            bool hasVfx = _poolService != null && directive.vfxBursts != null && directive.vfxBursts.Length > 0;
+            bool hasSfx = directive.sfxClip != null && IsLiveUnityService(_soundFxService);
+            bool hasVfx = WorldDecorMotionSO.IsLivePoolService(_poolService) && directive.vfxBursts != null && directive.vfxBursts.Length > 0;
             if (!hasSfx && !hasVfx) return;
 
             Sequence seq = DOTween.Sequence();
@@ -185,7 +185,7 @@ namespace BlockBlast.Features.WorldDecor
                 ISoundFXService sfx = _soundFxService;
                 seq.InsertCallback(Mathf.Max(0f, directive.baseDelay), () =>
                 {
-                    if (isActiveAndEnabled)
+                    if (this != null && isActiveAndEnabled && gameObject.scene.isLoaded && IsLiveUnityService(sfx))
                     {
                         sfx.PlaySound(clip, vol);
                     }
@@ -206,9 +206,15 @@ namespace BlockBlast.Features.WorldDecor
 
                     seq.InsertCallback(Mathf.Max(0f, burst.delaySeconds), () =>
                     {
-                        if (isActiveAndEnabled)
+                        if (this == null || !isActiveAndEnabled || !gameObject.scene.isLoaded)
                         {
-                            pool.SpawnObject(prefab, spawnPos, Quaternion.identity, PoolType.ParticleSystem);
+                            return;
+                        }
+
+                        IPoolService livePool = WorldDecorMotionSO.ResolveLivePoolService(pool);
+                        if (livePool != null)
+                        {
+                            livePool.SpawnObject(prefab, spawnPos, Quaternion.identity, PoolType.ParticleSystem);
                         }
                     });
                 }
@@ -227,15 +233,23 @@ namespace BlockBlast.Features.WorldDecor
 
         private void ResolveServices()
         {
-            if (_poolService == null)
+            if (!WorldDecorMotionSO.IsLivePoolService(_poolService))
             {
+                _poolService = null;
                 ServiceLocator.TryGet(out _poolService);
             }
 
-            if (_soundFxService == null)
+            if (!IsLiveUnityService(_soundFxService))
             {
+                _soundFxService = null;
                 ServiceLocator.TryGet(out _soundFxService);
             }
+        }
+
+        private static bool IsLiveUnityService<T>(T service) where T : class
+        {
+            if (service == null) return false;
+            return !(service is UnityEngine.Object unityObj) || unityObj != null;
         }
 
         private void KillGlobalSequence()

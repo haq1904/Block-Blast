@@ -35,17 +35,17 @@ namespace BlockBlast.Features.WorldDecor
             Transform target = rig.Target;
             WorldDecorRig capturedRig = rig;
 
-            seq.Append(target.DOLocalMoveY(riseY, halfDuration).SetEase(Ease.InOutSine).SetTarget(target));
+            seq.Append(target.DOLocalMoveY(riseY, halfDuration).SetEase(Ease.InOutSine));
             if (_rollTiltDegrees > 0.05f)
             {
                 Quaternion tiltRot = baseRot * Quaternion.Euler(_rollTiltDegrees * 0.5f * sign, 0f, _rollTiltDegrees * sign);
-                seq.Join(target.DOLocalRotateQuaternion(tiltRot, halfDuration).SetEase(Ease.InOutSine).SetTarget(target));
+                seq.Join(target.DOLocalRotateQuaternion(tiltRot, halfDuration).SetEase(Ease.InOutSine));
             }
 
-            seq.Append(target.DOLocalMoveY(basePos.y, halfDuration).SetEase(Ease.InOutSine).SetTarget(target));
+            seq.Append(target.DOLocalMoveY(basePos.y, halfDuration).SetEase(Ease.InOutSine));
             if (_rollTiltDegrees > 0.05f)
             {
-                seq.Join(target.DOLocalRotateQuaternion(baseRot, halfDuration).SetEase(Ease.InOutSine).SetTarget(target));
+                seq.Join(target.DOLocalRotateQuaternion(baseRot, halfDuration).SetEase(Ease.InOutSine));
             }
 
             ScheduleLocalBurstVfx(seq, target, poolService, halfDuration);
