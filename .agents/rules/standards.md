@@ -9,7 +9,8 @@
 * **100% English**: Toàn bộ code, comments, `[Tooltip]`, debug logs, tên biến/hàm/lớp bắt buộc viết bằng tiếng Anh.
 
 ## 3. Lập Kế hoạch & Workflow
-* Tiêu chí tạo plan, cấu trúc 2 cấp (Compact / Full Handoff), cross-plan review, approval gate và retention tuân thủ duy nhất [plan_authoring.md](plan_authoring.md).
+* Tiêu chí tạo plan, cấu trúc 2 cấp (Compact / Full Handoff), cổng làm rõ yêu cầu, cross-plan review, approval gate và retention tuân thủ duy nhất [plan_authoring.md](plan_authoring.md).
+* **Clarification Gate**: Khi lập plan mới, cấm đoán mò điểm chưa rõ — phải đọc code/scene trước rồi gom hỏi kỹ trong 1 lượt theo [plan_authoring.md](plan_authoring.md).
 * **Approval Gate**: Khi tạo plan phải dừng chờ người dùng duyệt tường minh trước khi sửa code. Sau khi duyệt (hoặc qua `/auto-submit-plan`), thực thi liền mạch đến hết và tự kiểm tra diagnostics.
 * **Direct Task**: Làm ngay không tạo plan đối với tác vụ nhỏ/trực tiếp ngoài tiêu chí bắt buộc lập plan.
 

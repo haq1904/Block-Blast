@@ -8,19 +8,30 @@
   2. **Full Handoff Plan (Chỉ dùng khi bàn giao sang chat khác hoặc user yêu cầu handoff chi tiết)**: Dùng mẫu Compact Plan và bổ sung thêm: (a) Bảng *File & Quyền phụ trách* (`Chat`, `File dùng chung`, `Save/Apply gián tiếp`), (b) *Tách việc độc lập khi Editor bận vs cần lượt Editor*, và (c) *Code contract snippet* ngắn cho ranh giới tích hợp.
 * **Kiểm chứng thực tế trước khi chốt Plan UI / Scene**: Nếu plan sửa Scene, UI layout, Sprite hoặc wiring `ScriptableObject`, bắt buộc kiểm tra nhanh nhánh Hierarchy thực tế (`Parent`, `LayoutGroup`, 9-slice border, serialized fields) trước khi khóa tọa độ/thiết kế để tránh phải Re-plan khi thi công.
 
-## 2. Metadata & Bàn giao trong Chat
+## 2. Cổng Làm Rõ Yêu Cầu (Cấm Đoán Mò)
+Khi lập một plan mới, agent **CẤM TUYỆT ĐỐI** tự suy đoán hoặc mặc định hóa những điểm chưa được user chốt:
+1. **Khảo sát repo trước khi hỏi**: Đọc code/scene/asset liên quan trước để tự nắm hiện trạng kỹ thuật; **không hỏi lại** thông tin đã có sẵn trong dự án.
+2. **Hỏi kỹ toàn bộ điểm còn mở**: Bắt buộc rà soát và hỏi rõ mọi phần chưa xác định về:
+   * *Logic / Luật chơi*: điều kiện kích hoạt, thứ tự ưu tiên, khóa input, lưu trữ/sync dữ liệu.
+   * *UI / UX / Layout*: vị trí, hành vi đóng/mở, dimmer, responsive, trạng thái rỗng/lỗi.
+   * *Visual / Audio / Animation*: kiểu hiệu ứng, timing, tái sử dụng hay tạo asset mới, Pure C# Event hay GameEvent SO.
+   * *Edge Cases & Scope*: xử lý khi đang tween giữa chừng, hết lượt, offline/retry, giới hạn phạm vi.
+3. **Gom hỏi trong 1 lượt (tiết kiệm quota)**: Gom tất cả câu hỏi vào **1 danh sách đánh số theo nhóm**, kèm sẵn các phương án gợi ý (`A/B/C`) dựa trên kiến trúc hiện tại để user chốt nhanh trong 1 phản hồi; tránh hỏi lắt nhắt nhiều lượt.
+4. **Chặn xuất plan dựa trên giả định ngầm**: Chưa xuất file `plans/<task_name>_plan.md` hoàn chỉnh khi các câu hỏi cốt lõi chưa được user trả lời (trừ khi user yêu cầu dựng khung trước, khi đó mọi mục chưa chốt phải ghi rõ `PENDING USER DECISION`).
+
+## 3. Metadata & Bàn giao trong Chat
 * Đầu file plan bắt buộc có: Tiêu đề, `RequestFeedback: true` (khi chờ duyệt), `Trạng thái`, `Owner/chat`, `Cập nhật: YYYY-MM-DD` và khối `## Auto submit`.
 * Khi trình bày plan trong chat, bắt buộc cung cấp:
   1. Link Markdown click được tới đường dẫn tuyệt đối theo client (**không** ghi `file:///` vào nội dung file `.md`).
   2. Khối `plaintext` chứa `/auto-submit-plan plans/<task_name>_plan.md`.
 
-## 3. Rà soát Đối chiếu Chồng lấn (Cross-Plan Review)
+## 4. Rà soát Đối chiếu Chồng lấn (Cross-Plan Review)
 1. Liệt kê các file `.md` đang hoạt động trong `plans/` (**bỏ qua** ảnh trong `plans/references/` trừ khi liên quan trực tiếp).
 2. Quét nhanh metadata & mục phạm vi; **chỉ đọc sâu** plan nào trùng file/scene/hệ thống hoặc dùng chung lượt Unity Editor.
 3. Phân loại rõ: **xung đột ghi (conflicting write)**, **phụ thuộc chỉ đọc (read-only)**, hoặc **tuần tự**. Ghi cách phối hợp vào Mục 2 của plan.
 4. Ngay trước khi thi công, kiểm tra lại trạng thái thực tế (`git status` / nội dung file mục tiêu) để không ghi đè thay đổi mới từ chat khác.
 
-## 4. Mẫu Chuẩn Compact Plan (Mặc định)
+## 5. Mẫu Chuẩn Compact Plan (Mặc định)
 
 ````markdown
 # [Tên task cụ thể]
@@ -62,7 +73,7 @@ Cập nhật: [YYYY-MM-DD]
 Sau khi hoàn thành và cập nhật trạng thái kiểm thử trung thực (`pass`/`pending`/`blocked` kèm bằng chứng), hỏi người dùng có muốn xóa file plan này không; giữ file cho đến khi được duyệt xóa.
 ````
 
-## 5. Nguyên tắc Thực thi & Nghiệm thu
+## 6. Nguyên tắc Thực thi & Nghiệm thu
 * **Dừng chờ duyệt**: Giữ `RequestFeedback: true` và **DỪNG THỰC THI** cho tới khi user duyệt tường minh.
 * **Trung thực**: Cấm đánh dấu `pass` cho mục chưa thực sự chạy/kiểm tra.
 * **Dọn dẹp (`Retention`)**: Khi task hoàn tất, cập nhật trạng thái trong plan rồi hỏi quyền xóa plan đó (và ảnh tham chiếu tạm nếu có) để giữ thư mục `plans/` luôn nhẹ cho các phiên sau.
