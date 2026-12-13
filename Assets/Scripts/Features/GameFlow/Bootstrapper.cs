@@ -5,6 +5,7 @@ using BlockBlast.Features.GameFlow.State;
 using BlockBlast.Features.GameFlow.EditorSupport;
 #endif
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class Bootstrapper : MonoBehaviour
 {
@@ -25,7 +26,6 @@ public class Bootstrapper : MonoBehaviour
     private Camera _bootstrapCamera;
     private AudioListener _bootstrapAudioListener;
     private bool _bootstrapCameraWasEnabled;
-    private bool _bootstrapAudioListenerWasEnabled;
     private bool _bootstrapPresentationSuppressed;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -39,6 +39,15 @@ public class Bootstrapper : MonoBehaviour
         EnsureBootstrapCamera();
         _bootstrapCamera = GetComponentInChildren<Camera>(true);
         _bootstrapAudioListener = GetComponentInChildren<AudioListener>(true);
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+        SceneManager.sceneUnloaded += HandleSceneUnloaded;
+        SyncBootstrapAudioListener();
+    }
+
+    private void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneUnloaded -= HandleSceneUnloaded;
     }
 
     private async void Start()
@@ -67,6 +76,7 @@ public class Bootstrapper : MonoBehaviour
             };
 
             var result = await flowService.RequestAsync(intent);
+            SyncBootstrapAudioListener();
             if (!result.IsSuccess)
             {
                 RestoreBootstrapPresentation();
@@ -98,12 +108,7 @@ public class Bootstrapper : MonoBehaviour
             _bootstrapCamera.enabled = false;
         }
 
-        if (_bootstrapAudioListener != null)
-        {
-            _bootstrapAudioListenerWasEnabled = _bootstrapAudioListener.enabled;
-            _bootstrapAudioListener.enabled = false;
-        }
-
+        SyncBootstrapAudioListener();
         _bootstrapPresentationSuppressed = true;
     }
 
@@ -119,12 +124,43 @@ public class Bootstrapper : MonoBehaviour
             _bootstrapCamera.enabled = _bootstrapCameraWasEnabled;
         }
 
-        if (_bootstrapAudioListener != null)
+        SyncBootstrapAudioListener();
+        _bootstrapPresentationSuppressed = false;
+    }
+
+    private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        SyncBootstrapAudioListener();
+    }
+
+    private void HandleSceneUnloaded(Scene scene)
+    {
+        SyncBootstrapAudioListener();
+    }
+
+    private void SyncBootstrapAudioListener()
+    {
+        if (_bootstrapAudioListener == null || this == null)
         {
-            _bootstrapAudioListener.enabled = _bootstrapAudioListenerWasEnabled;
+            return;
         }
 
-        _bootstrapPresentationSuppressed = false;
+        AudioListener[] listeners = FindObjectsByType<AudioListener>(FindObjectsSortMode.None);
+        bool hasOtherActiveListener = false;
+        for (int i = 0; i < listeners.Length; i++)
+        {
+            AudioListener listener = listeners[i];
+            if (listener != null &&
+                listener != _bootstrapAudioListener &&
+                listener.enabled &&
+                listener.gameObject.activeInHierarchy)
+            {
+                hasOtherActiveListener = true;
+                break;
+            }
+        }
+
+        _bootstrapAudioListener.enabled = !hasOtherActiveListener;
     }
 
     private GameSceneRoute ResolveTargetRoute()

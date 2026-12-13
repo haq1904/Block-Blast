@@ -52,9 +52,9 @@ public class GridView : MonoBehaviour
     private void Start()
     {
         mainCamera = Camera.main;
-        gridService = ServiceLocator.Get<IGridService>();
-        poolService = ServiceLocator.Get<IPoolService>();
-        blockService = ServiceLocator.Get<IBlockService>();
+        ServiceLocator.TryGet<IGridService>(out gridService);
+        ServiceLocator.TryGet<IPoolService>(out poolService);
+        ServiceLocator.TryGet<IBlockService>(out blockService);
         ServiceLocator.TryGet<ISoundFXService>(out soundService);
         idleAnimator = GetComponent<GridIdleAnimator>() ?? gameObject.AddComponent<GridIdleAnimator>();
         idleAnimator.Initialize(gridService, blockService);
@@ -78,9 +78,56 @@ public class GridView : MonoBehaviour
         CancelCurrentPreClearEffects();
         ClearActiveClearingBlocks();
         idleAnimator?.ResetAll();
+        ClearVisualGrid();
         lastShadowPositions.Clear();
         lastPreviewRows.Clear();
         lastPreviewCols.Clear();
+    }
+
+    private bool TryResolveLivePoolService(out IPoolService livePool)
+    {
+        if (poolService is UnityEngine.Object cachedObj && cachedObj == null) poolService = null;
+        if (poolService == null)
+        {
+            ServiceLocator.TryGet<IPoolService>(out poolService);
+            if (poolService is UnityEngine.Object locatedObj && locatedObj == null) poolService = null;
+        }
+        livePool = poolService;
+        return livePool != null;
+    }
+
+    private static void ResetBlockTransform(Transform target, Vector3 pos, Quaternion rot)
+    {
+        target.DOKill();
+        target.position = pos;
+        target.rotation = rot;
+        target.localScale = Vector3.one;
+    }
+
+    private void ReturnCellToPool(GameObject cell)
+    {
+        if (cell == null) return;
+        cell.transform.DOKill();
+        cell.transform.localScale = Vector3.one;
+        cell.transform.localRotation = Quaternion.identity;
+        if (cell.activeSelf && TryResolveLivePoolService(out IPoolService livePool))
+            livePool.ReturnObjectToPool(cell);
+        else if (cell.activeSelf)
+            cell.SetActive(false);
+    }
+
+    private void ClearVisualGrid()
+    {
+        for (int col = 0; col < 8; col++)
+        {
+            for (int row = 0; row < 8; row++)
+            {
+                GameObject block = visualGrid[col, row];
+                if (block == null) continue;
+                visualGrid[col, row] = null;
+                ReturnCellToPool(block);
+            }
+        }
     }
 
     private void OnDisable() => CleanupTransientVisuals();
@@ -114,19 +161,14 @@ public class GridView : MonoBehaviour
         }
 
         // If shadow positions are identical to currently active shadows, skip recreating
-        if (ArePositionsEqual(lastShadowPositions, positions))
-        {
-            return;
-        }
+        if (ArePositionsEqual(lastShadowPositions, positions)) return;
 
         lastShadowPositions.Clear();
         idleAnimator?.NotifyPlayerActivity();
-        for (int i = 0; i < positions.Count; i++)
-        {
-            lastShadowPositions.Add(positions[i].gridPos);
-        }
+        for (int i = 0; i < positions.Count; i++) lastShadowPositions.Add(positions[i].gridPos);
 
         ClearActiveShadows();
+        if (!TryResolveLivePoolService(out IPoolService livePool)) return;
 
         var theme = blockService?.CurrentBlockType;
         Material shadowMat = theme != null ? theme.shadowMaterial : null;
@@ -134,12 +176,11 @@ public class GridView : MonoBehaviour
         foreach (var cell in positions)
         {
             Vector3 worldPos = gridService.GetWorldPositionFromGrid(cell.gridPos);
-
             GameObject prefabToSpawn = blockService != null ? blockService.GetCellPrefab(cell.variantIndex) : null;
             if (prefabToSpawn == null) continue;
 
             Quaternion cellRot = Quaternion.Euler(0f, cell.rotationY, 0f);
-            GameObject shadowObj = poolService.SpawnObject(prefabToSpawn, worldPos, cellRot);
+            GameObject shadowObj = livePool.SpawnObject(prefabToSpawn, worldPos, cellRot);
             shadowObj.transform.rotation = cellRot;
             var shadowInstance = new ShadowInstance { gameObject = shadowObj };
 
@@ -149,11 +190,7 @@ public class GridView : MonoBehaviour
                 for (int i = 0; i < renderers.Length; i++)
                 {
                     var r = renderers[i];
-                    shadowInstance.materialBackups.Add(new RendererMatBackup
-                    {
-                        renderer = r,
-                        originalMaterial = r.sharedMaterial
-                    });
+                    shadowInstance.materialBackups.Add(new RendererMatBackup { renderer = r, originalMaterial = r.sharedMaterial });
                     r.sharedMaterial = shadowMat;
                 }
             }
@@ -164,30 +201,17 @@ public class GridView : MonoBehaviour
 
     private void ClearActiveShadows()
     {
-        if (poolService == null) return;
-
         for (int i = 0; i < activeShadows.Count; i++)
         {
             var shadow = activeShadows[i];
-            if (shadow.gameObject != null)
+            if (shadow.gameObject == null) continue;
+            for (int j = 0; j < shadow.materialBackups.Count; j++)
             {
-                for (int j = 0; j < shadow.materialBackups.Count; j++)
-                {
-                    var backup = shadow.materialBackups[j];
-                    if (backup.renderer != null && backup.originalMaterial != null)
-                    {
-                        backup.renderer.sharedMaterial = backup.originalMaterial;
-                    }
-                }
-
-                shadow.gameObject.transform.DOKill();
-                shadow.gameObject.transform.localScale = Vector3.one;
-                shadow.gameObject.transform.localRotation = Quaternion.identity;
-                if (shadow.gameObject.activeSelf)
-                {
-                    poolService.ReturnObjectToPool(shadow.gameObject);
-                }
+                var backup = shadow.materialBackups[j];
+                if (backup.renderer != null && backup.originalMaterial != null)
+                    backup.renderer.sharedMaterial = backup.originalMaterial;
             }
+            ReturnCellToPool(shadow.gameObject);
         }
         activeShadows.Clear();
     }
@@ -233,18 +257,8 @@ public class GridView : MonoBehaviour
             Quaternion currentRotation = block.transform.rotation;
 
             // Clean hand-off: Kill any active placement or movement tween and force to canonical state
-            block.transform.DOKill();
-            block.transform.position = canonicalPos;
-            block.transform.rotation = currentRotation;
-            block.transform.localScale = Vector3.one;
-
-            activePreClearCells.Add(new AnimatingCell
-            {
-                gameObject = block,
-                gridPos = gridPos,
-                originalRotation = currentRotation
-            });
-
+            ResetBlockTransform(block.transform, canonicalPos, currentRotation);
+            activePreClearCells.Add(new AnimatingCell { gameObject = block, gridPos = gridPos, originalRotation = currentRotation });
             effect.Apply(block.transform, previewCenterWorld);
         }
     }
@@ -252,30 +266,16 @@ public class GridView : MonoBehaviour
     private void CancelCurrentPreClearEffects()
     {
         if (activePreClearCells.Count == 0) return;
-
         var effect = currentActivePreClearAnimation;
 
         for (int i = 0; i < activePreClearCells.Count; i++)
         {
             var anim = activePreClearCells[i];
-            if (anim.gameObject != null)
-            {
-                Vector3 canonicalPos = gridService != null 
-                    ? gridService.GetWorldPositionFromGrid(anim.gridPos) 
-                    : anim.gameObject.transform.position;
-
-                if (effect != null)
-                {
-                    effect.Cancel(anim.gameObject.transform, canonicalPos, anim.originalRotation);
-                }
-
-                // Explicit safety net: ensure transform is 100% canonical after cancel
-                anim.gameObject.transform.DOKill();
-                anim.gameObject.transform.position = canonicalPos;
-                anim.gameObject.transform.rotation = anim.originalRotation;
-                anim.gameObject.transform.localScale = Vector3.one;
-                idleAnimator?.SetPreClearLocked(anim.gridPos, false);
-            }
+            if (anim.gameObject == null) continue;
+            Vector3 canonicalPos = gridService != null ? gridService.GetWorldPositionFromGrid(anim.gridPos) : anim.gameObject.transform.position;
+            effect?.Cancel(anim.gameObject.transform, canonicalPos, anim.originalRotation);
+            ResetBlockTransform(anim.gameObject.transform, canonicalPos, anim.originalRotation);
+            idleAnimator?.SetPreClearLocked(anim.gridPos, false);
         }
         activePreClearCells.Clear();
         currentActivePreClearAnimation = null;
@@ -303,13 +303,11 @@ public class GridView : MonoBehaviour
 
     private void HandleBoardInitialized(List<CellPlacementData> positions)
     {
+        ClearVisualGrid();
         RenderBlocks(positions, isInitialBoard: true);
     }
 
-    private void HandleBlockPlaced(List<CellPlacementData> positions)
-    {
-        RenderBlocks(positions, isInitialBoard: false);
-    }
+    private void HandleBlockPlaced(List<CellPlacementData> positions) => RenderBlocks(positions, isInitialBoard: false);
 
     private void RenderBlocks(List<CellPlacementData> positions, bool isInitialBoard)
     {
@@ -344,10 +342,10 @@ public class GridView : MonoBehaviour
             }
 
             GameObject prefabToSpawn = blockService != null ? blockService.GetCellPrefab(cell.variantIndex) : null;
-            if (prefabToSpawn != null && poolService != null)
+            if (prefabToSpawn != null && TryResolveLivePoolService(out IPoolService livePool))
             {
                 Quaternion cellRot = Quaternion.Euler(0f, cell.rotationY, 0f);
-                GameObject block = poolService.SpawnObject(prefabToSpawn, worldPos, cellRot);
+                GameObject block = livePool.SpawnObject(prefabToSpawn, worldPos, cellRot);
                 block.transform.rotation = cellRot;
                 visualGrid[cell.gridPos.x, cell.gridPos.y] = block;
                 idleAnimator?.RegisterCell(cell.gridPos, block, isInitialBoard);
@@ -357,21 +355,13 @@ public class GridView : MonoBehaviour
 
         if (!isInitialBoard)
         {
-            if (positions.Count > 0)
-            {
-                lastPlacedWorldCenter = worldCenterSum / positions.Count;
-            }
-
-            if (theme != null && theme.placementVFX != null && poolService != null)
+            if (positions.Count > 0) lastPlacedWorldCenter = worldCenterSum / positions.Count;
+            if (theme != null && theme.placementVFX != null && TryResolveLivePoolService(out IPoolService vfxPool))
             {
                 List<PlacementEdgeData> edges = gridService.GetExposedEdges(positions);
-                theme.placementVFX.Play(edges, cellWorldPositions, poolService);
+                theme.placementVFX.Play(edges, cellWorldPositions, vfxPool);
             }
-
-            if (soundService != null && theme != null)
-            {
-                soundService.PlaySound(theme.placeSound);
-            }
+            if (soundService != null && theme != null) soundService.PlaySound(theme.placeSound);
         }
     }
 
@@ -489,11 +479,7 @@ public class GridView : MonoBehaviour
                 }
             }
 
-            block.transform.DOKill();
-            block.transform.position = canonicalPos;
-            block.transform.rotation = originalRot;
-            block.transform.localScale = Vector3.one;
-
+            ResetBlockTransform(block.transform, canonicalPos, originalRot);
             activeClearingBlocks.Add(new ClearingBlock
             {
                 gameObject = block,
@@ -540,25 +526,12 @@ public class GridView : MonoBehaviour
         for (int i = activeClearingBlocks.Count - 1; i >= 0; i--)
         {
             var entry = activeClearingBlocks[i];
-            if (entry.gameObject != null)
-            {
-                if (entry.clearAnimation != null)
-                {
-                    entry.clearAnimation.Cancel(entry.gameObject.transform, entry.canonicalPos, entry.canonicalRotation);
-                }
-                else
-                {
-                    entry.gameObject.transform.DOKill();
-                    entry.gameObject.transform.position = entry.canonicalPos;
-                    entry.gameObject.transform.rotation = entry.canonicalRotation;
-                    entry.gameObject.transform.localScale = Vector3.one;
-                }
-
-                if (poolService != null && entry.gameObject.activeSelf)
-                {
-                    poolService.ReturnObjectToPool(entry.gameObject);
-                }
-            }
+            if (entry.gameObject == null) continue;
+            if (entry.clearAnimation != null)
+                entry.clearAnimation.Cancel(entry.gameObject.transform, entry.canonicalPos, entry.canonicalRotation);
+            else
+                ResetBlockTransform(entry.gameObject.transform, entry.canonicalPos, entry.canonicalRotation);
+            ReturnCellToPool(entry.gameObject);
         }
         activeClearingBlocks.Clear();
         clearTracker.ClearActiveVisuals();
@@ -569,10 +542,7 @@ public class GridView : MonoBehaviour
     {
         if (a == null && b == null) return true;
         if (a == null || b == null || a.Count != b.Count) return false;
-        for (int i = 0; i < a.Count; i++)
-        {
-            if (a[i] != b[i]) return false;
-        }
+        for (int i = 0; i < a.Count; i++) if (a[i] != b[i]) return false;
         return true;
     }
 
@@ -580,10 +550,7 @@ public class GridView : MonoBehaviour
     {
         if (cached == null && current == null) return true;
         if (cached == null || current == null || cached.Count != current.Count) return false;
-        for (int i = 0; i < cached.Count; i++)
-        {
-            if (cached[i] != current[i].gridPos) return false;
-        }
+        for (int i = 0; i < cached.Count; i++) if (cached[i] != current[i].gridPos) return false;
         return true;
     }
 

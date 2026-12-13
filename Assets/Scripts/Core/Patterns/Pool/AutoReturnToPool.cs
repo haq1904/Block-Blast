@@ -25,12 +25,13 @@ public class AutoReturnToPool : MonoBehaviour
 
     private void OnEnable()
     {
-        poolService = ServiceLocator.Get<IPoolService>();
+        TryGetLivePoolService(ref poolService);
 
         delayTween?.Kill();
         if (fallbackLifetime > 0f)
         {
             delayTween = DOVirtual.DelayedCall(fallbackLifetime, ReturnToPool)
+                .SetTarget(this)
                 .SetLink(gameObject, LinkBehaviour.KillOnDisable);
         }
     }
@@ -51,18 +52,13 @@ public class AutoReturnToPool : MonoBehaviour
         delayTween?.Kill();
         delayTween = null;
 
-        if (poolService == null)
-        {
-            ServiceLocator.TryGet<IPoolService>(out poolService);
-        }
-
         if (gameObject.activeSelf)
         {
             transform.DOKill();
             transform.localScale = Vector3.one;
             transform.localRotation = Quaternion.identity;
 
-            if (poolService != null)
+            if (TryGetLivePoolService(ref poolService))
             {
                 poolService.ReturnObjectToPool(gameObject, poolType);
             }
@@ -71,5 +67,28 @@ public class AutoReturnToPool : MonoBehaviour
                 gameObject.SetActive(false);
             }
         }
+    }
+
+    private static bool TryGetLivePoolService(ref IPoolService cached)
+    {
+        if (cached is Object cachedUnityObj && cachedUnityObj == null)
+        {
+            cached = null;
+        }
+
+        if (cached != null)
+        {
+            return true;
+        }
+
+        if (ServiceLocator.TryGet<IPoolService>(out var located) &&
+            located != null &&
+            (!(located is Object locatedUnityObj) || locatedUnityObj != null))
+        {
+            cached = located;
+            return true;
+        }
+
+        return false;
     }
 }

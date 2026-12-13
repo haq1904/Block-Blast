@@ -89,6 +89,7 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 try
                 {
                     await sceneService.LoadSceneAsync(request, token);
+                    ReclaimTransientPooledObjects();
                     return;
                 }
                 catch
@@ -242,6 +243,8 @@ namespace BlockBlast.Features.GameFlow.Navigation
             GameSceneRoute route,
             CancellationToken cancellationToken)
         {
+            ReclaimTransientPooledObjects();
+
             if (!ServiceLocator.TryGet<IWorldContentReadinessService>(out var readinessService) || readinessService == null)
             {
                 throw new InvalidOperationException("[GameSceneNavigator] Required IWorldContentReadinessService not registered.");
@@ -289,6 +292,17 @@ namespace BlockBlast.Features.GameFlow.Navigation
                 {
                     adService.SetPlayBannerRequested(false);
                 }
+            }
+        }
+
+        private static void ReclaimTransientPooledObjects()
+        {
+            if (ServiceLocator.TryGet<IPoolService>(out var poolService) &&
+                poolService != null &&
+                (!(poolService is UnityEngine.Object unityObj) || unityObj != null))
+            {
+                poolService.ReturnAllActiveToPool(PoolType.GameObject);
+                poolService.ReturnAllActiveToPool(PoolType.ParticleSystem);
             }
         }
 
