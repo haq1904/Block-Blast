@@ -11,27 +11,49 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
     public sealed partial class LobbyWorldCustomizationDataController
     {
         private const string DevUnlockPrefsKey = "world_customization.dev_unlock_all";
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private bool? _isDevUnlockBypassEnabled;
+#if UNITY_EDITOR
+        private static bool? s_editorDevUnlockBypassEnabled;
 
-        public bool IsDevUnlockBypassEnabled
+        public static event Action<bool> EditorDevUnlockBypassChanged;
+
+        public static bool EditorDevUnlockBypassEnabled
         {
             get
             {
-                if (!_isDevUnlockBypassEnabled.HasValue)
+                if (!s_editorDevUnlockBypassEnabled.HasValue)
                 {
-                    _isDevUnlockBypassEnabled = PlayerPrefs.GetInt(DevUnlockPrefsKey, 0) == 1;
+                    s_editorDevUnlockBypassEnabled = PlayerPrefs.GetInt(DevUnlockPrefsKey, 0) == 1;
                 }
-                return _isDevUnlockBypassEnabled.Value;
+                return s_editorDevUnlockBypassEnabled.Value;
             }
         }
 
-        public void SetDevUnlockBypassEnabled(bool enabled)
+        public static void SetEditorDevUnlockBypass(bool enabled)
         {
-            _isDevUnlockBypassEnabled = enabled;
+            bool changed = !s_editorDevUnlockBypassEnabled.HasValue || s_editorDevUnlockBypassEnabled.Value != enabled;
+            s_editorDevUnlockBypassEnabled = enabled;
             PlayerPrefs.SetInt(DevUnlockPrefsKey, enabled ? 1 : 0);
             PlayerPrefs.Save();
 
+            if (changed)
+            {
+                EditorDevUnlockBypassChanged?.Invoke(enabled);
+            }
+        }
+
+        public bool IsDevUnlockBypassEnabled => EditorDevUnlockBypassEnabled;
+
+        public void SetDevUnlockBypassEnabled(bool enabled)
+        {
+            SetEditorDevUnlockBypass(enabled);
+            if (_isOverlayOpen)
+            {
+                RenderCurrent();
+            }
+        }
+
+        private void HandleEditorDevUnlockBypassChanged(bool _)
+        {
             if (_isOverlayOpen)
             {
                 RenderCurrent();
@@ -41,8 +63,8 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
         private bool GetIsDevUnlockBypassEnabled()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            return IsDevUnlockBypassEnabled;
+#if UNITY_EDITOR
+            return EditorDevUnlockBypassEnabled;
 #else
             return false;
 #endif

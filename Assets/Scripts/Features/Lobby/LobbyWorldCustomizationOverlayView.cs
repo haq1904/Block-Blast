@@ -118,9 +118,6 @@ namespace BlockBlast.Features.Lobby
             }
 
             HideConfirmation(immediate: true);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            EnsureDevUnlockButton();
-#endif
         }
 
         protected override void OnDisable()
@@ -199,9 +196,6 @@ namespace BlockBlast.Features.Lobby
             // Requirements panel
             bool hasRequirements = item.Requirements != null && item.Requirements.Count > 0;
             bool showRequirementsPanel = !item.IsUnlocked && hasRequirements;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            showRequirementsPanel |= hasRequirements && ShouldKeepRequirementsVisibleInDevMode(item);
-#endif
             if (_unblockRequirementPanel != null)
             {
                 _unblockRequirementPanel.SetActive(showRequirementsPanel);
@@ -365,9 +359,6 @@ namespace BlockBlast.Features.Lobby
             if (_confirmAcceptButton != null) _confirmAcceptButton.onClick.RemoveListener(HandleConfirmAcceptClicked);
             if (_confirmCancelButton != null) _confirmCancelButton.onClick.RemoveListener(HandleConfirmCancelClicked);
             if (_confirmationDimmerButton != null) _confirmationDimmerButton.onClick.RemoveListener(HandleConfirmCancelClicked);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            UnregisterDevUnlockButton();
-#endif
         }
 
         private void HandleCloseClicked()

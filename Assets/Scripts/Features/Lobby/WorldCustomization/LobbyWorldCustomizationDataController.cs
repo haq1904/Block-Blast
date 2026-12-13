@@ -156,11 +156,11 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
 
                 _overlayView.ConfirmCancelled -= HandleConfirmCancelled;
                 _overlayView.ConfirmCancelled += HandleConfirmCancelled;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                _overlayView.DevUnlockToggleRequested -= HandleDevUnlockToggleRequested;
-                _overlayView.DevUnlockToggleRequested += HandleDevUnlockToggleRequested;
-#endif
             }
+#if UNITY_EDITOR
+            EditorDevUnlockBypassChanged -= HandleEditorDevUnlockBypassChanged;
+            EditorDevUnlockBypassChanged += HandleEditorDevUnlockBypassChanged;
+#endif
         }
 
         private void UnbindListeners()
@@ -184,10 +184,10 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 _overlayView.UseRequested -= HandleUseRequested;
                 _overlayView.ConfirmAccepted -= HandleConfirmAccepted;
                 _overlayView.ConfirmCancelled -= HandleConfirmCancelled;
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-                _overlayView.DevUnlockToggleRequested -= HandleDevUnlockToggleRequested;
-#endif
             }
+#if UNITY_EDITOR
+            EditorDevUnlockBypassChanged -= HandleEditorDevUnlockBypassChanged;
+#endif
         }
 
         public async Task EnsureFreshAsync()
@@ -325,14 +325,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 RenderCurrent();
             }
         }
-
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-        private void HandleDevUnlockToggleRequested()
-        {
-            if (_isBusy || IsConfirmationPending) return;
-            SetDevUnlockBypassEnabled(!IsDevUnlockBypassEnabled);
-        }
-#endif
 
         public async Task<bool> ExecuteSelectionTransactionAsync(string targetWorldId)
         {
@@ -512,9 +504,6 @@ namespace BlockBlast.Features.Lobby.WorldCustomization
                 allowDevUnlockAll);
 
             _overlayView.Render(viewData);
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
-            _overlayView.SetDevUnlockState(allowDevUnlockAll);
-#endif
         }
     }
 }
