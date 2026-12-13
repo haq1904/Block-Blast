@@ -6,9 +6,6 @@ using UnityEngine;
 public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnimationSO
 {
     [Header("Crisp In-Place Spin")]
-    [Tooltip("Number of full 360-degree Y-axis turns.")]
-    [Min(1)] public int fullSpinTurns = 1;
-
     [Tooltip("Duration of the primary crisp spin.")]
     [Min(0.08f)] public float spinDuration = 0.34f;
 
@@ -32,14 +29,15 @@ public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnim
     [Tooltip("Peak scale multiplier applied during the spin.")]
     public Vector3 spinPeakScaleMultiplier = new Vector3(1.06f, 1.06f, 1.06f);
 
+    private const float SettleTargetDegrees = 360f;
+
     public override float TotalBaseDuration => spinDuration + settleBackDuration;
 
     public override Sequence Play(
         Transform target,
-        int orderIndex,
-        float slotStagger,
-        Vector3 trayPos,
-        Vector3 canonicalScale,
+        float startDelay,
+        Vector3 canonicalLocalPos,
+        Vector3 canonicalLocalScale,
         Action onSwapVisuals,
         Action onComplete)
     {
@@ -51,13 +49,12 @@ public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnim
         }
 
         target.DOKill();
-        target.position = trayPos;
-        target.localScale = canonicalScale;
+        target.localPosition = canonicalLocalPos;
+        target.localScale = canonicalLocalScale;
         target.localRotation = Quaternion.identity;
 
-        float delay = Mathf.Max(0, orderIndex) * Mathf.Max(0f, slotStagger);
-        float settleTarget = 360f * Mathf.Max(1, fullSpinTurns);
-        float overshootSpin = settleTarget + inertiaOvershootDegrees;
+        float delay = Mathf.Max(0f, startDelay);
+        float overshootSpin = SettleTargetDegrees + inertiaOvershootDegrees;
         float swapTime = delay + spinDuration * swapNormalizedSpinTime;
 
         bool swapped = false;
@@ -81,16 +78,16 @@ public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnim
             new Vector3(0f, overshootSpin, 0f),
             spinDuration,
             RotateMode.FastBeyond360).SetEase(spinEase));
-        seq.Join(target.DOScale(Vector3.Scale(canonicalScale, spinPeakScaleMultiplier), spinDuration * 0.45f)
+        seq.Join(target.DOScale(Vector3.Scale(canonicalLocalScale, spinPeakScaleMultiplier), spinDuration * 0.45f)
             .SetEase(Ease.OutQuad));
 
         seq.InsertCallback(swapTime, SwapOnce);
 
         seq.Append(target.DOLocalRotate(
-            new Vector3(0f, settleTarget, 0f),
+            new Vector3(0f, SettleTargetDegrees, 0f),
             settleBackDuration,
             RotateMode.FastBeyond360).SetEase(settleBackEase));
-        seq.Join(target.DOScale(canonicalScale, settleBackDuration).SetEase(Ease.OutQuad));
+        seq.Join(target.DOScale(canonicalLocalScale, settleBackDuration).SetEase(Ease.OutQuad));
 
         bool completed = false;
         void FinishOnce(bool resetTransform)
@@ -100,8 +97,8 @@ public sealed class InPlaceInertiaSpinThemeAnimationSO : TrayThemeTransitionAnim
             if (resetTransform && target != null && target.gameObject.activeInHierarchy)
             {
                 SwapOnce();
-                target.position = trayPos;
-                target.localScale = canonicalScale;
+                target.localPosition = canonicalLocalPos;
+                target.localScale = canonicalLocalScale;
                 target.localRotation = Quaternion.identity;
             }
             onComplete?.Invoke();

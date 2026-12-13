@@ -19,6 +19,5 @@ MonoBehaviour:
   fallDuration: 0.24
   landingSettleDuration: 0.12
   landingSquashMultiplier: {x: 1.08, y: 0.9, z: 1.08}
-  fullSpinTurns: 2
   spinEase: 12
   swapNormalizedFlightTime: 0.28

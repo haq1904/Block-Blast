@@ -12,7 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14323748665aadb479735453cf2e094a, type: 3}
   m_Name: Anim_InPlaceInertiaSpin
   m_EditorClassIdentifier: BlockBlast.Feature::InPlaceInertiaSpinThemeAnimationSO
-  fullSpinTurns: 1
   spinDuration: 0.34
   spinEase: 9
   swapNormalizedSpinTime: 0.35

@@ -12,10 +12,9 @@ public abstract class TrayThemeTransitionAnimationSO : ScriptableObject
 
     public abstract Sequence Play(
         Transform target,
-        int orderIndex,
-        float slotStagger,
-        Vector3 trayPos,
-        Vector3 canonicalScale,
+        float startDelay,
+        Vector3 canonicalLocalPos,
+        Vector3 canonicalLocalScale,
         Action onSwapVisuals,
         Action onComplete);
 }

@@ -97,6 +97,30 @@ public class BlockManager : MonoBehaviour, IBlockService
 
     public void ReskinActiveBlocks(BlockModel[] updatedBatch, ThemeTransitionSO transition, Action onCompleted = null)
     {
+        TrayThemeTransitionAnimationSO chosenAnim = transition != null ? transition.ResolveAnimation() : null;
+        ReskinActiveBlocksInternal(updatedBatch, transition, chosenAnim, onCompleted);
+    }
+
+#if UNITY_EDITOR
+    public void EditorReskinActiveBlocks(
+        BlockModel[] updatedBatch,
+        ThemeTransitionSO transition,
+        TrayThemeTransitionAnimationSO animationOverride,
+        Action onCompleted = null)
+    {
+        TrayThemeTransitionAnimationSO chosenAnim = animationOverride != null
+            ? animationOverride
+            : (transition != null ? transition.ResolveAnimation() : null);
+        ReskinActiveBlocksInternal(updatedBatch, transition, chosenAnim, onCompleted);
+    }
+#endif
+
+    private void ReskinActiveBlocksInternal(
+        BlockModel[] updatedBatch,
+        ThemeTransitionSO transition,
+        TrayThemeTransitionAnimationSO chosenAnim,
+        Action onCompleted)
+    {
         if (updatedBatch == null)
         {
             onCompleted?.Invoke();
@@ -118,7 +142,6 @@ public class BlockManager : MonoBehaviour, IBlockService
             return;
         }
 
-        TrayThemeTransitionAnimationSO chosenAnim = transition != null ? transition.ResolveAnimation() : null;
         int remaining = activeCount;
         int orderIndex = 0;
         for (int i = 0; i < 3; i++)
@@ -134,44 +157,6 @@ public class BlockManager : MonoBehaviour, IBlockService
                 });
             }
         }
-    }
-
-    public void SpawnBatchWithThemeTransition(BlockModel[] batch, Vector3[] trayPositions, ThemeTransitionSO transition, Action onCompleted = null)
-    {
-        if (batch == null || trayPositions == null || blockPrefab == null)
-        {
-            onCompleted?.Invoke();
-            return;
-        }
-
-        if (poolService == null) poolService = ServiceLocator.Get<IPoolService>();
-        DespawnAll();
-
-        int spawnedCount = 0;
-        for (int i = 0; i < 3; i++)
-        {
-            if (i < batch.Length && batch[i] != null && i < trayPositions.Length)
-            {
-                BlockController block = poolService != null
-                    ? poolService.SpawnObject(blockPrefab, trayPositions[i], Quaternion.identity)
-                    : Instantiate(blockPrefab, trayPositions[i], Quaternion.identity, transform);
-
-                if (block != null)
-                {
-                    block.Setup(batch[i], trayPositions[i], i, playSpawnEntrance: false);
-                    activeBlocks[i] = block;
-                    spawnedCount++;
-                }
-            }
-        }
-
-        if (spawnedCount == 0)
-        {
-            onCompleted?.Invoke();
-            return;
-        }
-
-        ReskinActiveBlocks(batch, transition, onCompleted);
     }
 
     private void Awake()
@@ -228,12 +213,38 @@ public class BlockManager : MonoBehaviour, IBlockService
 
     private void Start()
     {
-        poolService = ServiceLocator.Get<IPoolService>();
+        TryResolveLivePoolService(out _);
+    }
+
+    private void OnDisable()
+    {
+        DespawnAll();
     }
 
     private void OnDestroy()
     {
+        DespawnAll();
         ServiceLocator.Unregister<IBlockService>(this);
+    }
+
+    private bool TryResolveLivePoolService(out IPoolService livePool)
+    {
+        if (poolService is UnityEngine.Object cachedObj && cachedObj == null)
+        {
+            poolService = null;
+        }
+
+        if (poolService == null)
+        {
+            ServiceLocator.TryGet<IPoolService>(out poolService);
+            if (poolService is UnityEngine.Object locatedObj && locatedObj == null)
+            {
+                poolService = null;
+            }
+        }
+
+        livePool = poolService;
+        return livePool != null;
     }
 
     public void SpawnBatch(BlockModel[] batch, Vector3[] trayPositions)
@@ -244,10 +255,7 @@ public class BlockManager : MonoBehaviour, IBlockService
             return;
         }
 
-        if (poolService == null)
-        {
-            poolService = ServiceLocator.Get<IPoolService>();
-        }
+        TryResolveLivePoolService(out IPoolService livePool);
 
         if (blockPrefab == null)
         {
@@ -262,8 +270,8 @@ public class BlockManager : MonoBehaviour, IBlockService
         {
             if (i < batch.Length && batch[i] != null && i < trayPositions.Length)
             {
-                BlockController block = poolService != null
-                    ? poolService.SpawnObject(blockPrefab, trayPositions[i], Quaternion.identity)
+                BlockController block = livePool != null
+                    ? livePool.SpawnObject(blockPrefab, trayPositions[i], Quaternion.identity)
                     : Instantiate(blockPrefab, trayPositions[i], Quaternion.identity, transform);
 
                 if (block != null)
@@ -290,10 +298,7 @@ public class BlockManager : MonoBehaviour, IBlockService
         hasCurrentDragWorldPos = false;
         currentDragWorldPos = Vector3.zero;
 
-        if (poolService == null)
-        {
-            poolService = ServiceLocator.Get<IPoolService>();
-        }
+        TryResolveLivePoolService(out _);
 
         for (int i = 0; i < 3; i++)
         {
@@ -315,13 +320,15 @@ public class BlockManager : MonoBehaviour, IBlockService
                 ReleaseDragLock(block);
             }
 
-            if (block.gameObject != null && block.gameObject.activeInHierarchy)
+            block.PrepareForPoolReturn();
+
+            if (block.gameObject != null && block.gameObject.activeSelf)
             {
-                if (poolService != null)
+                if (TryResolveLivePoolService(out IPoolService livePool))
                 {
                     try
                     {
-                        poolService.ReturnObjectToPool(block.gameObject);
+                        livePool.ReturnObjectToPool(block.gameObject);
                     }
                     catch (Exception ex)
                     {
@@ -329,9 +336,14 @@ public class BlockManager : MonoBehaviour, IBlockService
                         Destroy(block.gameObject);
                     }
                 }
+                else if (block.transform.parent == transform && gameObject.activeInHierarchy)
+                {
+                    if (Application.isPlaying) Destroy(block.gameObject);
+                    else DestroyImmediate(block.gameObject);
+                }
                 else
                 {
-                    Destroy(block.gameObject);
+                    block.gameObject.SetActive(false);
                 }
             }
         }

@@ -51,7 +51,7 @@ public sealed class ThemeRotationControllerTest
     }
 
     [Test]
-    public void AllClear_AfterPlacement_StartsTrayRotationImmediately_AndKeepsLockUntilBothComplete_ClearFirst()
+    public void AllClear_AfterPlacement_StartsTrayRotationImmediately_AndReleasesLockWhenTrayCompletes_ClearFirst()
     {
         _profile.startTiming = ThemeRotationStartTiming.AfterPlacement;
         _spawn.DeferCompletedCallback = true;
@@ -85,7 +85,7 @@ public sealed class ThemeRotationControllerTest
         Assert.AreEqual("wood_crate", lastEvent.PreviousThemeId);
         Assert.AreEqual("pet_animals", lastEvent.NewThemeId);
         Assert.AreEqual(1, lastEvent.RotationCount);
-        Assert.IsTrue(_block.IsInteractionLocked, "Must remain locked until both clear visuals and tray transition complete.");
+        Assert.IsTrue(_block.IsInteractionLocked, "Must remain locked while tray transition is running.");
 
         // Clear visuals finish first -> still locked while tray transition is running
         _grid.HasActiveClearVisuals = false;
@@ -98,7 +98,7 @@ public sealed class ThemeRotationControllerTest
     }
 
     [Test]
-    public void AllClear_AfterPlacement_KeepsLockUntilBothComplete_TrayFirst()
+    public void AllClear_AfterPlacement_ReleasesLockImmediatelyWhenTrayCompletes_EvenWhileClearVisualsRun()
     {
         _profile.startTiming = ThemeRotationStartTiming.AfterPlacement;
         _spawn.DeferCompletedCallback = true;
@@ -107,11 +107,13 @@ public sealed class ThemeRotationControllerTest
         _grid.RaisePlacementResolved(tilesPlaced: 4, totalLinesCleared: 1, isAllClear: true);
         _controller.CommitPendingAfterPlacement();
 
-        // Tray finishes before clear visuals -> still locked
-        _spawn.CompleteLastTransition();
-        Assert.IsTrue(_block.IsInteractionLocked, "Must stay locked until clear visuals finish.");
+        Assert.IsTrue(_block.IsInteractionLocked, "Must remain locked while tray transition is still running.");
 
-        // Clear visuals finish -> lock releases
+        // Tray finishes while off-screen clear visuals/sweepers are still running -> unlock immediately
+        _spawn.CompleteLastTransition();
+        Assert.IsFalse(_block.IsInteractionLocked, "Must unlock immediately once tray transition completes under AfterPlacement.");
+
+        // Late clear visuals completion must remain safe and unlocked
         _grid.HasActiveClearVisuals = false;
         _grid.RaiseClearVisualsCompleted();
         Assert.IsFalse(_block.IsInteractionLocked);
@@ -169,6 +171,40 @@ public sealed class ThemeRotationControllerTest
         Assert.AreSame(_themeA, _block.CurrentBlockType);
     }
 
+    [Test]
+    public void EditorTriggerThemeRotation_SwitchesThemeLocksUntilTrayCompletesAndRejectsReentry()
+    {
+        _block.HasActiveBlocksFlag = true;
+        _spawn.DeferCompletedCallback = true;
+
+        bool triggered = _controller.EditorTriggerThemeRotation(null, null, out string status);
+
+        Assert.IsTrue(triggered, status);
+        StringAssert.Contains("'wood_crate' -> 'pet_animals'", status);
+        Assert.AreSame(_themeB, _block.CurrentBlockType);
+        Assert.IsTrue(_block.IsInteractionLocked, "Must lock interaction while test tray transition is running.");
+        Assert.AreEqual(1, _spawn.ApplyNewThemeCallCount);
+
+        bool reentered = _controller.EditorTriggerThemeRotation(null, null, out string busyStatus);
+        Assert.IsFalse(reentered, "Must reject overlapping editor triggers while transition is in flight.");
+        StringAssert.Contains("already in progress", busyStatus);
+
+        _spawn.CompleteLastTransition();
+        Assert.IsFalse(_block.IsInteractionLocked, "Must release interaction lock once test tray transition finishes.");
+    }
+
+    [Test]
+    public void EditorTriggerThemeRotation_WhenTrayEmpty_ReturnsFalseWithoutLocking()
+    {
+        _block.HasActiveBlocksFlag = false;
+
+        bool triggered = _controller.EditorTriggerThemeRotation(null, null, out string status);
+
+        Assert.IsFalse(triggered);
+        Assert.IsFalse(_block.IsInteractionLocked);
+        StringAssert.Contains("no active blocks", status);
+    }
+
     private sealed class FakeGridService : IGridService
     {
         public int GridWidth => 8;
@@ -206,9 +242,10 @@ public sealed class ThemeRotationControllerTest
     private sealed class FakeBlockService : IBlockService
     {
         private int _lockCount;
+        public bool HasActiveBlocksFlag { get; set; } = true;
         public BlockTypeSO CurrentBlockType { get; private set; }
         public BlockTypeDatabaseSO Database => null;
-        public bool HasActiveBlocks => false;
+        public bool HasActiveBlocks => HasActiveBlocksFlag;
         public bool IsAnyBlockDragging => false;
         public BlockController CurrentDraggingBlock => null;
         public bool IsInteractionLocked => _lockCount > 0;

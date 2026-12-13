@@ -36,6 +36,8 @@ namespace BlockBlast.Features.SpawnSystem.Test
             ServiceLocator.Unregister<IGridService>();
             ServiceLocator.Unregister<IBlockService>();
             ServiceLocator.Unregister<ISpawnService>();
+            ServiceLocator.Unregister<IThemeRotationService>();
+            ServiceLocator.Unregister<IScoreService>();
         }
 
         [Test]
@@ -62,6 +64,81 @@ namespace BlockBlast.Features.SpawnSystem.Test
             Assert.IsNotNull(spawnedBatch);
             Assert.AreEqual(3, spawnedBatch.Length);
             Assert.IsFalse(_spawnController.Model.IsTrayEmpty(), "Tray must contain the revived batch");
+        }
+
+        [Test]
+        public void ApplyNewThemeToTray_WhenLastBlockEmptiesTray_SpawnsNewBatchWithoutReskinAnimation()
+        {
+            var scoreService = new FakeScoreService();
+            var themeService = new FakeThemeRotationService { IsRotationPending = true };
+            ServiceLocator.Register<IScoreService>(scoreService);
+            ServiceLocator.Register<IThemeRotationService>(themeService);
+
+            var nextTheme = ScriptableObject.CreateInstance<BlockTypeSO>();
+            nextTheme.typeId = "candy_theme";
+            nextTheme.variants = new[] { new BlockVariantData { variantId = 0 } };
+            nextTheme.randomCellRotationY = false;
+
+            try
+            {
+                Assert.IsTrue(_spawnController.TryReviveWithPlayableBatch());
+                int baselineSpawnCount = _blockService.SpawnBatchCallCount;
+
+                // Simulate all 3 tray slots placed -> last placement empties tray while theme rotation is pending
+                _spawnController.MarkSlotEmpty(0);
+                _spawnController.MarkSlotEmpty(1);
+                _spawnController.MarkSlotEmpty(2);
+
+                Assert.AreEqual(3, themeService.CommitCallCount, "MarkSlotEmpty should commit pending theme rotation.");
+
+                bool completed = false;
+                _spawnController.ApplyNewThemeToTray(nextTheme, transition: null, onCompleted: () => completed = true);
+
+                Assert.IsTrue(completed, "Deferred new-theme spawn must invoke onCompleted immediately.");
+                Assert.AreEqual(baselineSpawnCount + 1, _blockService.SpawnBatchCallCount, "Empty tray must spawn fresh batch with normal SpawnBatch entrance.");
+                Assert.AreEqual(0, _blockService.ReskinActiveBlocksCallCount, "Newly spawned batch must NOT run tray theme-change reskin animation.");
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.IsNotNull(_spawnController.Model.CurrentBatch[i]);
+                    Assert.AreEqual("candy_theme", _spawnController.Model.CurrentBatch[i].BlockTypeId);
+                }
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(nextTheme);
+            }
+        }
+
+        [Test]
+        public void ApplyNewThemeToTray_WhenTrayStillHasBlocks_ReskinsExistingBlocksOnly()
+        {
+            var themeService = new FakeThemeRotationService { IsRotationPending = true };
+            ServiceLocator.Register<IThemeRotationService>(themeService);
+
+            var nextTheme = ScriptableObject.CreateInstance<BlockTypeSO>();
+            nextTheme.typeId = "harbor_theme";
+            nextTheme.variants = new[] { new BlockVariantData { variantId = 0 } };
+            nextTheme.randomCellRotationY = false;
+
+            try
+            {
+                Assert.IsTrue(_spawnController.TryReviveWithPlayableBatch());
+                int baselineSpawnCount = _blockService.SpawnBatchCallCount;
+
+                // Only 1 slot placed -> 2 blocks remain on tray
+                _spawnController.MarkSlotEmpty(0);
+
+                bool completed = false;
+                _spawnController.ApplyNewThemeToTray(nextTheme, transition: null, onCompleted: () => completed = true);
+
+                Assert.IsTrue(completed);
+                Assert.AreEqual(baselineSpawnCount, _blockService.SpawnBatchCallCount, "Remaining tray blocks must NOT trigger SpawnBatch.");
+                Assert.AreEqual(1, _blockService.ReskinActiveBlocksCallCount, "Remaining tray blocks must trigger ReskinActiveBlocks.");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(nextTheme);
+            }
         }
 
         private sealed class FakeGrid : IGridService
@@ -104,6 +181,7 @@ namespace BlockBlast.Features.SpawnSystem.Test
         {
             public int DespawnAllCallCount { get; private set; }
             public int SpawnBatchCallCount { get; private set; }
+            public int ReskinActiveBlocksCallCount { get; private set; }
 
             public BlockTypeSO CurrentBlockType => null;
             public BlockTypeDatabaseSO Database => null;
@@ -122,6 +200,12 @@ namespace BlockBlast.Features.SpawnSystem.Test
                 DespawnAllCallCount++;
             }
 
+            public void ReskinActiveBlocks(BlockModel[] updatedBatch, ThemeTransitionSO transition, Action onCompleted = null)
+            {
+                ReskinActiveBlocksCallCount++;
+                onCompleted?.Invoke();
+            }
+
             public void DespawnBlock(int slotIndex) { }
             public BlockController GetBlock(int slotIndex) => null;
             public bool HasActiveBlocks => false;
@@ -133,6 +217,41 @@ namespace BlockBlast.Features.SpawnSystem.Test
             public void ReleaseDragLock(BlockController requester) { }
             public bool IsAnyBlockDragging => false;
             public BlockController CurrentDraggingBlock => null;
+        }
+
+        private sealed class FakeThemeRotationService : IThemeRotationService
+        {
+            public bool IsRotationPending { get; set; }
+            public int RotationCount => 0;
+            public int CommitCallCount { get; private set; }
+
+#pragma warning disable CS0067
+            public event Action<ThemeRotatedEvent> OnThemeRotated;
+#pragma warning restore CS0067
+
+            public void CommitPendingAfterPlacement()
+            {
+                CommitCallCount++;
+            }
+        }
+
+        private sealed class FakeScoreService : IScoreService
+        {
+            public int CurrentScore => 0;
+            public int HighScore => 0;
+            public int RunStartHighScore => 0;
+            public int CurrentCombo => 0;
+            public int MaxCombo => 0;
+            public bool IsPrewarmed => true;
+            public int TurnsRemaining => 0;
+
+#pragma warning disable CS0067
+            public event Action<int, int> OnScoreChanged;
+            public event Action<int> OnComboChanged;
+            public event Action<int> OnHighScoreChanged;
+#pragma warning restore CS0067
+
+            public void ResetScore() { }
         }
     }
 }

@@ -28,23 +28,21 @@ public sealed class JumpSpinYThemeAnimationSO : TrayThemeTransitionAnimationSO
     public Vector3 landingSquashMultiplier = new Vector3(1.08f, 0.90f, 1.08f);
 
     [Header("Decelerating Y Spin")]
-    [Tooltip("Number of full 360-degree Y-axis turns so block lands at canonical identity rotation.")]
-    [Min(1)] public int fullSpinTurns = 2;
-
     [Tooltip("Decelerating ease curve for natural spin slowdown from fast launch to rest.")]
     public Ease spinEase = Ease.OutQuart;
 
     [Tooltip("Normalized flight time (0..1) at which old theme cells swap to new theme cells.")]
     [Range(0.05f, 0.85f)] public float swapNormalizedFlightTime = 0.28f;
 
+    private const float TotalSpinDegrees = 360f;
+
     public override float TotalBaseDuration => anticipationDuration + riseDuration + fallDuration + landingSettleDuration;
 
     public override Sequence Play(
         Transform target,
-        int orderIndex,
-        float slotStagger,
-        Vector3 trayPos,
-        Vector3 canonicalScale,
+        float startDelay,
+        Vector3 canonicalLocalPos,
+        Vector3 canonicalLocalScale,
         Action onSwapVisuals,
         Action onComplete)
     {
@@ -56,15 +54,18 @@ public sealed class JumpSpinYThemeAnimationSO : TrayThemeTransitionAnimationSO
         }
 
         target.DOKill();
-        target.position = trayPos;
-        target.localScale = canonicalScale;
+        target.localPosition = canonicalLocalPos;
+        target.localScale = canonicalLocalScale;
         target.localRotation = Quaternion.identity;
 
-        float delay = Mathf.Max(0, orderIndex) * Mathf.Max(0f, slotStagger);
+        float delay = Mathf.Max(0f, startDelay);
         float flightDuration = riseDuration + fallDuration;
         float spinDuration = flightDuration + landingSettleDuration * 0.5f;
         float swapTime = delay + anticipationDuration + flightDuration * swapNormalizedFlightTime;
-        float totalSpinDegrees = 360f * Mathf.Max(1, fullSpinTurns);
+        float parentScaleY = (target.parent != null && Mathf.Abs(target.parent.lossyScale.y) > 0.0001f)
+            ? Mathf.Abs(target.parent.lossyScale.y)
+            : 1f;
+        float apexLocalY = canonicalLocalPos.y + jumpHeight / parentScaleY;
 
         bool swapped = false;
         void SwapOnce()
@@ -83,23 +84,23 @@ public sealed class JumpSpinYThemeAnimationSO : TrayThemeTransitionAnimationSO
             seq.AppendInterval(delay);
         }
 
-        seq.Append(target.DOScale(Vector3.Scale(canonicalScale, anticipationScaleMultiplier), anticipationDuration)
+        seq.Append(target.DOScale(Vector3.Scale(canonicalLocalScale, anticipationScaleMultiplier), anticipationDuration)
             .SetEase(Ease.OutQuad));
 
         float launchStart = delay + anticipationDuration;
-        seq.Append(target.DOMoveY(trayPos.y + jumpHeight, riseDuration).SetEase(Ease.OutQuad));
-        seq.Join(target.DOScale(canonicalScale * 1.05f, riseDuration).SetEase(Ease.OutQuad));
+        seq.Append(target.DOLocalMoveY(apexLocalY, riseDuration).SetEase(Ease.OutQuad));
+        seq.Join(target.DOScale(canonicalLocalScale * 1.05f, riseDuration).SetEase(Ease.OutQuad));
         seq.Insert(launchStart, target.DOLocalRotate(
-            new Vector3(0f, totalSpinDegrees, 0f),
+            new Vector3(0f, TotalSpinDegrees, 0f),
             spinDuration,
             RotateMode.FastBeyond360).SetEase(spinEase));
 
         seq.InsertCallback(swapTime, SwapOnce);
 
-        seq.Append(target.DOMoveY(trayPos.y, fallDuration).SetEase(Ease.InQuad));
-        seq.Append(target.DOScale(Vector3.Scale(canonicalScale, landingSquashMultiplier), landingSettleDuration * 0.45f)
+        seq.Append(target.DOLocalMoveY(canonicalLocalPos.y, fallDuration).SetEase(Ease.InQuad));
+        seq.Append(target.DOScale(Vector3.Scale(canonicalLocalScale, landingSquashMultiplier), landingSettleDuration * 0.45f)
             .SetEase(Ease.OutQuad));
-        seq.Append(target.DOScale(canonicalScale, landingSettleDuration * 0.55f)
+        seq.Append(target.DOScale(canonicalLocalScale, landingSettleDuration * 0.55f)
             .SetEase(Ease.OutBack));
 
         bool completed = false;
@@ -110,8 +111,8 @@ public sealed class JumpSpinYThemeAnimationSO : TrayThemeTransitionAnimationSO
             if (resetTransform && target != null && target.gameObject.activeInHierarchy)
             {
                 SwapOnce();
-                target.position = trayPos;
-                target.localScale = canonicalScale;
+                target.localPosition = canonicalLocalPos;
+                target.localScale = canonicalLocalScale;
                 target.localRotation = Quaternion.identity;
             }
             onComplete?.Invoke();

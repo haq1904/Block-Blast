@@ -257,12 +257,9 @@ public class SpawnController : MonoBehaviour, ISpawnService
 
             if (blockService != null)
             {
-                blockService.SpawnBatchWithThemeTransition(model.CurrentBatch, model.TrayPositions, transition, onCompleted);
+                blockService.SpawnBatch(model.CurrentBatch, model.TrayPositions);
             }
-            else
-            {
-                onCompleted?.Invoke();
-            }
+            onCompleted?.Invoke();
 
             OnBatchSpawned?.Invoke(model.CurrentBatch, model.TrayPositions);
             CheckGameOver();
@@ -281,6 +278,32 @@ public class SpawnController : MonoBehaviour, ISpawnService
 
         CheckGameOver();
     }
+
+#if UNITY_EDITOR
+    public void EditorApplyNewThemeToTray(
+        BlockTypeSO newTheme,
+        ThemeTransitionSO transition,
+        TrayThemeTransitionAnimationSO animationOverride,
+        Action onCompleted = null)
+    {
+        if (newTheme == null)
+        {
+            onCompleted?.Invoke();
+            return;
+        }
+
+        ServiceLocator.TryGet<IBlockService>(out var blockService);
+        if (blockService is BlockManager manager && manager.HasActiveBlocks)
+        {
+            BlockSpawnGenerator.AssignThemeVariants(model.CurrentBatch, newTheme);
+            manager.EditorReskinActiveBlocks(model.CurrentBatch, transition, animationOverride, onCompleted);
+            CheckGameOver();
+            return;
+        }
+
+        ApplyNewThemeToTray(newTheme, transition, onCompleted);
+    }
+#endif
 
     private void CheckGameOver()
     {

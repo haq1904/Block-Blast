@@ -232,9 +232,13 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
         TryReleaseLockWhenAllDone();
     }
 
+    private bool RequiresClearVisualsBeforeUnlock =>
+        _profile != null && _profile.startTiming == ThemeRotationStartTiming.AfterClearVisuals;
+
     private void TryReleaseLockWhenAllDone()
     {
-        if (_isClearVisualsCompleted && _isTrayTransitionCompleted && !_model.IsRotationPending)
+        bool clearSatisfied = !RequiresClearVisualsBeforeUnlock || _isClearVisualsCompleted;
+        if (clearSatisfied && _isTrayTransitionCompleted && !_model.IsRotationPending)
         {
             ReleaseOwnedInteractionLock();
         }
@@ -262,4 +266,112 @@ public sealed class ThemeRotationController : MonoBehaviour, IThemeRotationServi
         _ownsInteractionLock = false;
         _blockService?.ReleaseInteractionLock();
     }
+
+#if UNITY_EDITOR
+    public bool EditorTriggerThemeRotation(
+        TrayThemeTransitionAnimationSO animationOverride,
+        ThemeTransitionSO transitionOverride,
+        out string statusMessage)
+    {
+        if (_ownsInteractionLock || _model.IsRotationPending)
+        {
+            statusMessage = "Theme transition is already in progress.";
+            return false;
+        }
+
+        if (_blockService == null || _spawnService == null)
+        {
+            statusMessage = "PlayScene block/spawn services are not ready.";
+            return false;
+        }
+
+        if (!_blockService.HasActiveBlocks)
+        {
+            statusMessage = "Tray has no active blocks to animate.";
+            return false;
+        }
+
+        string prevId = _model.CurrentTheme != null
+            ? _model.CurrentTheme.typeId
+            : (_blockService.CurrentBlockType != null ? _blockService.CurrentBlockType.typeId : string.Empty);
+
+        BlockTypeSO nextTheme = ResolveNextEditorTestTheme();
+        if (nextTheme == null)
+        {
+            statusMessage = "No candidate block theme found in profile or database.";
+            return false;
+        }
+
+        _rotationGeneration++;
+        int generation = _rotationGeneration;
+        _isClearVisualsCompleted = true;
+        _isTrayTransitionCompleted = false;
+        AcquireInteractionLockOnce();
+
+        _blockService.SetBlockType(nextTheme);
+        ThemeTransitionSO activeTransition = transitionOverride != null
+            ? transitionOverride
+            : (_profile != null ? _profile.transition : null);
+
+        if (activeTransition != null && activeTransition.feedbackProfile != null && _feedbackPlayer != null)
+        {
+            _feedbackPlayer.TryPlay(activeTransition.feedbackProfile, Vector3.zero);
+        }
+
+        float transitionDuration = activeTransition != null ? activeTransition.GetTotalDuration(3) : 0f;
+        OnThemeRotated?.Invoke(new ThemeRotatedEvent(prevId, nextTheme.typeId, _model.RotationCount, transitionDuration));
+
+        if (_spawnService is SpawnController spawnController)
+        {
+            spawnController.EditorApplyNewThemeToTray(
+                nextTheme,
+                activeTransition,
+                animationOverride,
+                () => OnTrayTransitionFinished(generation));
+        }
+        else
+        {
+            _spawnService.ApplyNewThemeToTray(
+                nextTheme,
+                activeTransition,
+                () => OnTrayTransitionFinished(generation));
+        }
+
+        string animName = animationOverride != null ? animationOverride.name : "Configured Transition";
+        statusMessage = $"Switched '{prevId}' -> '{nextTheme.typeId}' ({animName}).";
+        return true;
+    }
+
+    private BlockTypeSO ResolveNextEditorTestTheme()
+    {
+        if (_profile != null && _profile.entries != null && _profile.entries.Length > 0)
+        {
+            BlockTypeSO selected = _model.SelectNextTheme(_profile.entries, avoidImmediateRepeat: true, _randomRange);
+            if (selected != null) return selected;
+        }
+
+        BlockTypeDatabaseSO database = _blockService != null ? _blockService.Database : null;
+        if (database != null && database.blockTypes != null && database.blockTypes.Length > 0)
+        {
+            BlockTypeSO current = _blockService.CurrentBlockType;
+            for (int i = 0; i < database.blockTypes.Length; i++)
+            {
+                BlockTypeSO candidate = database.blockTypes[i];
+                if (candidate != null && candidate != current)
+                {
+                    _model.SetInitialTheme(candidate);
+                    return candidate;
+                }
+            }
+
+            if (database.blockTypes[0] != null)
+            {
+                _model.SetInitialTheme(database.blockTypes[0]);
+                return database.blockTypes[0];
+            }
+        }
+
+        return _blockService != null ? _blockService.CurrentBlockType : null;
+    }
+#endif
 }

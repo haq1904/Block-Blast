@@ -16,6 +16,9 @@ public sealed class ThemeTransitionSO : ScriptableObject
     [Tooltip("Delay stagger in seconds between active tray slots.")]
     [Min(0f)] public float slotStagger = 0.06f;
 
+    [Tooltip("Delay stagger in seconds between individual cells within each tray shape.")]
+    [Min(0f)] public float cellStagger = 0f;
+
     [Header("Tray Animation Strategy")]
     [Tooltip("Selection mode: Single primary animation or RandomFromList.")]
     public TrayThemeAnimationSelectionMode selectionMode = TrayThemeAnimationSelectionMode.RandomFromList;
@@ -30,12 +33,15 @@ public sealed class ThemeTransitionSO : ScriptableObject
     [Tooltip("Optional haptic/audio feedback profile played when theme rotation commits.")]
     public FeedbackProfileSO feedbackProfile;
 
-    public float GetTotalDuration(int activeSlotCount)
+    public float GetTotalDuration(int activeSlotCount, int maxCellsPerSlot = 5)
     {
         TrayThemeTransitionAnimationSO anim = ResolveMaxDurationCandidate();
         float baseDur = anim != null ? anim.TotalBaseDuration : 0f;
         int extraSlots = Mathf.Max(0, activeSlotCount - 1);
-        return baseDur + extraSlots * Mathf.Max(0f, slotStagger);
+        int extraCells = Mathf.Max(0, maxCellsPerSlot - 1);
+        return baseDur
+             + extraSlots * Mathf.Max(0f, slotStagger)
+             + extraCells * Mathf.Max(0f, cellStagger);
     }
 
     public TrayThemeTransitionAnimationSO ResolveAnimation()
@@ -69,9 +75,10 @@ public sealed class ThemeTransitionSO : ScriptableObject
     public Sequence PlayTrayReskinSequence(
         TrayThemeTransitionAnimationSO animation,
         Transform target,
-        int orderIndex,
-        Vector3 trayPos,
-        Vector3 canonicalScale,
+        int slotOrderIndex,
+        int cellOrderIndex,
+        Vector3 canonicalLocalPos,
+        Vector3 canonicalLocalScale,
         Action onSwapVisuals,
         Action onComplete)
     {
@@ -83,7 +90,9 @@ public sealed class ThemeTransitionSO : ScriptableObject
             return null;
         }
 
-        return activeAnim.Play(target, orderIndex, slotStagger, trayPos, canonicalScale, onSwapVisuals, onComplete);
+        float startDelay = Mathf.Max(0, slotOrderIndex) * Mathf.Max(0f, slotStagger)
+                         + Mathf.Max(0, cellOrderIndex) * Mathf.Max(0f, cellStagger);
+        return activeAnim.Play(target, startDelay, canonicalLocalPos, canonicalLocalScale, onSwapVisuals, onComplete);
     }
 
     private TrayThemeTransitionAnimationSO ResolveMaxDurationCandidate()

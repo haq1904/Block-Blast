@@ -112,11 +112,76 @@ public sealed class BlockSpawnEntranceTest
         Assert.AreEqual(2, orderMethod.Invoke(null, new object[] { 1 }));
     }
 
+    [Test]
+    public void ApplyThemeReskin_WithHandler_LocksUntilComplete_AndSwapsEachCell()
+    {
+        controller.Setup(CreateMultiCellModel(), Vector3.zero, 0);
+        Assert.IsTrue(controller.IsInteractionEnabled);
+
+        Action<int> capturedSwapCell = null;
+        Action capturedComplete = null;
+        int rebuiltCellIndex = -1;
+
+        controller.OnSingleCellRebuilt += (idx, _, _, _, _) => rebuiltCellIndex = idx;
+        controller.OnThemeReskinRequested += (_, _, _, _, swapCell, _, complete) =>
+        {
+            capturedSwapCell = swapCell;
+            capturedComplete = complete;
+        };
+
+        var transition = ScriptableObject.CreateInstance<ThemeTransitionSO>();
+        try
+        {
+            bool reskinDone = false;
+            controller.ApplyThemeReskin(CreateMultiCellModel(), transition, null, 0, () => reskinDone = true);
+
+            Assert.IsFalse(controller.IsInteractionEnabled, "Interaction must stay locked during theme reskin.");
+            Assert.IsNotNull(capturedSwapCell);
+            Assert.IsNotNull(capturedComplete);
+
+            capturedSwapCell.Invoke(1);
+            Assert.AreEqual(1, rebuiltCellIndex, "Single-cell rebuild event must forward exact cell index.");
+
+            capturedComplete.Invoke();
+            Assert.IsTrue(controller.IsInteractionEnabled, "Interaction must unlock once reskin finishes.");
+            Assert.IsTrue(reskinDone);
+        }
+        finally
+        {
+            UnityEngine.Object.DestroyImmediate(transition);
+        }
+    }
+
+    [Test]
+    public void ApplyThemeReskin_WithoutTransition_RebuildsSynchronouslyAndUnlocks()
+    {
+        controller.Setup(CreateMultiCellModel(), Vector3.zero, 0);
+
+        bool rebuiltAll = false;
+        controller.OnCellsRebuilt += (_, _, _, _) => rebuiltAll = true;
+
+        bool reskinDone = false;
+        controller.ApplyThemeReskin(CreateMultiCellModel(), transition: null, animation: null, orderIndex: 0, onComplete: () => reskinDone = true);
+
+        Assert.IsTrue(rebuiltAll);
+        Assert.IsTrue(reskinDone);
+        Assert.IsTrue(controller.IsInteractionEnabled);
+    }
+
     private static BlockModel CreateBlockModel()
     {
         return new BlockModel(new List<(int x, int y)>
         {
             (0, 0)
+        });
+    }
+
+    private static BlockModel CreateMultiCellModel()
+    {
+        return new BlockModel(new List<(int x, int y)>
+        {
+            (0, 0),
+            (1, 0)
         });
     }
 }

@@ -30,7 +30,8 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public event Action OnBlockReset;
     public event Action<int, Vector3, Action> OnSpawnEntranceRequested;
     public event Action<List<(int x, int y)>, Vector2, int[], int[]> OnCellsRebuilt;
-    public event Action<ThemeTransitionSO, TrayThemeTransitionAnimationSO, int, Vector3, Action, Action> OnThemeReskinRequested;
+    public event Action<int, List<(int x, int y)>, Vector2, int[], int[]> OnSingleCellRebuilt;
+    public event Action<ThemeTransitionSO, TrayThemeTransitionAnimationSO, int, Vector3, Action<int>, Action, Action> OnThemeReskinRequested;
 
     private Vector2 CenterOffset => model != null ? model.CenterOffset : Vector2.zero;
 
@@ -44,32 +45,61 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     private void Awake()
     {
         mainCamera = Camera.main;
-        gridService = ServiceLocator.Get<IGridService>();
-        poolService = ServiceLocator.Get<IPoolService>();
-        ServiceLocator.TryGet<IBlockService>(out blockService);
+        ResolveGridService();
+        ResolvePoolService();
+        ResolveBlockService();
+    }
+
+    private static bool IsLiveService<T>(T service) where T : class
+    {
+        return service != null && (!(service is UnityEngine.Object unityObj) || unityObj != null);
+    }
+
+    private IGridService ResolveGridService()
+    {
+        if (!IsLiveService(gridService))
+        {
+            gridService = null;
+            ServiceLocator.TryGet<IGridService>(out gridService);
+        }
+
+        return IsLiveService(gridService) ? gridService : null;
     }
 
     private IBlockService ResolveBlockService()
     {
-        if (blockService == null)
+        if (!IsLiveService(blockService))
         {
+            blockService = null;
             ServiceLocator.TryGet<IBlockService>(out blockService);
         }
 
-        return blockService;
+        return IsLiveService(blockService) ? blockService : null;
+    }
+
+    private IPoolService ResolvePoolService()
+    {
+        if (!IsLiveService(poolService))
+        {
+            poolService = null;
+            ServiceLocator.TryGet<IPoolService>(out poolService);
+        }
+
+        return IsLiveService(poolService) ? poolService : null;
     }
 
     private void OnEnable()
     {
-        if (gridService == null)
+        mainCamera = Camera.main;
+        IGridService liveGrid = ResolveGridService();
+        if (liveGrid != null)
         {
-            gridService = ServiceLocator.Get<IGridService>();
+            liveGrid.OnCellReleased -= HandleCellReleased;
+            liveGrid.OnCellReleased += HandleCellReleased;
         }
 
-        if (gridService != null)
-        {
-            gridService.OnCellReleased += HandleCellReleased;
-        }
+        ResolveBlockService();
+        ResolvePoolService();
     }
 
     private void Update()
@@ -86,7 +116,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
     private void OnDisable()
     {
-        if (gridService != null)
+        if (IsLiveService(gridService))
         {
             gridService.OnCellReleased -= HandleCellReleased;
         }
@@ -101,28 +131,55 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
 
         isInteractionEnabled = false;
+        gridService = null;
+        blockService = null;
+        mainCamera = null;
+    }
+
+    public void PrepareForPoolReturn()
+    {
+        isInteractionEnabled = false;
+        isDragging = false;
+        activePointerId = -1;
+        lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
+        wasAllInBounds = false;
+        model = null;
+
+        ResolveBlockService()?.ReleaseDragLock(this);
+        OnBlockReset?.Invoke();
     }
 
     private void HandleCellReleased(Vector2Int releasedPos)
     {
-        if (!isDragging || gridService == null) return;
+        IGridService activeGridService = ResolveGridService();
+        if (!isDragging || activeGridService == null) return;
 
         if (lastOriginGridPos.x != int.MinValue && lastOriginGridPos.y != int.MinValue)
         {
             List<CellPlacementData> placementData = GetCellPlacementData(lastOriginGridPos, out bool allInBounds);
             if (allInBounds)
             {
-                gridService.RequestPreview(placementData);
+                activeGridService.RequestPreview(placementData);
             }
             else
             {
-                gridService.RequestPreview(new List<CellPlacementData>());
+                activeGridService.RequestPreview(new List<CellPlacementData>());
             }
         }
     }
 
     public void Setup(BlockModel newModel, Vector3 trayPos, int slotId, bool playSpawnEntrance = false)
     {
+        if (mainCamera == null) mainCamera = Camera.main;
+        IGridService liveGrid = ResolveGridService();
+        if (liveGrid != null && isActiveAndEnabled)
+        {
+            liveGrid.OnCellReleased -= HandleCellReleased;
+            liveGrid.OnCellReleased += HandleCellReleased;
+        }
+        ResolveBlockService();
+        ResolvePoolService();
+
         model = newModel;
         trayPosition = trayPos;
         slotIndex = slotId;
@@ -164,7 +221,10 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         model = newModel;
         isInteractionEnabled = false;
 
-        Action swapVisuals = () => OnCellsRebuilt?.Invoke(model.ShapeOffsets, model.CenterOffset, model.VariantIds, model.RotationsY);
+        Action<int> swapSingleCell = cellIndex =>
+            OnSingleCellRebuilt?.Invoke(cellIndex, model.ShapeOffsets, model.CenterOffset, model.VariantIds, model.RotationsY);
+        Action swapAllCells = () =>
+            OnCellsRebuilt?.Invoke(model.ShapeOffsets, model.CenterOffset, model.VariantIds, model.RotationsY);
         Action finishReskin = () =>
         {
             EnableInteraction();
@@ -174,12 +234,12 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         var handler = OnThemeReskinRequested;
         if (transition == null || handler == null)
         {
-            swapVisuals();
+            swapAllCells();
             finishReskin();
             return;
         }
 
-        handler.Invoke(transition, animation, orderIndex, trayPosition, swapVisuals, finishReskin);
+        handler.Invoke(transition, animation, orderIndex, trayPosition, swapSingleCell, swapAllCells, finishReskin);
     }
 
     public void OnBeginDrag(PointerEventData eventData)
@@ -222,7 +282,10 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         Vector2 center = CenterOffset;
         Vector3 originWorldPos = dragPos - new Vector3(center.x, 0, center.y);
-        Vector2Int originGridPos = gridService.GetGridPositionFromWorld(originWorldPos);
+        IGridService activeGridService = ResolveGridService();
+        if (activeGridService == null) return;
+
+        Vector2Int originGridPos = activeGridService.GetGridPositionFromWorld(originWorldPos);
 
         List<CellPlacementData> placementData = GetCellPlacementData(originGridPos, out bool allInBounds);
 
@@ -237,11 +300,11 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         if (allInBounds)
         {
-            gridService.RequestPreview(placementData);
+            activeGridService.RequestPreview(placementData);
         }
         else
         {
-            gridService.RequestPreview(new List<CellPlacementData>());
+            activeGridService.RequestPreview(new List<CellPlacementData>());
         }
     }
 
@@ -255,8 +318,17 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
         wasAllInBounds = false;
 
+        IGridService activeGridService = ResolveGridService();
+        if (activeGridService == null)
+        {
+            ResolveBlockService()?.ReleaseDragLock(this);
+            OnDragEnded?.Invoke(false);
+            OnTrayPositionSet?.Invoke(trayPosition);
+            return;
+        }
+
         // Dismiss ghost preview immediately
-        gridService.RequestPreview(new List<CellPlacementData>());
+        activeGridService.RequestPreview(new List<CellPlacementData>());
 
         // 1. Recalculate pointer position on release to finalize block position
         Vector3 mouseWorld = GetWorldPositionFromMouse(eventData.position);
@@ -265,20 +337,20 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         Vector2 center = CenterOffset;
         Vector3 originWorldPos = releasePos - new Vector3(center.x, 0, center.y);
-        Vector2Int originGridPos = gridService.GetGridPositionFromWorld(originWorldPos);
+        Vector2Int originGridPos = activeGridService.GetGridPositionFromWorld(originWorldPos);
 
         List<CellPlacementData> placementData = GetCellPlacementData(originGridPos, out bool allInBounds);
         bool isPlaced = false;
 
         // 2. Evaluate block placement on the grid
-        if (allInBounds && gridService.CanPlaceBlocks(placementData))
+        if (allInBounds && activeGridService.CanPlaceBlocks(placementData))
         {
             isPlaced = true;
         }
 
         if (isPlaced)
         {
-            Vector3 snappedOrigin = gridService.GetWorldPositionFromGrid(originGridPos);
+            Vector3 snappedOrigin = activeGridService.GetWorldPositionFromGrid(originGridPos);
             Vector3 groundSnapPos = new Vector3(snappedOrigin.x + center.x, -1f, snappedOrigin.z + center.y);
 
             OnDragEnded?.Invoke(true);
@@ -289,28 +361,33 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
                 activeBlockService?.ReleaseDragLock(this);
 
                 // Placement confirmed on grid!
-                gridService.PlaceBlocks(placementData);
-                OnBlockReset?.Invoke();
+                IGridService liveGrid = ResolveGridService();
+                liveGrid?.PlaceBlocks(placementData);
 
-                // 1. Return block to pool before triggering next batch spawn
+                // 1. Return block (and its pooled cells) before triggering next batch spawn
                 if (activeBlockService != null)
                 {
                     activeBlockService.DespawnBlock(slotIndex);
                 }
-                else if (poolService != null)
+                else
                 {
-                    try
+                    PrepareForPoolReturn();
+                    IPoolService activePoolService = ResolvePoolService();
+                    if (activePoolService != null)
                     {
-                        poolService.ReturnObjectToPool(gameObject);
+                        try
+                        {
+                            activePoolService.ReturnObjectToPool(gameObject);
+                        }
+                        catch
+                        {
+                            Destroy(gameObject);
+                        }
                     }
-                    catch
+                    else
                     {
                         Destroy(gameObject);
                     }
-                }
-                else
-                {
-                    Destroy(gameObject);
                 }
 
                 // 2. Once block is safely returned to pool, notify SpawnService
@@ -335,13 +412,17 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         allInBounds = true;
         var result = new List<CellPlacementData>();
 
+        IGridService activeGridService = ResolveGridService();
+        int gridWidth = activeGridService != null ? activeGridService.GridWidth : 8;
+        int gridHeight = activeGridService != null ? activeGridService.GridHeight : 8;
+
         if (model != null && model.ShapeOffsets != null)
         {
             for (int i = 0; i < model.ShapeOffsets.Count; i++)
             {
                 var offset = model.ShapeOffsets[i];
                 Vector2Int pos = originGridPos + new Vector2Int(offset.x, offset.y);
-                if (pos.x < 0 || pos.x >= gridService.GridWidth || pos.y < 0 || pos.y >= gridService.GridHeight)
+                if (pos.x < 0 || pos.x >= gridWidth || pos.y < 0 || pos.y >= gridHeight)
                 {
                     allInBounds = false;
                 }

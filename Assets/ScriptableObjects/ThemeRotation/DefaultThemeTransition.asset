@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: DefaultThemeTransition
   m_EditorClassIdentifier: BlockBlast.Feature::ThemeTransitionSO
   slotStagger: 0.06
+  cellStagger: 0
   selectionMode: 1
   primaryAnimation: {fileID: 11400000, guid: f442d39a60a1e1945a948c4c9a7a1d2a, type: 2}
   animationPool:

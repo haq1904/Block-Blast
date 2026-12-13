@@ -66,9 +66,6 @@ public class BlockView : MonoBehaviour
     [SerializeField, Min(0f)] private float spawnEntranceTiltAngle = 4f;
 
     private BlockController blockController;
-    private IPoolService poolService;
-    private IBlockService blockService;
-    private readonly List<GameObject> activeCells = new List<GameObject>();
 
     private Quaternion targetRotation = Quaternion.identity;
     private bool isDragging;
@@ -80,7 +77,7 @@ public class BlockView : MonoBehaviour
     private Tween liftScaleTween;
     private Tween placeTween;
     private Sequence spawnEntranceSequence;
-    private Sequence themeReskinSequence;
+    private readonly BlockTrayThemeAnimator trayThemeAnimator = new BlockTrayThemeAnimator();
     private bool isLifting;
     private bool isPlacing;
 
@@ -100,6 +97,7 @@ public class BlockView : MonoBehaviour
             blockController.OnBlockReset += HandleBlockReset;
             blockController.OnSpawnEntranceRequested += HandleSpawnEntranceRequested;
             blockController.OnCellsRebuilt += RebuildCellsOnly;
+            blockController.OnSingleCellRebuilt += RebuildSingleCellAt;
             blockController.OnThemeReskinRequested += HandleThemeReskinRequested;
         }
     }
@@ -148,16 +146,11 @@ public class BlockView : MonoBehaviour
             blockController.OnBlockReset -= HandleBlockReset;
             blockController.OnSpawnEntranceRequested -= HandleSpawnEntranceRequested;
             blockController.OnCellsRebuilt -= RebuildCellsOnly;
+            blockController.OnSingleCellRebuilt -= RebuildSingleCellAt;
             blockController.OnThemeReskinRequested -= HandleThemeReskinRequested;
         }
 
-        foreach (var cell in activeCells)
-        {
-            if (cell != null)
-            {
-                cell.transform.DOKill();
-            }
-        }
+        trayThemeAnimator.KillCellTweensOnDestroy();
     }
 
     private void HandleTrayPositionSet(Vector3 trayPos)
@@ -200,6 +193,7 @@ public class BlockView : MonoBehaviour
         isDragging = false;
         isSettling = false;
         targetRotation = Quaternion.identity;
+        trayThemeAnimator.ReturnActiveCellsToPool();
     }
 
     private void HandleDragStarted()
@@ -448,26 +442,25 @@ public class BlockView : MonoBehaviour
         TrayThemeTransitionAnimationSO animation,
         int orderIndex,
         Vector3 trayPos,
-        Action onSwapVisuals,
+        Action<int> onSwapSingleCell,
+        Action onSwapAllFallback,
         Action onComplete)
     {
         KillSpawnEntrance();
         KillLiftAndPlaceTweens();
         KillTiltTweens();
 
-        Vector3 canonicalScale = new Vector3(0.75f, 0.75f, 0.75f);
-        themeReskinSequence = transition.PlayTrayReskinSequence(
+        transform.position = trayPos;
+        transform.localScale = new Vector3(0.75f, 0.75f, 0.75f);
+        transform.localRotation = Quaternion.identity;
+
+        trayThemeAnimator.PlayPerCellReskin(
+            transition,
             animation,
-            transform,
             orderIndex,
-            trayPos,
-            canonicalScale,
-            onSwapVisuals,
-            () =>
-            {
-                themeReskinSequence = null;
-                onComplete?.Invoke();
-            });
+            onSwapSingleCell,
+            onSwapAllFallback,
+            onComplete);
     }
 
     private void KillSpawnEntrance()
@@ -478,11 +471,7 @@ public class BlockView : MonoBehaviour
         }
         spawnEntranceSequence = null;
 
-        if (themeReskinSequence != null && themeReskinSequence.IsActive())
-        {
-            themeReskinSequence.Kill();
-        }
-        themeReskinSequence = null;
+        trayThemeAnimator.KillAndRestorePivots();
     }
 
     private static int GetSpawnEntranceOrder(int slotIndex)
@@ -524,47 +513,18 @@ public class BlockView : MonoBehaviour
 
     private void DrawShape(List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
     {
-        if (poolService == null) ServiceLocator.TryGet<IPoolService>(out poolService);
-        if (blockService == null) ServiceLocator.TryGet<IBlockService>(out blockService);
-
         ClearShape();
-        SpawnShapeCells(offsets, center, variantIds, rotationsY);
+        trayThemeAnimator.SpawnShapeCells(transform, offsets, center, variantIds, rotationsY);
     }
 
     private void RebuildCellsOnly(List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
     {
-        if (poolService == null) ServiceLocator.TryGet<IPoolService>(out poolService);
-        if (blockService == null) ServiceLocator.TryGet<IBlockService>(out blockService);
-
-        ReturnActiveCellsToPool();
-        SpawnShapeCells(offsets, center, variantIds, rotationsY);
+        trayThemeAnimator.RebuildAllCells(transform, offsets, center, variantIds, rotationsY);
     }
 
-    private void SpawnShapeCells(List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
+    private void RebuildSingleCellAt(int cellIndex, List<(int x, int y)> offsets, Vector2 center, int[] variantIds, int[] rotationsY)
     {
-        if (offsets == null) return;
-
-        for (int i = 0; i < offsets.Count; i++)
-        {
-            var offset = offsets[i];
-            int variantId = (variantIds != null && i < variantIds.Length) ? variantIds[i] : 0;
-            int rotY = (rotationsY != null && i < rotationsY.Length) ? rotationsY[i] : 0;
-            Quaternion cellRotation = Quaternion.Euler(0f, rotY, 0f);
-
-            GameObject prefabToSpawn = blockService != null ? blockService.GetCellPrefab(variantId) : null;
-            if (prefabToSpawn == null)
-            {
-                Debug.LogError($"[BlockView] No cell prefab returned from IBlockService for variant {variantId} on {gameObject.name}");
-                continue;
-            }
-
-            GameObject cell = poolService.SpawnObject(prefabToSpawn, Vector3.zero, cellRotation);
-            cell.transform.SetParent(this.transform, false);
-            cell.transform.localScale = Vector3.one;
-            cell.transform.localPosition = new Vector3(offset.x - center.x, 0, offset.y - center.y);
-            cell.transform.localRotation = cellRotation;
-            activeCells.Add(cell);
-        }
+        trayThemeAnimator.RebuildSingleCellAt(transform, cellIndex, offsets, center, variantIds, rotationsY);
     }
 
     private void ClearShape()
@@ -576,23 +536,6 @@ public class BlockView : MonoBehaviour
         isDragging = false;
         isSettling = false;
         targetRotation = Quaternion.identity;
-        ReturnActiveCellsToPool();
-    }
-
-    private void ReturnActiveCellsToPool()
-    {
-        if (poolService == null) return;
-
-        foreach (var cell in activeCells)
-        {
-            if (cell != null)
-            {
-                cell.transform.DOKill();
-                cell.transform.localScale = Vector3.one;
-                cell.transform.localRotation = Quaternion.identity;
-                poolService.ReturnObjectToPool(cell);
-            }
-        }
-        activeCells.Clear();
+        trayThemeAnimator.ReturnActiveCellsToPool();
     }
 }
