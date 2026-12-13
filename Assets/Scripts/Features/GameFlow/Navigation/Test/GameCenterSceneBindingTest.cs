@@ -68,6 +68,18 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             var img = panel.BackButton.GetComponent<Image>();
             Assert.IsNotNull(img);
             Assert.IsTrue(img.raycastTarget, "BackButton Image must have raycastTarget = true.");
+            Assert.IsNotNull(img.sprite, "BackButton Image must have a sprite assigned.");
+            Assert.AreEqual("btn_icon_close_0", img.sprite.name, "Game Center Exit button must use btn_icon_close sprite.");
+            Assert.AreEqual(Image.Type.Simple, img.type, "Game Center Exit button Image type must be Simple.");
+            Assert.IsTrue(img.preserveAspect, "Game Center Exit button Image must preserve aspect.");
+            Assert.AreEqual(Selectable.Transition.None, panel.BackButton.transition, "Game Center Exit button should rely on UIButtonFeedbackView punch instead of tint transition.");
+
+            var feedbackView = panel.BackButton.GetComponent<BlockBlast.Features.UI.Animation.UIButtonFeedbackView>();
+            Assert.IsNotNull(feedbackView, "Game Center Exit button must have UIButtonFeedbackView.");
+
+            var clickSfxView = panel.BackButton.GetComponent<BlockBlast.Features.UI.Audio.UIButtonClickSfxView>();
+            Assert.IsNotNull(clickSfxView, "Game Center Exit button must have UIButtonClickSfxView.");
+            Assert.AreSame(panel.BackButton, clickSfxView.TargetButton, "UIButtonClickSfxView must reference BackButton.");
         }
 
         [Test]
