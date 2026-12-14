@@ -18,7 +18,7 @@ namespace BlockBlast.Features.WorldCustomization.Editor
         public const string DefaultRolloutPath = "CubePuzzle3DPlayerData/Project/WorldCustomization/Config/world_customization_rollout_v1.json";
         public const string DefaultCatalogSOPath = "Assets/ScriptableObjects/WorldCustomization/WorldCatalog.asset";
 
-        [MenuItem("BlockBlast/World Customization/Export Server Catalog")]
+        [MenuItem("Tools/Block Blast/Export World Server Catalog")]
         public static void ExportFromMenu()
         {
             var catalogSO = AssetDatabase.LoadAssetAtPath<WorldCatalogSO>(DefaultCatalogSOPath);
