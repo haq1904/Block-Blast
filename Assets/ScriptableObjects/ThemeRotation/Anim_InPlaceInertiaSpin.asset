@@ -12,10 +12,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14323748665aadb479735453cf2e094a, type: 3}
   m_Name: Anim_InPlaceInertiaSpin
   m_EditorClassIdentifier: BlockBlast.Feature::InPlaceInertiaSpinThemeAnimationSO
-  spinDuration: 0.34
-  spinEase: 9
-  swapNormalizedSpinTime: 0.35
-  inertiaOvershootDegrees: 14
-  settleBackDuration: 0.16
-  settleBackEase: 6
-  spinPeakScaleMultiplier: {x: 1.06, y: 1.06, z: 1.06}
+  spinDuration: 0.3
+  spinCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  swapNormalizedSpinTime: 0.2
+  inertiaOvershootDegrees: 21.8
+  settleBackDuration: 0.1
+  settleBackEase: 4
+  spinPeakScaleMultiplier: {x: 1.2, y: 1.2, z: 1.2}
+  scalePeakNormalizedTime: 0.35

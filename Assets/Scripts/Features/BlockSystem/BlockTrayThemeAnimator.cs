@@ -75,7 +75,8 @@ public sealed class BlockTrayThemeAnimator
 
         var offset = offsets[cellIndex];
         Vector3 localPos = new Vector3(offset.x - center.x, 0f, offset.y - center.y);
-        Transform pivot = EnsurePivotForCell(cellIndex, shapeRoot, localPos);
+        // Preserve active pivot transform and running reskin Sequence so the swapped cell inherits live animation progress.
+        Transform pivot = EnsurePivotForCell(cellIndex, shapeRoot, localPos, resetTransform: false);
         int variantId = (variantIds != null && cellIndex < variantIds.Length) ? variantIds[cellIndex] : 0;
         int rotY = (rotationsY != null && cellIndex < rotationsY.Length) ? rotationsY[cellIndex] : 0;
         _activeCells[cellIndex] = SpawnCellUnderPivot(pivot, variantId, rotY, shapeRoot.name);
@@ -214,8 +215,13 @@ public sealed class BlockTrayThemeAnimator
         }
     }
 
-    private Transform EnsurePivotForCell(int index, Transform shapeRoot, Vector3 canonicalLocalPos)
+    private Transform EnsurePivotForCell(
+        int index,
+        Transform shapeRoot,
+        Vector3 canonicalLocalPos,
+        bool resetTransform = true)
     {
+        bool createdPivot = false;
         while (_cellPivots.Count <= index)
         {
             var pivotGo = new GameObject($"CellPivot_{_cellPivots.Count}");
@@ -223,6 +229,7 @@ public sealed class BlockTrayThemeAnimator
             newPivot.SetParent(shapeRoot, false);
             _cellPivots.Add(newPivot);
             _cellCanonicalLocalPositions.Add(Vector3.zero);
+            if (_cellPivots.Count - 1 == index) createdPivot = true;
         }
 
         Transform pivot = _cellPivots[index];
@@ -232,6 +239,7 @@ public sealed class BlockTrayThemeAnimator
             pivot = pivotGo.transform;
             pivot.SetParent(shapeRoot, false);
             _cellPivots[index] = pivot;
+            createdPivot = true;
         }
 
         if (pivot.parent != shapeRoot)
@@ -240,10 +248,14 @@ public sealed class BlockTrayThemeAnimator
         }
 
         pivot.gameObject.SetActive(true);
-        pivot.DOKill(false);
-        pivot.localPosition = canonicalLocalPos;
-        pivot.localRotation = Quaternion.identity;
-        pivot.localScale = Vector3.one;
+        if (resetTransform || createdPivot)
+        {
+            pivot.DOKill(false);
+            pivot.localPosition = canonicalLocalPos;
+            pivot.localRotation = Quaternion.identity;
+            pivot.localScale = Vector3.one;
+        }
+
         _cellCanonicalLocalPositions[index] = canonicalLocalPos;
         return pivot;
     }
