@@ -19,6 +19,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d3af85052196a3b4d9f5d232f25e5251, type: 2}
   - {fileID: 11400000, guid: e69f9fc9aaaaaab4b8f66f195140c1ab, type: 2}
   - {fileID: 11400000, guid: 2d9ea8e90dda7f64eaf0a0a86492b673, type: 2}
-  _graceTurns: 3
-  _multiLineBonusPerExtraLine: 1
   _useAllClearClip: 1

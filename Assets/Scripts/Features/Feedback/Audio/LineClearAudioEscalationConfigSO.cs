@@ -28,21 +28,13 @@ namespace BlockBlast.Features.Feedback.Audio
         [Tooltip("Pool of Line Clear audio packs randomly chosen per game session in RandomPerSession mode.")]
         [SerializeField] private LineClearAudioPackSO[] _packPool;
 
-        [Header("Escalation Rules")]
-        [Tooltip("Consecutive non-clearing placements allowed before the audio streak resets to Tier 1 (matches ScoreConfiguration.comboGraceTurns).")]
-        [SerializeField, Min(1)] private int _graceTurns = 3;
-
-        [Tooltip("Additional escalation tiers added per extra line cleared simultaneously (Option 1A: 2 lines = +1, 3 lines = +2).")]
-        [SerializeField, Min(0)] private int _multiLineBonusPerExtraLine = 1;
-
-        [Tooltip("When enabled, plays the pack's dedicated All Clear climax clip when the board is completely emptied.")]
+        [Header("All Clear")]
+        [Tooltip("When enabled, plays the pack's dedicated All Clear climax clip when the board is completely emptied (otherwise falls back to the highest tier clip).")]
         [SerializeField] private bool _useAllClearClip = true;
 
         public LineClearAudioPackSelectionMode SelectionMode => _selectionMode;
         public LineClearAudioPackSO ActivePack => _activePack;
         public LineClearAudioPackSO[] PackPool => _packPool;
-        public int GraceTurns => Mathf.Max(1, _graceTurns);
-        public int MultiLineBonusPerExtraLine => Mathf.Max(0, _multiLineBonusPerExtraLine);
         public bool UseAllClearClip => _useAllClearClip;
 
         public bool HasAnyPlayablePack
@@ -127,8 +119,6 @@ namespace BlockBlast.Features.Feedback.Audio
 
         public void ConfigureForTest(
             LineClearAudioPackSO activePack,
-            int graceTurns = 3,
-            int multiLineBonusPerExtraLine = 1,
             bool useAllClearClip = true,
             LineClearAudioPackSelectionMode selectionMode = LineClearAudioPackSelectionMode.Fixed,
             LineClearAudioPackSO[] packPool = null)
@@ -136,8 +126,6 @@ namespace BlockBlast.Features.Feedback.Audio
             _selectionMode = selectionMode;
             _activePack = activePack;
             _packPool = packPool;
-            _graceTurns = Mathf.Max(1, graceTurns);
-            _multiLineBonusPerExtraLine = Mathf.Max(0, multiLineBonusPerExtraLine);
             _useAllClearClip = useAllClearClip;
         }
 

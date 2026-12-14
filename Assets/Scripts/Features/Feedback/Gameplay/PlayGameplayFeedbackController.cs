@@ -282,8 +282,6 @@ namespace BlockBlast.Features.Feedback.Gameplay
             return _clearAudioModel.RecordPlacement(
                 totalLinesCleared,
                 isAllClear,
-                audioConfig.GraceTurns,
-                audioConfig.MultiLineBonusPerExtraLine,
                 activePack.TierCount);
         }
 

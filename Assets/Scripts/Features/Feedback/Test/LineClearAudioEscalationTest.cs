@@ -101,63 +101,52 @@ namespace BlockBlast.Features.Feedback.Test
         // --- Model Tests ---
 
         [Test]
-        public void Model_ConsecutiveClears_EscalateTierByTierAndCapAtTop()
+        public void Model_ConsecutiveClears_EscalateStrictOneStepRegardlessOfLineCountAndCapAtTop()
         {
             var model = new LineClearAudioEscalationModel();
+            int[] lineCounts = { 1, 3, 2, 4, 1, 2, 3, 1 };
 
-            for (int expectedTier = 0; expectedTier < 8; expectedTier++)
+            for (int expectedTier = 0; expectedTier < lineCounts.Length; expectedTier++)
             {
-                LineClearAudioCue cue = model.RecordPlacement(1, false, graceTurns: 3, multiLineBonusPerExtraLine: 1, tierCount: 8);
+                LineClearAudioCue cue = model.RecordPlacement(lineCounts[expectedTier], false, tierCount: 8);
                 Assert.IsTrue(cue.ShouldPlay);
                 Assert.AreEqual(expectedTier, cue.TierIndex);
                 Assert.IsFalse(cue.IsAllClear);
             }
 
             // Additional consecutive clears stay clamped at top tier (index 7)
-            LineClearAudioCue capped = model.RecordPlacement(1, false, graceTurns: 3, multiLineBonusPerExtraLine: 1, tierCount: 8);
+            LineClearAudioCue capped = model.RecordPlacement(4, false, tierCount: 8);
             Assert.IsTrue(capped.ShouldPlay);
             Assert.AreEqual(7, capped.TierIndex);
         }
 
         [Test]
-        public void Model_MultiLineClearOption1A_AddsBonusTiersAndCapsCleanly()
+        public void Model_AllClear_ResolvesHighestTierRegardlessOfStreak()
         {
             var model = new LineClearAudioEscalationModel();
 
-            // First clear with 3 lines -> streak 0 + (3-1)*1 = tier 2
-            LineClearAudioCue firstMulti = model.RecordPlacement(3, false, graceTurns: 3, multiLineBonusPerExtraLine: 1, tierCount: 8);
-            Assert.IsTrue(firstMulti.ShouldPlay);
-            Assert.AreEqual(2, firstMulti.TierIndex);
-
-            // Second consecutive clear with 2 lines -> streak 1 + (2-1)*1 = tier 2
-            LineClearAudioCue secondMulti = model.RecordPlacement(2, false, graceTurns: 3, multiLineBonusPerExtraLine: 1, tierCount: 8);
-            Assert.AreEqual(2, secondMulti.TierIndex);
-
-            // Third consecutive clear with 1 line -> streak 2 + 0 = tier 2
-            LineClearAudioCue thirdSingle = model.RecordPlacement(1, false, graceTurns: 3, multiLineBonusPerExtraLine: 1, tierCount: 8);
-            Assert.AreEqual(2, thirdSingle.TierIndex);
+            // Even on the very first clear, All Clear resolves to top tier (index 7)
+            LineClearAudioCue allClearCue = model.RecordPlacement(2, true, tierCount: 8);
+            Assert.IsTrue(allClearCue.ShouldPlay);
+            Assert.IsTrue(allClearCue.IsAllClear);
+            Assert.AreEqual(7, allClearCue.TierIndex);
         }
 
         [Test]
-        public void Model_GraceTurns_PreservesStreakWithinWindowAndResetsOnExpiry()
+        public void Model_SingleNonClearingPlacement_ImmediatelyResetsStreakToTierZero()
         {
             var model = new LineClearAudioEscalationModel();
 
-            Assert.AreEqual(0, model.RecordPlacement(1, false, 3, 1, 8).TierIndex);
+            Assert.AreEqual(0, model.RecordPlacement(1, false, 8).TierIndex);
+            Assert.AreEqual(1, model.RecordPlacement(2, false, 8).TierIndex);
 
-            // 2 non-clearing placements still within grace window (3 -> 2 -> 1)
-            Assert.IsFalse(model.RecordPlacement(0, false, 3, 1, 8).ShouldPlay);
-            Assert.IsFalse(model.RecordPlacement(0, false, 3, 1, 8).ShouldPlay);
-            Assert.AreEqual(1, model.RecordPlacement(1, false, 3, 1, 8).TierIndex);
-
-            // 3 consecutive non-clearing placements exhaust grace window -> reset to cold
-            model.RecordPlacement(0, false, 3, 1, 8);
-            model.RecordPlacement(0, false, 3, 1, 8);
-            model.RecordPlacement(0, false, 3, 1, 8);
+            // A single placement without clearing lines resets immediately
+            LineClearAudioCue missCue = model.RecordPlacement(0, false, 8);
+            Assert.IsFalse(missCue.ShouldPlay);
             Assert.AreEqual(-1, model.CurrentStreakIndex);
 
             // Next clear starts fresh at Tier 0
-            Assert.AreEqual(0, model.RecordPlacement(1, false, 3, 1, 8).TierIndex);
+            Assert.AreEqual(0, model.RecordPlacement(3, false, 8).TierIndex);
         }
 
         // --- Pack SO Tests ---
@@ -209,7 +198,7 @@ namespace BlockBlast.Features.Feedback.Test
             pack.ConfigureForTest("TestPack", clips, allClearClip, 0.9f);
 
             var escalationConfig = Track(ScriptableObject.CreateInstance<LineClearAudioEscalationConfigSO>());
-            escalationConfig.ConfigureForTest(pack, graceTurns: 3, multiLineBonusPerExtraLine: 1, useAllClearClip: true);
+            escalationConfig.ConfigureForTest(pack, useAllClearClip: true);
 
             var feedbackConfig = Track(ScriptableObject.CreateInstance<PlayGameplayFeedbackConfigSO>());
             feedbackConfig.ConfigureForTest(null, null, null, 2, null, null, escalationConfig);
@@ -231,23 +220,24 @@ namespace BlockBlast.Features.Feedback.Test
             fakeGrid.TriggerPlacementResolved(4, 1, false);
             gridView.TriggerLineClearPresentationForTest(1, Vector3.zero);
 
-            // Clear 2 (1 line) -> Note_02
-            fakeGrid.TriggerPlacementResolved(4, 1, false);
-            gridView.TriggerLineClearPresentationForTest(1, Vector3.zero);
+            // Clear 2 (3 lines simultaneously) -> strictly +1 step -> Note_02 (no multi-line jump)
+            fakeGrid.TriggerPlacementResolved(4, 3, false);
+            gridView.TriggerLineClearPresentationForTest(3, Vector3.zero);
 
-            // Clear 3 (2 lines, Option 1A bonus +1) -> streak 2 + 1 = index 3 -> Note_04
-            fakeGrid.TriggerPlacementResolved(4, 2, false);
-            gridView.TriggerLineClearPresentationForTest(2, Vector3.zero);
-
-            // Clear 4 (All Clear) -> Note_AllClear
+            // Clear 3 (All Clear) -> Note_AllClear
             fakeGrid.TriggerPlacementResolved(4, 1, true);
             gridView.TriggerLineClearPresentationForTest(1, Vector3.zero);
+
+            // Single non-clearing placement immediately resets streak -> next clear plays Note_01
+            fakeGrid.TriggerPlacementResolved(4, 0, false);
+            fakeGrid.TriggerPlacementResolved(4, 2, false);
+            gridView.TriggerLineClearPresentationForTest(2, Vector3.zero);
 
             Assert.AreEqual(4, fakeSfx.PlayedClips.Count);
             Assert.AreSame(clips[0], fakeSfx.PlayedClips[0]);
             Assert.AreSame(clips[1], fakeSfx.PlayedClips[1]);
-            Assert.AreSame(clips[3], fakeSfx.PlayedClips[2]);
-            Assert.AreSame(allClearClip, fakeSfx.PlayedClips[3]);
+            Assert.AreSame(allClearClip, fakeSfx.PlayedClips[2]);
+            Assert.AreSame(clips[0], fakeSfx.PlayedClips[3]);
             Assert.AreEqual(0.9f, fakeSfx.PlayedVolumes[0], 0.0001f);
         }
 
@@ -312,8 +302,6 @@ namespace BlockBlast.Features.Feedback.Test
             var escalationConfig = Track(ScriptableObject.CreateInstance<LineClearAudioEscalationConfigSO>());
             escalationConfig.ConfigureForTest(
                 activePack: packA,
-                graceTurns: 3,
-                multiLineBonusPerExtraLine: 1,
                 useAllClearClip: true,
                 selectionMode: LineClearAudioPackSelectionMode.RandomPerSession,
                 packPool: new[] { packA, packB });
