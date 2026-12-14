@@ -1,3 +1,4 @@
+using BlockBlast.Features.Feedback.Audio;
 using BlockBlast.Features.Feedback.Common;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -33,12 +34,17 @@ namespace BlockBlast.Features.Feedback.Gameplay
         [FormerlySerializedAs("_allClearCue")]
         [SerializeField] private FeedbackProfileSO _allClearProfile;
 
+        [Header("Line Clear Audio Escalation")]
+        [Tooltip("Optional escalating audio configuration played on line clears (replaces static clearSound when active).")]
+        [SerializeField] private LineClearAudioEscalationConfigSO _lineClearAudioConfig;
+
         public FeedbackProfileSO BlockPlacedProfile => _blockPlacedProfile;
         public FeedbackProfileSO SingleLineClearProfile => _singleLineClearProfile;
         public FeedbackProfileSO MultiLineClearProfile => _multiLineClearProfile;
         public int MultiLineMinimum => _multiLineMinimum;
         public FeedbackProfileSO GameOverProfile => _gameOverProfile;
         public FeedbackProfileSO AllClearProfile => _allClearProfile;
+        public LineClearAudioEscalationConfigSO LineClearAudioConfig => _lineClearAudioConfig;
 
         public void ConfigureForTest(
             FeedbackProfileSO blockPlacedProfile,
@@ -46,7 +52,8 @@ namespace BlockBlast.Features.Feedback.Gameplay
             FeedbackProfileSO multiLineClearProfile,
             int multiLineMinimum,
             FeedbackProfileSO gameOverProfile,
-            FeedbackProfileSO allClearProfile = null)
+            FeedbackProfileSO allClearProfile = null,
+            LineClearAudioEscalationConfigSO lineClearAudioConfig = null)
         {
             _blockPlacedProfile = blockPlacedProfile;
             _singleLineClearProfile = singleLineClearProfile;
@@ -54,6 +61,7 @@ namespace BlockBlast.Features.Feedback.Gameplay
             _multiLineMinimum = Mathf.Max(2, multiLineMinimum);
             _gameOverProfile = gameOverProfile;
             _allClearProfile = allClearProfile;
+            _lineClearAudioConfig = lineClearAudioConfig;
         }
     }
 }

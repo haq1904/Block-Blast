@@ -25,6 +25,7 @@ public class GridView : MonoBehaviour
     private PreClearAnimationSO currentActivePreClearAnimation;
     private Vector3 lastPlacedWorldCenter = Vector3.zero;
     public event Action<int, Vector3> OnLineClearPresentationStarted;
+    public bool SuppressDefaultLineClearSfx { get; set; }
 
 #if UNITY_EDITOR
     public void TriggerLineClearPresentationForTest(int lines, Vector3 origin) => OnLineClearPresentationStarted?.Invoke(lines, origin);
@@ -433,7 +434,7 @@ public class GridView : MonoBehaviour
             }
         }
 
-        if (soundService != null && theme != null)
+        if (!SuppressDefaultLineClearSfx && soundService != null && theme != null)
         {
             soundService.PlaySound(theme.clearSound);
         }
