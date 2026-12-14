@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0aefcd85e3edb4e85fb683babfba70, type: 3}
+  m_Name: LineClearAudioPack_02_CozyMarimbaChime
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Audio.LineClearAudioPackSO
+  _displayName: 02 - Cozy Marimba Chime
+  _escalationClips:
+  - {fileID: 8300000, guid: f569b6cbf5971734589612094a7f8bab, type: 3}
+  - {fileID: 8300000, guid: 8568582ce77f1154e882830e2d49cf25, type: 3}
+  - {fileID: 8300000, guid: 716a1b3744b1a8144a384921e3e87cbe, type: 3}
+  - {fileID: 8300000, guid: 0f930c1d95110ec4aa5dd8cf1e4b4a49, type: 3}
+  - {fileID: 8300000, guid: 9653d49a8f8e15641809ef48e2b4d193, type: 3}
+  - {fileID: 8300000, guid: 587375cece1fd124d8f48ef80b6ef081, type: 3}
+  - {fileID: 8300000, guid: 0b5319b7b32f39e488d4c61eff321d2b, type: 3}
+  - {fileID: 8300000, guid: d558b6f6c7ed49044b0dd5ae6adb1cab, type: 3}
+  _allClearClip: {fileID: 8300000, guid: 177da725f4529c644af7557527499fa5, type: 3}
+  _volume: 0.95

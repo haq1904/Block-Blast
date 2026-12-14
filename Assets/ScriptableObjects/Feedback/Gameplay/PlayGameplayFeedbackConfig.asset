@@ -18,3 +18,4 @@ MonoBehaviour:
   _multiLineMinimum: 2
   _gameOverProfile: {fileID: 11400000, guid: 7720c63e1644c5d4d8efc41cc0e211c4, type: 2}
   _allClearProfile: {fileID: 11400000, guid: d9f2304427088c14e895aa052a005e9c, type: 2}
+  _lineClearAudioConfig: {fileID: 11400000, guid: 7a36fa11fa9930d4d8a3f4ee626172ab, type: 2}

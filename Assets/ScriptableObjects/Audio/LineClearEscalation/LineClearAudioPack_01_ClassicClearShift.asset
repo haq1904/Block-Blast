@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0aefcd85e3edb4e85fb683babfba70, type: 3}
+  m_Name: LineClearAudioPack_01_ClassicClearShift
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Audio.LineClearAudioPackSO
+  _displayName: 01 - Classic Clear Shift (Original)
+  _escalationClips:
+  - {fileID: 8300000, guid: 90e26ea55944b6a47b8d16b702d0aa59, type: 3}
+  - {fileID: 8300000, guid: b5b4aa4aedecc65429d5bd074258a9fd, type: 3}
+  - {fileID: 8300000, guid: bf61d76b692812a41841755ee7ad664f, type: 3}
+  - {fileID: 8300000, guid: 26b1bf4c72117b04ab84e0bca8de7dec, type: 3}
+  - {fileID: 8300000, guid: cb70ea2817a0dee4d958879023bad87d, type: 3}
+  - {fileID: 8300000, guid: 4e325d8809eb74d4fa12638fdc9c0f27, type: 3}
+  - {fileID: 8300000, guid: 0f9b16a22cf892c489265098f05aa3d6, type: 3}
+  - {fileID: 8300000, guid: 355e51d2acd47114bacd320396acab40, type: 3}
+  _allClearClip: {fileID: 8300000, guid: 5b59997765bd4d446b8d1644705615b9, type: 3}
+  _volume: 0.95

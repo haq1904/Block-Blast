@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0aefcd85e3edb4e85fb683babfba70, type: 3}
+  m_Name: LineClearAudioPack_03_CrystalBellSparkle
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Audio.LineClearAudioPackSO
+  _displayName: 03 - Crystal Bell Sparkle
+  _escalationClips:
+  - {fileID: 8300000, guid: 7dd10da936d9fe5428775947423dc203, type: 3}
+  - {fileID: 8300000, guid: 2e79aceca5cb6cb43a8d084d2369a3b8, type: 3}
+  - {fileID: 8300000, guid: 271a41c4c8469c6449230f3a3cac29b2, type: 3}
+  - {fileID: 8300000, guid: 3fd25b698a2e95742babdf84757d2b5e, type: 3}
+  - {fileID: 8300000, guid: 0617d3e47eb62494e8ef86a8dbbfa7f2, type: 3}
+  - {fileID: 8300000, guid: b22a30557c1fe9c4ebfd556272dac619, type: 3}
+  - {fileID: 8300000, guid: 8ca21335a950ce54e81354033a29097d, type: 3}
+  - {fileID: 8300000, guid: 3ab099b15329f614ca00ae21d4ad12ee, type: 3}
+  _allClearClip: {fileID: 8300000, guid: ec3d6d2b46ed4484fb638201c658177d, type: 3}
+  _volume: 0.9

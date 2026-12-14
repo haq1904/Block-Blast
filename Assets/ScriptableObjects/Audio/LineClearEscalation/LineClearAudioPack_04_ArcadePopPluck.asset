@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f0aefcd85e3edb4e85fb683babfba70, type: 3}
+  m_Name: LineClearAudioPack_04_ArcadePopPluck
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.Feedback.Audio.LineClearAudioPackSO
+  _displayName: 04 - Arcade Pop Pluck
+  _escalationClips:
+  - {fileID: 8300000, guid: e67e25cf313498b4186e6e17338c67ee, type: 3}
+  - {fileID: 8300000, guid: 9efbb54e01836084da9e5b79f702399f, type: 3}
+  - {fileID: 8300000, guid: 92edea217f843514d8df021be4c52ca3, type: 3}
+  - {fileID: 8300000, guid: 1bfc42e6953e75c4ea1a3c5b8ed772b9, type: 3}
+  - {fileID: 8300000, guid: ebfbefc9ecf96b344bc677663e51abe8, type: 3}
+  - {fileID: 8300000, guid: 038991b70529ab34e964e657d07fe265, type: 3}
+  - {fileID: 8300000, guid: ba8efd7dddfeb774eb5cc145d361ca29, type: 3}
+  - {fileID: 8300000, guid: 61d34322b371d7545a2036d0085495d2, type: 3}
+  _allClearClip: {fileID: 8300000, guid: 10a6fbcfb5408a540bfd4f43c24cdf0d, type: 3}
+  _volume: 0.92
