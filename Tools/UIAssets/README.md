@@ -63,6 +63,7 @@ python3 -m venv "$ui_assets_temp_root/venv"
 | --- | --- | --- |
 | `validate_ui_assets.py` | Validates Draft 2020-12 schema, grid equations, component dimensions, RGBA mode, transparency, optical center, named 9-slice, and assembled sheets. | Non-destructive, read-only. Generates structured JSON report. Exposes pure functions for import. |
 | `assemble_ui_sheets.py` | Composites individual component PNGs onto multi-sheet transparent canvases using grid placements from the manifest. | Strict preflight validation, alpha-safe Porter-Duff compositing, atomic staging with rollback, overwrite protection. |
+| `generate_game_center_soft_sprites.py` | Deterministically renders the 9 Soft-Stationery RGBA PNGs for the `CozyStationeryUI/GameCenter` sub-pack (2x supersampled). | Clean `A=0` transparency, exact centered bounding boxes (`padding = 16px`), matches `GameCenter/manifest.json`. |
 
 ---
 
@@ -122,6 +123,17 @@ python Tools/UIAssets/assemble_ui_sheets.py \
 - `--output-root` *(required)*: Destination directory for generated sheet PNGs.
 - `--overwrite` *(optional)*: Allow replacing existing sheet files.
 - `--schema` *(optional)*: Override path to custom JSON schema for preflight check.
+
+### 4.3 `generate_game_center_soft_sprites.py`
+
+Generates the 9 Soft-Stationery source PNGs for the `CozyStationeryUI/GameCenter` sub-pack, then validates and assembles `Sheets/game_center.png`:
+
+```powershell
+& $uiAssetsPython Tools/UIAssets/generate_game_center_soft_sprites.py
+& $uiAssetsPython Tools/UIAssets/validate_ui_assets.py --manifest Assets/Art/UI/CozyStationeryUI/GameCenter/manifest.json --asset-root Assets/Art/UI/CozyStationeryUI/GameCenter
+& $uiAssetsPython Tools/UIAssets/assemble_ui_sheets.py --manifest Assets/Art/UI/CozyStationeryUI/GameCenter/manifest.json --asset-root Assets/Art/UI/CozyStationeryUI/GameCenter --output-root Assets/Art/UI/CozyStationeryUI/GameCenter/Sheets --overwrite
+& $uiAssetsPython Tools/UIAssets/validate_ui_assets.py --manifest Assets/Art/UI/CozyStationeryUI/GameCenter/manifest.json --asset-root Assets/Art/UI/CozyStationeryUI/GameCenter --sheet-root Assets/Art/UI/CozyStationeryUI/GameCenter/Sheets
+```
 
 **Exit Codes**:
 - `0`: All sheets assembled and verified successfully.
