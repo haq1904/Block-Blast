@@ -1,5 +1,6 @@
 using System;
 using System.Threading.Tasks;
+using BlockBlast.Features.BlockSystem;
 using BlockBlast.Features.GameFlow.State;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace BlockBlast.Features.GameFlow.Pause
         [SerializeField] private PlayWorldPauseButtonView _worldPauseButton;
 
         private IGameFlowStateService _flowService;
+        private IDragSettingsService _dragSettingsService;
         private bool _isActionInFlight;
         private IPlayWorldPauseVisualSignalReceiver _activeVisualReceiver;
 
@@ -26,6 +28,7 @@ namespace BlockBlast.Features.GameFlow.Pause
         private void Awake()
         {
             ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
+            ServiceLocator.TryGet<IDragSettingsService>(out _dragSettingsService);
         }
 
         private void Start()
@@ -60,6 +63,11 @@ namespace BlockBlast.Features.GameFlow.Pause
             }
         }
 
+        public void SetDragSettingsServiceForTest(IDragSettingsService dragSettingsService)
+        {
+            _dragSettingsService = dragSettingsService;
+        }
+
         private void OnEnable()
         {
             ServiceLocator.Register<IPlayWorldPauseVisualSignalSource>(this);
@@ -80,6 +88,7 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         private void OnDisable()
         {
+            FlushDragSettings();
             ServiceLocator.Unregister<IPlayWorldPauseVisualSignalSource>(this);
             if (_flowService != null)
             {
@@ -90,6 +99,7 @@ namespace BlockBlast.Features.GameFlow.Pause
 
         private void OnDestroy()
         {
+            FlushDragSettings();
             ServiceLocator.Unregister<IPlayWorldPauseVisualSignalSource>(this);
             if (_flowService != null)
             {
@@ -152,6 +162,10 @@ namespace BlockBlast.Features.GameFlow.Pause
                 _panelView.RestartRequested += HandleRestartRequested;
                 _panelView.HomeRequested -= HandleHomeRequested;
                 _panelView.HomeRequested += HandleHomeRequested;
+                _panelView.DragSensitivityChanged -= HandleDragSensitivityChanged;
+                _panelView.DragSensitivityChanged += HandleDragSensitivityChanged;
+                _panelView.DragSensitivityResetRequested -= HandleDragSensitivityResetRequested;
+                _panelView.DragSensitivityResetRequested += HandleDragSensitivityResetRequested;
             }
         }
 
@@ -167,6 +181,8 @@ namespace BlockBlast.Features.GameFlow.Pause
                 _panelView.ContinueRequested -= HandleContinueRequested;
                 _panelView.RestartRequested -= HandleRestartRequested;
                 _panelView.HomeRequested -= HandleHomeRequested;
+                _panelView.DragSensitivityChanged -= HandleDragSensitivityChanged;
+                _panelView.DragSensitivityResetRequested -= HandleDragSensitivityResetRequested;
             }
         }
 
@@ -184,6 +200,7 @@ namespace BlockBlast.Features.GameFlow.Pause
                     if (_panelView != null)
                     {
                         _panelView.Show();
+                        SyncDragSensitivityToView();
                         _panelView.SetActionsInteractable(!_isActionInFlight);
                     }
                     if (_worldPauseButton != null)
@@ -244,6 +261,7 @@ namespace BlockBlast.Features.GameFlow.Pause
             {
                 // Fallback direct visual display if service is absent
                 _panelView?.Show();
+                SyncDragSensitivityToView();
                 _worldPauseButton?.SetInteractable(false);
             }
         }
@@ -254,6 +272,8 @@ namespace BlockBlast.Features.GameFlow.Pause
             {
                 return;
             }
+
+            FlushDragSettings();
 
             if (_flowService != null)
             {
@@ -274,6 +294,7 @@ namespace BlockBlast.Features.GameFlow.Pause
             }
 
             _isActionInFlight = true;
+            FlushDragSettings();
             Time.timeScale = 1f;
 
             if (_panelView != null)
@@ -315,6 +336,7 @@ namespace BlockBlast.Features.GameFlow.Pause
             }
 
             _isActionInFlight = true;
+            FlushDragSettings();
             Time.timeScale = 1f;
 
             if (_panelView != null)
@@ -346,6 +368,66 @@ namespace BlockBlast.Features.GameFlow.Pause
             {
                 _isActionInFlight = false;
             }
+        }
+
+        private IDragSettingsService GetDragSettingsService()
+        {
+            if (_dragSettingsService == null)
+            {
+                ServiceLocator.TryGet<IDragSettingsService>(out _dragSettingsService);
+            }
+
+            return _dragSettingsService;
+        }
+
+        public void SyncDragSensitivityToView()
+        {
+            if (_panelView == null)
+            {
+                return;
+            }
+
+            IDragSettingsService dragService = GetDragSettingsService();
+            if (dragService == null)
+            {
+                float defaultNormalized = Mathf.InverseLerp(
+                    DragSettingsService.DefaultMinSensitivity,
+                    DragSettingsService.DefaultMaxSensitivity,
+                    DragSettingsService.DefaultSensitivityValue);
+                _panelView.SetDragSensitivity(defaultNormalized, DragSettingsService.DefaultSensitivityValue);
+                return;
+            }
+
+            _panelView.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
+        }
+
+        public void FlushDragSettings()
+        {
+            _dragSettingsService?.Flush();
+        }
+
+        private void HandleDragSensitivityChanged(float normalizedValue)
+        {
+            IDragSettingsService dragService = GetDragSettingsService();
+            if (dragService == null)
+            {
+                return;
+            }
+
+            dragService.SetNormalizedSensitivity(normalizedValue);
+            _panelView?.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
+        }
+
+        private void HandleDragSensitivityResetRequested()
+        {
+            IDragSettingsService dragService = GetDragSettingsService();
+            if (dragService == null)
+            {
+                return;
+            }
+
+            dragService.ResetToDefault();
+            _panelView?.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
         }
 
         private void RestoreInteractableIfAlive()

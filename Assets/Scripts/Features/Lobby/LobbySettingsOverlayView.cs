@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,6 +26,11 @@ namespace BlockBlast.Features.Lobby
         [SerializeField] private Toggle _vibrationToggle;
         [SerializeField] private Toggle _cameraShakeToggle;
 
+        [Header("Controls")]
+        [SerializeField] private Slider _dragSensitivitySlider;
+        [SerializeField] private TMP_Text _dragSensitivityValueText;
+        [SerializeField] private Button _dragSensitivityResetButton;
+
         [Header("Version Display")]
         [SerializeField] private TMP_Text _versionText;
 
@@ -33,6 +39,8 @@ namespace BlockBlast.Features.Lobby
         public event Action<float> SfxVolumeChanged;
         public event Action<bool> HapticEnabledChanged;
         public event Action<bool> CameraShakeEnabledChanged;
+        public event Action<float> DragSensitivityChanged;
+        public event Action DragSensitivityResetRequested;
 
         public Canvas Canvas => _canvas;
         public Button CloseButton => _closeButton;
@@ -41,6 +49,9 @@ namespace BlockBlast.Features.Lobby
         public Slider SfxSlider => _sfxSlider;
         public Toggle VibrationToggle => _vibrationToggle;
         public Toggle CameraShakeToggle => _cameraShakeToggle;
+        public Slider DragSensitivitySlider => _dragSensitivitySlider;
+        public TMP_Text DragSensitivityValueText => _dragSensitivityValueText;
+        public Button DragSensitivityResetButton => _dragSensitivityResetButton;
         public TMP_Text VersionText => _versionText;
 
         protected override void Awake()
@@ -71,6 +82,8 @@ namespace BlockBlast.Features.Lobby
             SfxVolumeChanged = null;
             HapticEnabledChanged = null;
             CameraShakeEnabledChanged = null;
+            DragSensitivityChanged = null;
+            DragSensitivityResetRequested = null;
         }
 
         public void RequestClose()
@@ -100,6 +113,24 @@ namespace BlockBlast.Features.Lobby
                 _cameraShakeToggle.SetIsOnWithoutNotify(enabled);
                 _cameraShakeToggle.interactable = available;
             }
+        }
+
+        public void SetDragSensitivity(float normalizedValue, float sensitivityMultiplier)
+        {
+            _dragSensitivitySlider?.SetValueWithoutNotify(Mathf.Clamp01(normalizedValue));
+            if (_dragSensitivityValueText != null)
+            {
+                _dragSensitivityValueText.text = $"{sensitivityMultiplier.ToString("0.00", CultureInfo.InvariantCulture)}x";
+            }
+        }
+
+        public void SetDragControlsForTest(Slider dragSensitivitySlider, TMP_Text dragSensitivityValueText, Button dragSensitivityResetButton)
+        {
+            UnregisterListeners();
+            _dragSensitivitySlider = dragSensitivitySlider;
+            _dragSensitivityValueText = dragSensitivityValueText;
+            _dragSensitivityResetButton = dragSensitivityResetButton;
+            RegisterListeners();
         }
 
         public void SetFeedbackTogglesForTest(Toggle vibrationToggle, Toggle cameraShakeToggle)
@@ -196,6 +227,16 @@ namespace BlockBlast.Features.Lobby
             {
                 _cameraShakeToggle.onValueChanged.AddListener(HandleCameraShakeToggleChanged);
             }
+
+            if (_dragSensitivitySlider != null)
+            {
+                _dragSensitivitySlider.onValueChanged.AddListener(HandleDragSensitivitySliderChanged);
+            }
+
+            if (_dragSensitivityResetButton != null)
+            {
+                _dragSensitivityResetButton.onClick.AddListener(HandleDragSensitivityResetClicked);
+            }
         }
 
         private void UnregisterListeners()
@@ -229,6 +270,16 @@ namespace BlockBlast.Features.Lobby
             {
                 _cameraShakeToggle.onValueChanged.RemoveListener(HandleCameraShakeToggleChanged);
             }
+
+            if (_dragSensitivitySlider != null)
+            {
+                _dragSensitivitySlider.onValueChanged.RemoveListener(HandleDragSensitivitySliderChanged);
+            }
+
+            if (_dragSensitivityResetButton != null)
+            {
+                _dragSensitivityResetButton.onClick.RemoveListener(HandleDragSensitivityResetClicked);
+            }
         }
 
         private void HandleCloseRequested()
@@ -254,6 +305,16 @@ namespace BlockBlast.Features.Lobby
         private void HandleCameraShakeToggleChanged(bool value)
         {
             CameraShakeEnabledChanged?.Invoke(value);
+        }
+
+        private void HandleDragSensitivitySliderChanged(float normalizedValue)
+        {
+            DragSensitivityChanged?.Invoke(normalizedValue);
+        }
+
+        private void HandleDragSensitivityResetClicked()
+        {
+            DragSensitivityResetRequested?.Invoke();
         }
     }
 }

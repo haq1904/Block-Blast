@@ -1,4 +1,5 @@
 using BlockBlast.Core.Feedback;
+using BlockBlast.Features.BlockSystem;
 using BlockBlast.Features.Feedback;
 using BlockBlast.Features.Feedback.Audio;
 using BlockBlast.Features.GameFlow.Audio;
@@ -8,6 +9,7 @@ namespace BlockBlast.Features.Lobby
 {
     public sealed partial class LobbyController
     {
+        private IDragSettingsService _dragSettingsService;
         public void SyncAudioSettingsFromService()
         {
             var settings = SettingsOverlay;
@@ -97,6 +99,63 @@ namespace BlockBlast.Features.Lobby
 
             settings.SetHapticEnabled(feedbackService.IsHapticEnabled, feedbackService.IsHapticAvailable);
             settings.SetCameraShakeEnabled(feedbackService.IsCameraShakeEnabled, feedbackService.IsCameraShakeAvailable);
+        }
+
+        private IDragSettingsService GetDragSettingsService()
+        {
+            if (_dragSettingsService == null)
+            {
+                ServiceLocator.TryGet<IDragSettingsService>(out _dragSettingsService);
+            }
+
+            return _dragSettingsService;
+        }
+
+        public void SetDragSettingsServiceForTest(IDragSettingsService dragSettingsService)
+        {
+            _dragSettingsService = dragSettingsService;
+        }
+
+        public void SyncDragSettingsFromService()
+        {
+            var settings = SettingsOverlay;
+            if (settings == null) return;
+
+            var dragService = GetDragSettingsService();
+            if (dragService == null)
+            {
+                float defaultNormalized = Mathf.InverseLerp(
+                    DragSettingsService.DefaultMinSensitivity,
+                    DragSettingsService.DefaultMaxSensitivity,
+                    DragSettingsService.DefaultSensitivityValue);
+                settings.SetDragSensitivity(defaultNormalized, DragSettingsService.DefaultSensitivityValue);
+                return;
+            }
+
+            settings.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
+        }
+
+        public void FlushDragSettings()
+        {
+            _dragSettingsService?.Flush();
+        }
+
+        private void HandleDragSensitivityChanged(float normalizedValue)
+        {
+            var dragService = GetDragSettingsService();
+            if (dragService == null) return;
+
+            dragService.SetNormalizedSensitivity(normalizedValue);
+            SettingsOverlay?.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
+        }
+
+        private void HandleDragSensitivityResetRequested()
+        {
+            var dragService = GetDragSettingsService();
+            if (dragService == null) return;
+
+            dragService.ResetToDefault();
+            SettingsOverlay?.SetDragSensitivity(dragService.NormalizedSensitivity, dragService.DragSensitivity);
         }
     }
 }

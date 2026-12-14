@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using BlockBlast.Features.BlockSystem;
 using BlockBlast.Features.Feedback;
 using BlockBlast.Features.Feedback.Audio;
 using BlockBlast.Features.GameFlow.Audio;
@@ -87,6 +88,7 @@ namespace BlockBlast.Features.Lobby
             ServiceLocator.TryGet<IGameFlowStateService>(out _flowService);
             ServiceLocator.TryGet<IAudioVolumeSettingsService>(out _audioVolumeSettingsService);
             ServiceLocator.TryGet<IFeedbackSettingsService>(out _feedbackSettingsService);
+            ServiceLocator.TryGet<IDragSettingsService>(out _dragSettingsService);
 
             if (_uiRouter != null)
             {
@@ -326,11 +328,16 @@ namespace BlockBlast.Features.Lobby
                     settings.HapticEnabledChanged += HandleHapticEnabledChanged;
                     settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
                     settings.CameraShakeEnabledChanged += HandleCameraShakeEnabledChanged;
+                    settings.DragSensitivityChanged -= HandleDragSensitivityChanged;
+                    settings.DragSensitivityChanged += HandleDragSensitivityChanged;
+                    settings.DragSensitivityResetRequested -= HandleDragSensitivityResetRequested;
+                    settings.DragSensitivityResetRequested += HandleDragSensitivityResetRequested;
                 }
             }
 
             SyncAudioSettingsFromService();
             SyncFeedbackSettingsToView();
+            SyncDragSettingsFromService();
         }
 
         private void UnbindViews()
@@ -360,6 +367,8 @@ namespace BlockBlast.Features.Lobby
                     settings.SfxVolumeChanged -= HandleSfxVolumeChanged;
                     settings.HapticEnabledChanged -= HandleHapticEnabledChanged;
                     settings.CameraShakeEnabledChanged -= HandleCameraShakeEnabledChanged;
+                    settings.DragSensitivityChanged -= HandleDragSensitivityChanged;
+                    settings.DragSensitivityResetRequested -= HandleDragSensitivityResetRequested;
                 }
             }
 
@@ -426,6 +435,7 @@ namespace BlockBlast.Features.Lobby
 
             SyncAudioSettingsFromService();
             SyncFeedbackSettingsToView();
+            SyncDragSettingsFromService();
             _uiRouter.ShowSettings();
             SetWorldButtonsInteractable(false);
         }
@@ -434,6 +444,7 @@ namespace BlockBlast.Features.Lobby
         {
             FlushAudioSettings();
             FlushFeedbackSettings();
+            FlushDragSettings();
 
             if (_uiRouter != null)
             {
@@ -506,6 +517,7 @@ namespace BlockBlast.Features.Lobby
 
             FlushAudioSettings();
             FlushFeedbackSettings();
+            FlushDragSettings();
 
             _destroyCts?.Cancel();
             _destroyCts?.Dispose();
@@ -531,6 +543,7 @@ namespace BlockBlast.Features.Lobby
 
             FlushAudioSettings();
             FlushFeedbackSettings();
+            FlushDragSettings();
 
             _destroyCts?.Cancel();
             _destroyCts?.Dispose();
