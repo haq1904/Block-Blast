@@ -337,6 +337,7 @@ GameObject:
   - component: {fileID: 9146200000000000001}
   - component: {fileID: 5478243649817185725}
   - component: {fileID: 3195387423996298030}
+  - component: {fileID: 6481394636672480456}
   m_Layer: 0
   m_Name: SceneServices
   m_TagString: Untagged
@@ -554,6 +555,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ec14111315b8f4896e0933bfc2439e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Core::ObjectPoolingManager
+--- !u!114 &6481394636672480456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106751644020172975}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c8ae57018979654aa9ab2b2e124dfa8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlockBlast.Feature::BlockBlast.Features.BlockSystem.DragSettingsServiceHost
 --- !u!1 &2588700702430483745
 GameObject:
   m_ObjectHideFlags: 0

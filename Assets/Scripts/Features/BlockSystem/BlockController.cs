@@ -1,18 +1,37 @@
 using System;
 using System.Collections.Generic;
+using BlockBlast.Features.BlockSystem;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
 public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler
 {
+    public const float DragHeightY = 1f;
+    public const float DragLiftOffsetZ = 2f;
+    public const float InstantFollowSensitivityThreshold = 1.74f;
+    private const float MinFollowRate = 14f;
+    private const float FollowRateSpreadRatio = 8f;
+    private const float SmoothFollowMaxSensitivity = 1.70f;
+    private const float FollowSnapSqrThreshold = 0.000025f;
+
+    [Header("Drag Offset")]
+    [Tooltip("World-space Z offset placing the dragged shape above the touch point.")]
+    [SerializeField] private float dragLiftOffsetZ = DragLiftOffsetZ;
+    [Tooltip("World-space Y height while lifting and dragging the shape.")]
+    [SerializeField] private float dragHeightY = DragHeightY;
+
     private BlockModel model;
     private IGridService gridService;
     private IBlockService blockService;
+    private IDragSettingsService dragSettingsService;
     private Camera mainCamera;
 
     // Original tray position to return to if drop fails
     private Vector3 trayPosition;
     private int slotIndex;
+    private Vector3 targetDragPosition;
+    private Vector3 currentDragPosition;
+    private bool hasDragPointerTarget;
 
     private IPoolService poolService;
     private Vector2Int lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
@@ -24,7 +43,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
     public event Action<Vector3> OnDragPositionUpdated;
     public event Action<Vector3> OnDragVelocityUpdated;
     public event Action OnDragStarted;
-    public event Action<Vector3> OnBlockLiftRequested;
+    public event Action<Vector3, float> OnBlockLiftRequested;
     public event Action<Vector3, Action> OnBlockPlaceSlideRequested;
     public event Action<bool> OnDragEnded;
     public event Action OnBlockReset;
@@ -48,6 +67,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         ResolveGridService();
         ResolvePoolService();
         ResolveBlockService();
+        ResolveDragSettingsService();
     }
 
     private static bool IsLiveService<T>(T service) where T : class
@@ -88,6 +108,79 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         return IsLiveService(poolService) ? poolService : null;
     }
 
+    private IDragSettingsService ResolveDragSettingsService()
+    {
+        if (!IsLiveService(dragSettingsService))
+        {
+            dragSettingsService = null;
+            ServiceLocator.TryGet<IDragSettingsService>(out dragSettingsService);
+        }
+
+        return IsLiveService(dragSettingsService) ? dragSettingsService : null;
+    }
+
+    public float ResolveDragSensitivity()
+    {
+        IDragSettingsService activeSettings = ResolveDragSettingsService();
+        return activeSettings != null
+            ? activeSettings.DragSensitivity
+            : DragSettingsService.DefaultSensitivityValue;
+    }
+
+    public static Vector3 ComputePointerDragTargetPosition(
+        Vector3 pointerWorld,
+        float heightY = DragHeightY,
+        float liftOffsetZ = DragLiftOffsetZ)
+    {
+        return new Vector3(pointerWorld.x, heightY, pointerWorld.z + liftOffsetZ);
+    }
+
+    public static float ComputeDragFollowRate(float sensitivity)
+    {
+        float safeSensitivity = float.IsNaN(sensitivity) || float.IsInfinity(sensitivity)
+            ? DragSettingsService.DefaultSensitivityValue
+            : Mathf.Clamp(sensitivity, DragSettingsService.DefaultMinSensitivity, DragSettingsService.DefaultMaxSensitivity);
+
+        if (safeSensitivity >= InstantFollowSensitivityThreshold)
+        {
+            return float.PositiveInfinity;
+        }
+
+        float t = Mathf.InverseLerp(DragSettingsService.DefaultMinSensitivity, SmoothFollowMaxSensitivity, safeSensitivity);
+        return MinFollowRate * Mathf.Pow(FollowRateSpreadRatio, t);
+    }
+
+    public static Vector3 StepDragFollowPosition(
+        Vector3 currentPosition,
+        Vector3 targetPosition,
+        float sensitivity,
+        float deltaTime)
+    {
+        float followRate = ComputeDragFollowRate(sensitivity);
+        if (float.IsPositiveInfinity(followRate))
+        {
+            return targetPosition;
+        }
+
+        if (deltaTime <= 0f)
+        {
+            return new Vector3(currentPosition.x, targetPosition.y, currentPosition.z);
+        }
+
+        float alpha = 1f - Mathf.Exp(-followRate * deltaTime);
+        float nextX = Mathf.LerpUnclamped(currentPosition.x, targetPosition.x, alpha);
+        float nextZ = Mathf.LerpUnclamped(currentPosition.z, targetPosition.z, alpha);
+
+        float dx = targetPosition.x - nextX;
+        float dz = targetPosition.z - nextZ;
+        if (dx * dx + dz * dz <= FollowSnapSqrThreshold)
+        {
+            return targetPosition;
+        }
+
+        return new Vector3(nextX, targetPosition.y, nextZ);
+    }
+
     private void OnEnable()
     {
         mainCamera = Camera.main;
@@ -100,12 +193,28 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         ResolveBlockService();
         ResolvePoolService();
+        ResolveDragSettingsService();
     }
 
     private void Update()
     {
         if (isDragging)
         {
+            if (hasDragPointerTarget)
+            {
+                Vector3 nextPos = StepDragFollowPosition(
+                    currentDragPosition,
+                    targetDragPosition,
+                    ResolveDragSensitivity(),
+                    Time.deltaTime);
+
+                if ((nextPos - currentDragPosition).sqrMagnitude > 0f)
+                {
+                    currentDragPosition = nextPos;
+                    ApplyDragPositionAndPreview(currentDragPosition);
+                }
+            }
+
             float dt = Mathf.Max(Time.deltaTime, 0.0001f);
             Vector3 displacement = transform.position - lastDragPosition;
             Vector3 velocity = displacement / dt;
@@ -131,8 +240,10 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
 
         isInteractionEnabled = false;
+        hasDragPointerTarget = false;
         gridService = null;
         blockService = null;
+        dragSettingsService = null;
         mainCamera = null;
     }
 
@@ -141,6 +252,9 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         isInteractionEnabled = false;
         isDragging = false;
         activePointerId = -1;
+        hasDragPointerTarget = false;
+        targetDragPosition = Vector3.zero;
+        currentDragPosition = Vector3.zero;
         lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
         wasAllInBounds = false;
         model = null;
@@ -179,6 +293,7 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         }
         ResolveBlockService();
         ResolvePoolService();
+        ResolveDragSettingsService();
 
         model = newModel;
         trayPosition = trayPos;
@@ -260,51 +375,31 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
         wasAllInBounds = false;
 
-        // On initial touch: slide up to height y=1 and advance z+2
-        Vector3 targetLiftPos = new Vector3(trayPosition.x, 1f, trayPosition.z + 2f);
+        // On initial touch: lift using configured Y/Z offsets (lift duration scales with drag sensitivity)
+        Vector3 targetLiftPos = new Vector3(trayPosition.x, dragHeightY, trayPosition.z + dragLiftOffsetZ);
+        targetDragPosition = targetLiftPos;
+        currentDragPosition = targetLiftPos;
+        hasDragPointerTarget = false;
         isDragging = true;
         lastDragPosition = targetLiftPos;
         activeBlockService?.NotifyDragPositionChanged(this, targetLiftPos);
         OnDragStarted?.Invoke();
-        OnBlockLiftRequested?.Invoke(targetLiftPos);
+        OnBlockLiftRequested?.Invoke(targetLiftPos, ResolveDragSensitivity());
     }
 
     public void OnDrag(PointerEventData eventData)
     {
         if (!isDragging || eventData.pointerId != activePointerId) return;
-        // 1. Get pointer world position projected onto plane y=0
+
+        // Keep configured touch offset (mouseWorld.x, dragHeightY, mouseWorld.z + dragLiftOffsetZ); sensitivity controls follow speed
         Vector3 mouseWorld = GetWorldPositionFromMouse(eventData.position);
+        targetDragPosition = ComputePointerDragTargetPosition(mouseWorld, dragHeightY, dragLiftOffsetZ);
+        hasDragPointerTarget = true;
 
-        // Update displayed block position (maintaining y=1 and z=z+2 offset from pointer)
-        Vector3 dragPos = new Vector3(mouseWorld.x, 1f, mouseWorld.z + 2f);
-        OnDragPositionUpdated?.Invoke(dragPos);
-        ResolveBlockService()?.NotifyDragPositionChanged(this, dragPos);
-
-        Vector2 center = CenterOffset;
-        Vector3 originWorldPos = dragPos - new Vector3(center.x, 0, center.y);
-        IGridService activeGridService = ResolveGridService();
-        if (activeGridService == null) return;
-
-        Vector2Int originGridPos = activeGridService.GetGridPositionFromWorld(originWorldPos);
-
-        List<CellPlacementData> placementData = GetCellPlacementData(originGridPos, out bool allInBounds);
-
-        // Suppress redundant calls when pointer moves within the same grid coordinate
-        if (originGridPos == lastOriginGridPos && allInBounds == wasAllInBounds)
+        if (float.IsPositiveInfinity(ComputeDragFollowRate(ResolveDragSensitivity())))
         {
-            return;
-        }
-
-        lastOriginGridPos = originGridPos;
-        wasAllInBounds = allInBounds;
-
-        if (allInBounds)
-        {
-            activeGridService.RequestPreview(placementData);
-        }
-        else
-        {
-            activeGridService.RequestPreview(new List<CellPlacementData>());
+            currentDragPosition = targetDragPosition;
+            ApplyDragPositionAndPreview(currentDragPosition);
         }
     }
 
@@ -314,6 +409,9 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
 
         isDragging = false;
         activePointerId = -1;
+
+        bool hadPointerTarget = hasDragPointerTarget;
+        hasDragPointerTarget = false;
 
         lastOriginGridPos = new Vector2Int(int.MinValue, int.MinValue);
         wasAllInBounds = false;
@@ -330,9 +428,13 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         // Dismiss ghost preview immediately
         activeGridService.RequestPreview(new List<CellPlacementData>());
 
-        // 1. Recalculate pointer position on release to finalize block position
-        Vector3 mouseWorld = GetWorldPositionFromMouse(eventData.position);
-        Vector3 releasePos = new Vector3(mouseWorld.x, 1f, mouseWorld.z + 2f);
+        // Match displayed block and ghost preview position on release
+        if (hadPointerTarget && float.IsPositiveInfinity(ComputeDragFollowRate(ResolveDragSensitivity())))
+        {
+            currentDragPosition = ComputePointerDragTargetPosition(GetWorldPositionFromMouse(eventData.position), dragHeightY, dragLiftOffsetZ);
+        }
+
+        Vector3 releasePos = currentDragPosition;
         OnDragPositionUpdated?.Invoke(releasePos);
 
         Vector2 center = CenterOffset;
@@ -446,6 +548,38 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         isInteractionEnabled = true;
     }
 
+    private void ApplyDragPositionAndPreview(Vector3 dragPos)
+    {
+        OnDragPositionUpdated?.Invoke(dragPos);
+        ResolveBlockService()?.NotifyDragPositionChanged(this, dragPos);
+
+        Vector2 center = CenterOffset;
+        Vector3 originWorldPos = dragPos - new Vector3(center.x, 0, center.y);
+        IGridService activeGridService = ResolveGridService();
+        if (activeGridService == null) return;
+
+        Vector2Int originGridPos = activeGridService.GetGridPositionFromWorld(originWorldPos);
+        List<CellPlacementData> placementData = GetCellPlacementData(originGridPos, out bool allInBounds);
+
+        // Suppress redundant calls when block moves within the same grid coordinate
+        if (originGridPos == lastOriginGridPos && allInBounds == wasAllInBounds)
+        {
+            return;
+        }
+
+        lastOriginGridPos = originGridPos;
+        wasAllInBounds = allInBounds;
+
+        if (allInBounds)
+        {
+            activeGridService.RequestPreview(placementData);
+        }
+        else
+        {
+            activeGridService.RequestPreview(new List<CellPlacementData>());
+        }
+    }
+
     // Helper: Raycast from Camera to plane y=0 to find 3D pointer coordinates
     private Vector3 GetWorldPositionFromMouse(Vector2 screenPos)
     {
@@ -454,12 +588,10 @@ public class BlockController : MonoBehaviour, IBeginDragHandler, IDragHandler, I
         Plane plane = new Plane(Vector3.up, Vector3.zero);
         Ray ray = mainCamera.ScreenPointToRay(screenPos);
 
-
         if (plane.Raycast(ray, out float distance))
         {
             return ray.GetPoint(distance);
         }
-
 
         return transform.position;
     }

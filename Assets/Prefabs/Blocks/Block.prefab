@@ -67,6 +67,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4dfc956b28a59bf4388647e1be665b3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlockBlast.Feature::BlockController
+  dragLiftOffsetZ: 3
+  dragHeightY: 1
 --- !u!114 &2786550762439726503
 MonoBehaviour:
   m_ObjectHideFlags: 0

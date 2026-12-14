@@ -206,7 +206,7 @@ public class BlockView : MonoBehaviour
         targetRotation = Quaternion.identity;
     }
 
-    private void HandleBlockLiftRequested(Vector3 targetLiftPos)
+    private void HandleBlockLiftRequested(Vector3 targetLiftPos, float dragSensitivity)
     {
         KillSpawnEntrance();
         KillLiftAndPlaceTweens();
@@ -215,9 +215,10 @@ public class BlockView : MonoBehaviour
         isLifting = true;
         isPlacing = false;
 
+        float effectiveLiftDuration = BlockBlast.Features.BlockSystem.DragSettingsService.ComputeEffectiveLiftDuration(liftDuration, dragSensitivity);
         transform.position = new Vector3(targetLiftPos.x, transform.position.y, targetLiftPos.z);
 
-        liftMoveYTween = transform.DOMoveY(targetLiftPos.y, liftDuration)
+        liftMoveYTween = transform.DOMoveY(targetLiftPos.y, effectiveLiftDuration)
             .SetEase(Ease.OutQuad)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() =>
@@ -226,7 +227,7 @@ public class BlockView : MonoBehaviour
                 liftMoveYTween = null;
             });
 
-        liftMoveZTween = transform.DOMoveZ(targetLiftPos.z, liftDuration)
+        liftMoveZTween = transform.DOMoveZ(targetLiftPos.z, effectiveLiftDuration)
             .SetEase(Ease.OutQuad)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() =>
@@ -234,7 +235,7 @@ public class BlockView : MonoBehaviour
                 liftMoveZTween = null;
             });
 
-        liftScaleTween = transform.DOScale(Vector3.one, liftDuration)
+        liftScaleTween = transform.DOScale(Vector3.one, effectiveLiftDuration)
             .SetEase(Ease.OutQuad)
             .SetLink(gameObject, LinkBehaviour.KillOnDisable)
             .OnComplete(() =>
