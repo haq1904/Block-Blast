@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BlockBlast.Features.Lobby;
 using BlockBlast.Features.Lobby.GameCenter;
 using NUnit.Framework;
 using UnityEditor;
@@ -69,7 +70,7 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(img);
             Assert.IsTrue(img.raycastTarget, "BackButton Image must have raycastTarget = true.");
             Assert.IsNotNull(img.sprite, "BackButton Image must have a sprite assigned.");
-            Assert.AreEqual("btn_icon_close_0", img.sprite.name, "Game Center Exit button must use btn_icon_close sprite.");
+            Assert.AreEqual("icon_close", img.sprite.name, "Game Center Exit button must use icon_close sprite matching SettingsCard.");
             Assert.AreEqual(Image.Type.Simple, img.type, "Game Center Exit button Image type must be Simple.");
             Assert.IsTrue(img.preserveAspect, "Game Center Exit button Image must preserve aspect.");
             Assert.AreEqual(Selectable.Transition.None, panel.BackButton.transition, "Game Center Exit button should rely on UIButtonFeedbackView punch instead of tint transition.");
@@ -121,10 +122,13 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(templateSo.FindProperty("_fillBar").objectReferenceValue, "Template FillBar must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_completedBadge").objectReferenceValue, "Template CompletedBadge must be wired.");
             Assert.IsNotNull(templateSo.FindProperty("_iconImage").objectReferenceValue, "Template IconImage must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_cardBackgroundImage").objectReferenceValue, "Template CardBackgroundImage must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_unlockedCardSprite").objectReferenceValue, "Template UnlockedCardSprite must be wired.");
+            Assert.IsNotNull(templateSo.FindProperty("_lockedCardSprite").objectReferenceValue, "Template LockedCardSprite must be wired.");
         }
 
         [Test]
-        public void GameCenterPanel_DimmerTabsAndScrollViews_AreConfiguredCorrectly()
+        public void GameCenterPanel_DimmerTabsScrollViewsAndSoftFade_AreConfiguredCorrectly()
         {
             var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
             Assert.IsNotNull(panel);
@@ -139,10 +143,43 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(panel.AchievementsTabButton, "AchievementsTabButton must be wired.");
             Assert.GreaterOrEqual(panel.StatsTabButton.GetComponent<RectTransform>().rect.height, 88f, "StatsTabButton height >= 88.");
             Assert.GreaterOrEqual(panel.AchievementsTabButton.GetComponent<RectTransform>().rect.height, 88f, "AchievementsTabButton height >= 88.");
+            Assert.IsNotNull(panel.StatsTabButton.GetComponent<BlockBlast.Features.UI.Audio.UIButtonClickSfxView>(), "StatsTabButton should have UIButtonClickSfxView.");
+            Assert.IsNotNull(panel.AchievementsTabButton.GetComponent<BlockBlast.Features.UI.Audio.UIButtonClickSfxView>(), "AchievementsTabButton should have UIButtonClickSfxView.");
 
             Assert.IsNotNull(panel.StatsScrollRect, "StatsScrollRect must be wired.");
             Assert.IsNotNull(panel.AchievementsScrollRect, "AchievementsScrollRect must be wired.");
             Assert.IsNotNull(panel.StatusText, "StatusText must be wired.");
+            Assert.IsNotNull(panel.AvgScoreText, "AvgScoreText must be wired.");
+            Assert.IsNotNull(panel.AchievementsTabCountText, "AchievementsTabCountText pill must be wired.");
+            Assert.IsNotNull(panel.AchievementSummaryPercentText, "AchievementSummaryPercentText must be wired.");
+
+            var statsMask = panel.StatsScrollRect.viewport != null ? panel.StatsScrollRect.viewport.GetComponent<RectMask2D>() : null;
+            var achMask = panel.AchievementsScrollRect.viewport != null ? panel.AchievementsScrollRect.viewport.GetComponent<RectMask2D>() : null;
+            Assert.IsNotNull(statsMask, "StatsScrollRect viewport must have RectMask2D.");
+            Assert.IsNotNull(achMask, "AchievementsScrollRect viewport must have RectMask2D.");
+            Assert.GreaterOrEqual(statsMask.softness.y, 30, "Stats RectMask2D vertical softness must enable natural fade-out.");
+            Assert.GreaterOrEqual(achMask.softness.y, 30, "Achievements RectMask2D vertical softness must enable natural fade-out.");
+        }
+
+        [Test]
+        public void GameCenterPanel_SafeAreaAndAdaptiveCanvasScaler_AreConfigured()
+        {
+            var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
+            Assert.IsNotNull(panel);
+
+            var safeArea = panel.GetComponentInChildren<LobbySafeAreaView>(true);
+            Assert.IsNotNull(safeArea, "SafeArea_GameCenter must have LobbySafeAreaView attached.");
+
+            var canvas = panel.transform.parent;
+            Assert.IsNotNull(canvas);
+            Assert.AreEqual("Canvas_LobbySettingsCamera", canvas.name);
+
+            var scaler = canvas.GetComponent<CanvasScaler>();
+            Assert.IsNotNull(scaler);
+            Assert.AreEqual(new Vector2(1080f, 1920f), scaler.referenceResolution, "Reference resolution must be 1080x1920.");
+
+            var adaptive = canvas.GetComponent<LobbyCanvasScalerAdaptiveView>();
+            Assert.IsNotNull(adaptive, "Canvas_LobbySettingsCamera must have LobbyCanvasScalerAdaptiveView for phone/tablet responsiveness.");
         }
 
         [Test]
@@ -172,6 +209,34 @@ namespace BlockBlast.Features.GameFlow.Navigation.Test
             Assert.IsNotNull(panelSo.FindProperty("_achievementSummaryFillBar").objectReferenceValue);
             Assert.IsNotNull(panelSo.FindProperty("_statsTabLabel").objectReferenceValue);
             Assert.IsNotNull(panelSo.FindProperty("_achievementsTabLabel").objectReferenceValue);
+        }
+
+        [Test]
+        public void GameCenterPanel_NonInteractiveGraphics_HaveRaycastTargetDisabled()
+        {
+            var panel = FindInScene<LobbyGameCenterPanelView>(_loadedScene);
+            Assert.IsNotNull(panel);
+
+            var graphics = panel.GetComponentsInChildren<Graphic>(true);
+            for (int i = 0; i < graphics.Length; i++)
+            {
+                var g = graphics[i];
+                if (!g.raycastTarget)
+                {
+                    continue;
+                }
+
+                bool isAllowedInteractive =
+                    g.GetComponent<Selectable>() != null ||
+                    g.GetComponent<ScrollRect>() != null ||
+                    g.GetComponent<Scrollbar>() != null ||
+                    g.GetComponentInParent<Scrollbar>() != null ||
+                    g.gameObject.name == "MainPanel_PlayerCenter";
+
+                Assert.IsTrue(
+                    isAllowedInteractive,
+                    $"Static UI Graphic '{g.gameObject.name}' under GameCenterPanel must have raycastTarget = false.");
+            }
         }
 
         private static T FindInScene<T>(Scene scene) where T : Component
